@@ -1,0 +1,69 @@
+#!/bin/zsh
+# Builds dist/Lorewright.app (release, ad hoc signed, Hardened Runtime) with the sample world inside.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+VERSION="${VERSION:-0.2.0}"
+swift build -c release --product Lorewright
+swift build -c release --product lw-check
+APP=dist/Lorewright.app
+rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp .build/release/Lorewright "$APP/Contents/MacOS/Lorewright"
+
+# icon
+ICONSET=$(mktemp -d)/AppIcon.iconset; mkdir -p "$ICONSET"
+for s in 16 32 128 256 512; do
+  sips -z $s $s Assets/AppIcon.png --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+  sips -z $((s*2)) $((s*2)) Assets/AppIcon.png --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
+done
+iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+
+# sample world (without the answer key and the test oracle)
+mkdir -p "$APP/Contents/Resources/SampleWorld"
+cp -R SampleWorld/world.json SampleWorld/manuscript SampleWorld/notes-import.md SampleWorld/README.md "$APP/Contents/Resources/SampleWorld/"
+
+# String Catalog (English source, ready for translations) and licence
+xcrun xcstringstool compile Resources/Localizable.xcstrings --output-directory "$APP/Contents/Resources" >/dev/null
+cp LICENSE NOTICE CHANGELOG.md "$APP/Contents/Resources/"
+
+cat > "$APP/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleName</key><string>Lorewright</string>
+  <key>CFBundleDisplayName</key><string>Lorewright</string>
+  <key>CFBundleIdentifier</key><string>com.framewright.lorewright</string>
+  <key>CFBundleExecutable</key><string>Lorewright</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+  <key>CFBundleVersion</key><string>$(date +%Y%m%d%H%M)</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>LorewrightUpdateKey</key><string>$(tr -d ' \n' < docs/release-key.pub)</string>
+  <key>NSHumanReadableCopyright</key><string>Framewright. Apache License 2.0.</string>
+</dict></plist>
+PLIST
+
+codesign --force --options runtime --timestamp=none -s - "$APP"
+codesign --verify --strict "$APP" && echo "Built $APP ($VERSION)"
+
+# distributables: zip and dmg next to the app
+# no resource forks or extended attributes: with them, plain `unzip` adds ._ files and breaks the signature
+( cd dist && rm -f Lorewright-$VERSION.zip* && ditto -c -k --keepParent --norsrc --noextattr --noqtn Lorewright.app Lorewright-$VERSION.zip \
+  && shasum -a 256 Lorewright-$VERSION.zip > Lorewright-$VERSION.zip.sha256 )
+if [[ "${DMG:-1}" == "1" ]]; then
+  STAGE=$(mktemp -d); cp -R "$APP" "$STAGE/"; ln -s /Applications "$STAGE/Applications"
+  rm -f dist/Lorewright-$VERSION.dmg
+  hdiutil create -quiet -volname "Lorewright $VERSION" -srcfolder "$STAGE" -ov -format UDZO dist/Lorewright-$VERSION.dmg
+fi
+( cd dist && rm -f SHA256SUMS SHA256SUMS.sig && shasum -a 256 Lorewright-$VERSION.zip $( [[ -f Lorewright-$VERSION.dmg ]] && echo Lorewright-$VERSION.dmg ) > SHA256SUMS )
+# Ed25519 signature of the checksums; the private key lives in ~/.config/lorewright, never in the repo
+# (the zip gets its own .zip.sha256 and .zip.sig for the in-app updater)
+if [[ -f ~/.config/lorewright/release-ed25519.key ]]; then
+  swift scripts/release-tool.swift sign dist/SHA256SUMS
+  swift scripts/release-tool.swift sign dist/Lorewright-$VERSION.zip
+  swift scripts/release-tool.swift verify dist/Lorewright-$VERSION.zip "$(tr -d ' \n' < docs/release-key.pub)"
+else echo "No signing key: SHA256SUMS and the zip left unsigned"; fi
+echo "Packages:"; ls -la dist | grep -E "zip|dmg|SHA"

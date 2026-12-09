@@ -1,0 +1,228 @@
+import SwiftUI
+import AppKit
+import LorewrightCore
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+}
+
+@main
+struct LorewrightApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
+    @StateObject private var model = AppModel()
+
+    var body: some SwiftUI.Scene {
+        WindowGroup("Lorewright") {
+            RootView()
+                .environmentObject(model)
+                .frame(minWidth: 1100, minHeight: 680)
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in model.flushSaves() }
+                .task { if !CommandLine.arguments.contains("--shot") { Updater.shared.checkAutomaticallyIfDue() } }
+        }
+        .defaultSize(width: 1440, height: 900)
+        .commands {
+            CommandGroup(replacing: .newItem) {
+                Button("New World…") { model.close(); model.showNewWorld = true }.keyboardShortcut("n", modifiers: [.command, .shift])
+                Button("New Scene") { model.addScene() }.keyboardShortcut("n").disabled(model.store == nil)
+                Button("New Chapter") { model.addChapter() }.disabled(model.store == nil)
+                Button("New Book") { model.addBook() }.disabled(model.store == nil)
+                Button("New Codex Entry…") { model.newEntryName = ""; model.showNewEntry = true }.keyboardShortcut("e", modifiers: [.command, .shift]).disabled(model.store == nil)
+                Divider()
+                Button("Open World…") { model.openPanel() }.keyboardShortcut("o")
+                Button("Open Sample World") { model.openSample() }
+                Button("Reset Sample World") { model.openSample(fresh: true) }
+                Divider()
+                Button("Import Manuscript…") { Importer.importManuscript(model) }.keyboardShortcut("i", modifiers: [.command, .shift]).disabled(model.store == nil)
+                Button("Import Notes into Inbox…") { Importer.importNotes(model) }.disabled(model.store == nil)
+                Divider()
+                Button("Close World") { model.close() }.keyboardShortcut("w", modifiers: [.command, .shift]).disabled(model.store == nil)
+            }
+            CommandGroup(after: .saveItem) {
+                Button("Save Now") { model.flushSaves(); model.saveWorld() }.keyboardShortcut("s").disabled(model.store == nil)
+                Menu("Export") {
+                    Button("Manuscript as Word (.docx)…") { Exporter.manuscript(model, format: .docx) }
+                    Button("Manuscript as Markdown…") { Exporter.manuscript(model, format: .markdown) }
+                    Button("Whole Project (Markdown and JSON)…") { Exporter.project(model) }
+                }.disabled(model.store == nil)
+                Divider()
+                Button("Back Up Now") { model.backupNow() }.disabled(model.store == nil)
+                Button("Backups…") { model.showBackups = true }.disabled(model.store == nil)
+                Button("Take Scene Snapshot") { model.takeSnapshot() }.keyboardShortcut("s", modifiers: [.command, .option]).disabled(model.selectedScene == nil)
+                Button("Show World in Finder") { if let u = model.store?.url { NSWorkspace.shared.activateFileViewerSelecting([u]) } }.disabled(model.store == nil)
+            }
+            CommandMenu("Format") {
+                Button("Body Text") { LoreTextView.format(.body) }.keyboardShortcut("0", modifiers: [.command, .option])
+                Button("Heading") { LoreTextView.format(.heading) }.keyboardShortcut("1", modifiers: [.command, .option])
+                Button("Quote") { LoreTextView.format(.quote) }.keyboardShortcut("2", modifiers: [.command, .option])
+                Button("List") { LoreTextView.format(.list) }.keyboardShortcut("3", modifiers: [.command, .option])
+                Button("Author Note") { LoreTextView.format(.note) }.keyboardShortcut("4", modifiers: [.command, .option])
+                Divider()
+                Button("Split Scene at Cursor") { model.splitSelectedScene() }.keyboardShortcut("k", modifiers: [.command, .option]).disabled(model.selectedScene == nil)
+                Button("Merge with Next Scene") { if let id = model.selectedSceneID { model.mergeWithNext(id) } }.disabled(model.selectedScene == nil)
+                Button("Move Scene Up") { if let id = model.selectedSceneID { model.move(scene: id, by: -1) } }.keyboardShortcut(.upArrow, modifiers: [.command, .option]).disabled(model.selectedScene == nil)
+                Button("Move Scene Down") { if let id = model.selectedSceneID { model.move(scene: id, by: 1) } }.keyboardShortcut(.downArrow, modifiers: [.command, .option]).disabled(model.selectedScene == nil)
+            }
+            CommandGroup(after: .sidebar) {
+                Toggle("Show All Sections", isOn: Binding(get: { model.showAllSections }, set: { model.showAllSections = $0 }))
+            }
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { model.section = .privacy; Updater.shared.check(manual: true) }.disabled(model.store == nil)
+            }
+            CommandGroup(replacing: .help) {
+                Button("Sample World Tour") { if !model.isSample { model.openSample() }; model.startTour() }
+            }
+            CommandMenu("World") {
+                Button("Search…") { model.section = .search }.keyboardShortcut("f", modifiers: [.command, .shift])
+                Button("Manuscript") { model.section = .manuscript }.keyboardShortcut("1")
+                Button("Codex") { model.section = .codex }.keyboardShortcut("2")
+                Button("Timeline") { model.section = .timeline }.keyboardShortcut("3")
+                Button("Guardian") { model.section = .guardian }.keyboardShortcut("4")
+                Button("Import Inbox") { model.section = .inbox }.keyboardShortcut("5")
+                Button("Privacy Center") { model.section = .privacy }.keyboardShortcut("6")
+                Divider()
+                Button(model.pinned ? "Unpin World Date" : "Pin World Date") { model.pinned.toggle() }.keyboardShortcut("l", modifiers: [.command, .option])
+                Button("Check Continuity") { model.flushSaves(); model.rebuild(); model.section = .guardian }.keyboardShortcut("k", modifiers: [.command, .shift])
+            }
+        }
+    }
+}
+
+struct RootView: View {
+    @EnvironmentObject var model: AppModel
+    @AppStorage("privacyStepSeen") private var seen = false
+    private var firstRun: Bool { get { !seen } nonmutating set { seen = !newValue } }
+
+    var body: some View {
+        Group {
+            if model.store == nil {
+                if firstRun { ZStack { LW.canvas.ignoresSafeArea(); PrivacyStep { firstRun = false } } } else { WelcomeView() }
+            } else {
+                MainView().overlay(alignment: .bottomTrailing) { if let i = model.tourStep { TourCard(i: model.tourStep ?? i) } }
+            }
+        }
+        .onAppear {
+            // Test hooks: --sample opens the sample world, --section <name> picks a section, --entity <id> selects an entry.
+            let a = CommandLine.arguments
+            func arg(_ k: String) -> String? { a.firstIndex(of: k).flatMap { $0 + 1 < a.count ? a[$0 + 1] : nil } }
+            if let ap = arg("--appearance") { NSApp.appearance = NSAppearance(named: ap == "light" ? .aqua : .darkAqua) }
+            if a.contains("--new-world") { model.showNewWorld = true }
+            if a.contains("--update-test") {
+                // Test: finds the latest GitHub release and installs it over this copy, writing what happened to --report.
+                let u = Updater.shared, f = arg("--report")
+                u.check(manual: true)
+                func wait(_ n: Int) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                        if u.checking && n > 0 { wait(n - 1); return }
+                        try? "status: \(u.status ?? "")\nrelease: \(u.release?.version ?? "none")\n".write(toFile: f ?? "/dev/null", atomically: true, encoding: .utf8)
+                        if u.release != nil { u.installAndRelaunch {} }
+                        func watch(_ m: Int) {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                                if case .failed(let why) = u.stage { try? "failed: \(why)\n".write(toFile: (f ?? "/dev/null") + ".stage", atomically: true, encoding: .utf8); return }
+                                if m > 0 { watch(m - 1) }
+                            }
+                        }
+                        watch(60)
+                    }
+                }
+                wait(20)
+            }
+            if a.contains("--sample") { model.openSample(fresh: a.contains("--fresh")); model.tourStep = nil }
+            if let n = arg("--create-world") { model.createWorld(name: n, calendar: .standard, startYear: 1) }
+            if let s = arg("--section"), let sec = Section.allCases.first(where: { $0.rawValue.lowercased().hasPrefix(s.lowercased()) }) { model.section = sec }
+            if let e = arg("--entity") { model.selectedEntityID = e; model.inspectedEntityID = e }
+            if let sc = arg("--scene") { model.select(scene: sc) }
+            if let t = arg("--tour"), let i = Int(t) { model.tourGo(i - 1) }
+            if let q = arg("--search") { model.section = .search; model.searchText = q }
+            if a.contains("--backups") { model.showBackups = true }
+            if let f = arg("--edit-test") {
+                // Edits the selected scene the way typing would (snapshot first), then opens the comparison.
+                if let sc = model.selectedScene { model.updateBody(f + "\n\n" + sc.body, scene: sc.id); model.flushSaves() }
+                if let u = model.snapshots(of: model.selectedSceneID ?? "").first { model.compareSnapshot = u }
+            }
+            if let f = arg("--import-notes") { Importer.importNotes(model, url: URL(fileURLWithPath: f)); model.section = .inbox }
+            if a.contains("--open-conflict") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { model.conflict = model.proposals.first { $0.kind == .conflict } }
+            }
+            if let f = arg("--inbox-test") {
+                // End to end: accept, resolve both conflicts, write the state, undo the import, write it again.
+                func state(_ t: String) -> String {
+                    let w = model.world
+                    let seal = w.facts.filter { $0["entity"] == "house-morrow" && $0["attribute"] == "seal" }.map { "\($0["value"] ?? "")[\($0["from"] ?? "-")..\($0["until"] ?? "-")]" }
+                    let share = w.facts.filter { $0["entity"] == "salt-tithe" }.map { "\($0["value"] ?? "") \($0.status) alt=\($0["alternative"] ?? "")" }
+                    return "\(t): entries=\(w.entities.count) facts=\(w.facts.count) kett=\(w.entities.contains { $0.name.contains("Kett") }) seal=\(seal) tithe=\(share) sworn=\(w.facts.first { $0.id == "f-sworn" }?["source"] ?? "") inbox=\(model.openProposals.count)\n"
+                }
+                var out = state("before")
+                let report = arg("--report") ?? "/dev/null"
+                Importer.importNotes(model, url: URL(fileURLWithPath: f)) {
+                out += "found: " + model.proposals.map { "\($0.kind.rawValue):\($0.name)" }.joined(separator: ", ") + "\n"
+                for p in model.proposals where p.kind != .conflict { model.accept(p) }
+                for p in model.proposals where p.kind == .conflict {
+                    model.resolve(p, p.attribute == "seal" ? .replace(from: "1 Thaw 612") : .toDecide)
+                }
+                out += state("after")
+                if let b = model.importBatches.first { model.undoImport(b.id) }
+                out += state("undone")
+                try? out.write(toFile: report, atomically: true, encoding: .utf8)
+                }
+            }
+            if a.contains("--ai-check") {
+                model.section = .manuscript
+                if a.contains("--ai-send"), let sc = model.selectedScene {
+                    model.runChecks(AIContext.sentenceChecks(world: model.world, scene: sc, day: model.calendar.day(sc.date)))
+                } else { model.checkSceneWithAI() }
+            }
+            if let q = arg("--ai-ask") {
+                // Test: asks about the selected scene; with --ai-send it skips the preview and writes the answer to --report.
+                model.section = .manuscript
+                if a.contains("--ai-send") {
+                    let r = model.aiRequest(question: q, purpose: "test")
+                    model.send(r, question: q)
+                    if let f = arg("--report") {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                            let res = model.aiResult
+                            let out = "failed: \(res?.failed ?? true)\nanswer: \(res?.answer ?? "")\nlinked: \(res?.linked.joined(separator: ", ") ?? "")\ngiven: \(res?.given.count ?? 0)\n"
+                            try? out.write(toFile: f, atomically: true, encoding: .utf8)
+                        }
+                    }
+                } else { model.askAI(q) }
+            }
+            if a.contains("--scan") { Importer.scanManuscript(model, quiet: true) }
+            if let f = arg("--import") { Importer.importManuscript(model, url: URL(fileURLWithPath: f)) }
+            if let f = arg("--export-docx") { Exporter.manuscript(model, format: .docx, to: URL(fileURLWithPath: f)) }
+            if let f = arg("--export-md") { Exporter.manuscript(model, format: .markdown, to: URL(fileURLWithPath: f)) }
+            if let f = arg("--report"), !a.contains("--inbox-test"), !a.contains("--ai-send") && !a.contains("--ai-check") {
+                // Writes what the model holds, so a test can check it without the UI.
+                var out = "message: \(model.message ?? "")\n"
+                for q in ["Ald", "calder", "Orrick Hale"] { out += "link \(q): \(model.linkSuggestions(q).prefix(4).joined(separator: " | "))\n" }
+                out += "proposals: \(model.proposals.map { "\($0.kind.rawValue):\($0.name) \($0.attribute ?? "") \($0.value ?? "")" }.joined(separator: ", "))\n"
+                for sc in model.sortedScenes { out += "\(sc.id) | \(sc.title) | ch \(sc["chapterTitle"] ?? "") | \(sc.wordCount) words\n" }
+                try? out.write(toFile: f, atomically: true, encoding: .utf8)
+            }
+            if a.contains("--shot") {
+                DispatchQueue.main.async {
+                    if let w = NSApp.windows.first(where: { $0.isVisible }) { w.setFrame(NSRect(x: 80, y: 60, width: 1440, height: 900), display: true) }
+                }
+            }
+        }
+        .sheet(isPresented: $model.showNewWorld) { NewWorldSheet() }
+        .sheet(isPresented: $model.showNewEntry) { NewEntrySheet() }
+        .sheet(isPresented: $model.showBackups) { BackupsSheet() }
+        .sheet(item: Binding(get: { model.aiPreview.map { IdentifiedRequest(r: $0) } }, set: { if $0 == nil { model.aiPreview = nil } })) { AIPreviewSheet(r: $0.r) }
+        .sheet(item: $model.aiResult) { AIAnswerSheet(r: $0) }
+        .sheet(item: $model.aiFlags) { FlagsSheet(r: $0) }
+        .sheet(item: Binding(get: { model.aiChecks.map { IdentifiedChecks(c: $0) } }, set: { if $0 == nil { model.aiChecks = nil } })) { ChecksPreviewSheet(checks: $0.c) }
+        .sheet(item: Binding(get: { model.compareSnapshot.map(IdentifiedURL.init) }, set: { model.compareSnapshot = $0?.url })) { SnapshotCompareSheet(url: $0.url) }
+        .alert("Lorewright", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
+            Button("OK") { model.message = nil }
+        } message: { Text(model.message ?? "") }
+    }
+}
+
+struct IdentifiedURL: Identifiable { let url: URL; var id: URL { url } }
+
+struct IdentifiedChecks: Identifiable { let c: [AIContext.SentenceCheck]; var id: String { c.first?.sentence ?? "" } }
+struct IdentifiedRequest: Identifiable { let r: AIRequest; var id: String { r.user } }

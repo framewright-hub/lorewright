@@ -1,0 +1,313 @@
+import SwiftUI
+import AppKit
+import LorewrightCore
+
+/// TextKit 2 text view. Mentions are rendering attributes (tinted background, as the prototype measured),
+/// so highlighting never changes the stored text.
+final class LoreTextView: NSTextView {
+    var onMentionClick: ((String) -> Void)?
+    var onAddDraft: ((String) -> Void)?
+    var mentionAt: ((Int) -> String?)?
+
+    override func mouseDown(with event: NSEvent) {
+        super.mouseDown(with: event)
+        guard selectedRange().length == 0 else { return }
+        let p = convert(event.locationInWindow, from: nil)
+        let i = characterIndexForInsertion(at: p)
+        if let id = mentionAt?(i) ?? mentionAt?(max(0, i - 1)) { onMentionClick?(id) }
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let m = super.menu(for: event) ?? NSMenu()
+        let sel = (string as NSString).substring(with: selectedRange()).trimmingCharacters(in: .whitespacesAndNewlines)
+        if !sel.isEmpty && sel.count < 60 && !sel.contains("\n") {
+            let item = NSMenuItem(title: "Add “\(sel)” to Codex as Draft", action: #selector(addDraft(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = sel
+            m.insertItem(item, at: 0)
+            m.insertItem(.separator(), at: 1)
+        }
+        return m
+    }
+
+    @objc func addDraft(_ sender: NSMenuItem) {
+        if let s = sender.representedObject as? String { onAddDraft?(s) }
+    }
+
+    // MARK: paragraph styles (MVP A3), stored as Markdown line prefixes
+
+    enum Style { case body, heading, quote, list, note
+        var prefix: String { switch self { case .body: return ""; case .heading: return "## "; case .quote: return "> "; case .list: return "- "; case .note: return "%% " } }
+    }
+    static let prefixes = ["## ", "# ", "> ", "- ", "* ", "%% "]
+
+    static func format(_ style: Style) {
+        (NSApp.keyWindow?.firstResponder as? LoreTextView)?.apply(style)
+    }
+
+    func apply(_ style: Style) {
+        let ns = string as NSString
+        let lines = ns.lineRange(for: selectedRange())
+        var out: [String] = []
+        let block = ns.substring(with: lines)
+        let hadNewline = block.hasSuffix("\n")
+        var parts = block.components(separatedBy: "\n"); if hadNewline { parts.removeLast() }
+        // The same style again turns it off.
+        let allHave = !style.prefix.isEmpty && parts.filter { !$0.isEmpty }.allSatisfy { $0.hasPrefix(style.prefix) }
+        for line in parts {
+            var l = line
+            if let pre = Self.prefixes.first(where: { l.hasPrefix($0) }) { l.removeFirst(pre.count) }
+            out.append(l.isEmpty || allHave ? l : style.prefix + l)
+        }
+        let new = out.joined(separator: "\n") + (hadNewline ? "\n" : "")
+        if shouldChangeText(in: lines, replacementString: new) {
+            textStorage?.replaceCharacters(in: lines, with: new)
+            didChangeText()
+            setSelectedRange(NSRange(location: lines.location, length: (new as NSString).length - (hadNewline ? 1 : 0)))
+        }
+    }
+
+    // MARK: [[ suggestions (MVP A7)
+
+    /// After "[[" the completion covers everything typed since the brackets, spaces included.
+    override var rangeForUserCompletion: NSRange {
+        if let r = linkRange() { return r }
+        return super.rangeForUserCompletion
+    }
+
+    func linkRange() -> NSRange? {
+        let ns = string as NSString
+        let caret = selectedRange().location
+        let lo = max(0, caret - 60)
+        let before = ns.substring(with: NSRange(location: lo, length: caret - lo))
+        guard let open = before.range(of: "[[", options: .backwards) else { return nil }
+        let typed = before[open.upperBound...]
+        if typed.contains("\n") || typed.contains("]]") { return nil }
+        let start = lo + (before.distance(from: before.startIndex, to: open.upperBound))
+        return NSRange(location: start, length: caret - start)
+    }
+
+    override func insertCompletion(_ word: String, forPartialWordRange charRange: NSRange, movement: Int, isFinal flag: Bool) {
+        guard linkRange() != nil, charRange.location >= 2 else {
+            super.insertCompletion(word, forPartialWordRange: charRange, movement: movement, isFinal: flag); return
+        }
+        // Moving through the list previews nothing; the final choice replaces "[[typed" with the name.
+        guard flag, movement != NSCancelTextMovement, movement != NSOtherTextMovement || !word.isEmpty else { return }
+        let full = NSRange(location: charRange.location - 2, length: charRange.length + 2)
+        var name = word
+        if word.hasPrefix(Self.newEntryPrefix) {
+            name = String(word.dropFirst(Self.newEntryPrefix.count)).trimmingCharacters(in: CharacterSet(charactersIn: "“”"))
+            onAddDraft?(name)
+        }
+        if shouldChangeText(in: full, replacementString: name) {
+            textStorage?.replaceCharacters(in: full, with: name)
+            didChangeText()
+            setSelectedRange(NSRange(location: full.location + (name as NSString).length, length: 0))
+        }
+    }
+
+    static let newEntryPrefix = "New Draft entry: "
+}
+
+struct SceneEditor: NSViewRepresentable {
+    @ObservedObject var model: AppModel
+    let sceneID: String
+
+    func makeCoordinator() -> Coordinator { Coordinator(model: model) }
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let scroll = NSScrollView()
+        scroll.hasVerticalScroller = true
+        scroll.drawsBackground = false
+        let tv = LoreTextView(usingTextLayoutManager: true)
+        tv.isVerticallyResizable = true
+        tv.isHorizontallyResizable = false
+        tv.autoresizingMask = [.width]
+        tv.textContainer?.widthTracksTextView = true
+        tv.textContainerInset = NSSize(width: 56, height: 36)
+        tv.isRichText = false
+        tv.allowsUndo = true
+        tv.drawsBackground = false
+        tv.isContinuousSpellCheckingEnabled = true
+        tv.isGrammarCheckingEnabled = true
+        tv.isAutomaticQuoteSubstitutionEnabled = true
+        tv.isAutomaticDashSubstitutionEnabled = false
+        tv.usesFindBar = true
+        tv.isIncrementalSearchingEnabled = true
+        tv.textColor = LW.textNS
+        tv.insertionPointColor = LW.accentNS
+        tv.font = Coordinator.bodyFont
+        tv.defaultParagraphStyle = Coordinator.paragraph
+        tv.typingAttributes = Coordinator.attributes
+        tv.delegate = context.coordinator
+        tv.onMentionClick = { [weak model] id in model?.inspectedEntityID = id }
+        tv.onAddDraft = { [weak model] name in
+            guard let model else { return }
+            let kind = Coordinator.guessKind(name)
+            let id = model.addEntry(name: name, kind: kind, status: "draft", source: "Manuscript, \(model.selectedScene?.title ?? "scene")")
+            model.inspectedEntityID = id
+            context.coordinator.highlightAll()
+        }
+        tv.mentionAt = { [weak coordinator = context.coordinator] i in coordinator?.mention(at: i) }
+        scroll.documentView = tv
+        context.coordinator.textView = tv
+        context.coordinator.load(sceneID)
+        return scroll
+    }
+
+    func updateNSView(_ scroll: NSScrollView, context: Context) {
+        let c = context.coordinator
+        if c.sceneID != sceneID || c.reloadToken != model.reloadToken { c.reloadToken = model.reloadToken; c.load(sceneID) }
+        else if c.mentionVersion != model.world.entities.count { c.highlightAll() }
+        if let r = model.editorScroll, let tv = c.textView, NSMaxRange(r) <= (tv.string as NSString).length {
+            DispatchQueue.main.async {
+                tv.setSelectedRange(r)
+                tv.scrollRangeToVisible(r)
+                tv.showFindIndicator(for: r)
+                model.editorScroll = nil
+            }
+        }
+    }
+
+    final class Coordinator: NSObject, NSTextViewDelegate {
+        let model: AppModel
+        weak var textView: LoreTextView?
+        var sceneID: String?
+        var hits: [MentionIndex.Hit] = []
+        var mentionVersion = -1
+        var reloadToken = 0
+        private var pending: DispatchWorkItem?
+
+        static let bodyFont: NSFont = {
+            let base = NSFont.systemFont(ofSize: 17)
+            return base.fontDescriptor.withDesign(.serif).flatMap { NSFont(descriptor: $0, size: 17) } ?? base
+        }()
+        static let paragraph: NSParagraphStyle = {
+            let p = NSMutableParagraphStyle(); p.lineHeightMultiple = 1.4; p.paragraphSpacing = 10; return p
+        }()
+        static var attributes: [NSAttributedString.Key: Any] { [.font: bodyFont, .paragraphStyle: paragraph, .foregroundColor: LW.textNS] }
+
+        static func guessKind(_ name: String) -> String {
+            let n = name.lowercased()
+            if n.hasPrefix("house ") { return "family" }
+            if ["port ", "fort ", "mount ", "lake ", "river "].contains(where: { n.hasPrefix($0) }) || n.hasSuffix(" hall") || n.hasSuffix(" tower") { return "place" }
+            if n.hasPrefix("the ") && n.hasSuffix(" company") || n.hasSuffix(" guild") || n.hasSuffix(" council") { return "group" }
+            return "person"
+        }
+
+        init(model: AppModel) { self.model = model }
+
+        func load(_ id: String) {
+            sceneID = id
+            guard let tv = textView else { return }
+            let body = model.scenes.first { $0.id == id }?.body ?? ""
+            // Codex names are not spelling mistakes.
+            for w in Set(model.world.entities.flatMap { [$0.name] + $0.aliases }.flatMap { $0.split(separator: " ").map(String.init) }) {
+                NSSpellChecker.shared.ignoreWord(w, inSpellDocumentWithTag: tv.spellCheckerDocumentTag)
+            }
+            tv.textStorage?.setAttributedString(NSAttributedString(string: body, attributes: Self.attributes))
+            tv.setSelectedRange(NSRange(location: 0, length: 0))
+            tv.undoManager?.removeAllActions()
+            highlightAll()
+            tv.scroll(.zero)
+        }
+
+        func mention(at i: Int) -> String? {
+            hits.first { NSLocationInRange(i, $0.range) }?.entity
+        }
+
+        func highlightAll() {
+            guard let tv = textView, let tlm = tv.textLayoutManager, let cs = tlm.textContentManager else { return }
+            mentionVersion = model.world.entities.count
+            let s = tv.string as NSString
+            hits = model.mentions.scan(s)
+            applyStyles(tv)
+            let doc = cs.documentRange
+            tlm.removeRenderingAttribute(.backgroundColor, for: doc)
+            tlm.removeRenderingAttribute(.underlineStyle, for: doc)
+            tlm.removeRenderingAttribute(.underlineColor, for: doc)
+            for h in hits {
+                guard let a = cs.location(doc.location, offsetBy: h.range.location),
+                      let b = cs.location(a, offsetBy: h.range.length),
+                      let r = NSTextRange(location: a, end: b) else { continue }
+                let status = model.entity(h.entity)?.status ?? "canon"
+                tlm.addRenderingAttribute(.backgroundColor, value: status == "canon" ? LW.mentionBgNS : LW.draftBgNS, for: r)
+                if status != "canon" {
+                    tlm.addRenderingAttribute(.underlineStyle, value: NSUnderlineStyle.patternDash.rawValue | NSUnderlineStyle.single.rawValue, for: r)
+                    tlm.addRenderingAttribute(.underlineColor, value: LW.draftNS, for: r)
+                }
+            }
+        }
+
+        func textView(_ textView: NSTextView, completions words: [String], forPartialWordRange charRange: NSRange, indexOfSelectedItem index: UnsafeMutablePointer<Int>?) -> [String] {
+            guard let tv = textView as? LoreTextView, tv.linkRange() != nil else { return words }
+            let out = model.linkSuggestions((tv.string as NSString).substring(with: charRange))
+            index?.pointee = out.isEmpty ? -1 : 0
+            return out
+        }
+
+        func textViewDidChangeSelection(_ notification: Notification) {
+            if let tv = textView { model.cursorLocation = tv.selectedRange().location }
+        }
+
+        func textView(_ textView: NSTextView, shouldSetSpellingState value: Int, range: NSRange) -> Int {
+            guard value != 0, NSMaxRange(range) <= (textView.string as NSString).length else { return value }
+            let word = (textView.string as NSString).substring(with: range)
+            var w = word
+            for suffix in ["'s", "’s", "'", "’"] where w.hasSuffix(suffix) { w.removeLast(suffix.count); break }
+            return nameWords.contains(word) || nameWords.contains(w) ? 0 : value
+        }
+
+        var nameWords: Set<String> {
+            Set(model.world.entities.flatMap { [$0.name] + $0.aliases }.flatMap { $0.split(whereSeparator: { !$0.isLetter && $0 != "'" }).map(String.init) })
+        }
+
+        static let headingFont: NSFont = {
+            let base = NSFont.systemFont(ofSize: 22, weight: .bold)
+            return base.fontDescriptor.withDesign(.serif).flatMap { NSFont(descriptor: $0, size: 22) } ?? base
+        }()
+        static let quoteFont: NSFont = NSFontManager.shared.convert(bodyFont, toHaveTrait: .italicFontMask)
+        static let noteFont = NSFont.systemFont(ofSize: 13)
+
+        /// Paragraph styles from Markdown prefixes. Attributes only; the text itself never changes here.
+        func applyStyles(_ tv: NSTextView) {
+            guard let ts = tv.textStorage else { return }
+            let ns = ts.string as NSString
+            ts.beginEditing()
+            ts.setAttributes(Self.attributes, range: NSRange(location: 0, length: ns.length))
+            ns.enumerateSubstrings(in: NSRange(location: 0, length: ns.length), options: [.byParagraphs, .substringNotRequired]) { _, r, enclosing, _ in
+                let line = ns.substring(with: r)
+                var attrs: [NSAttributedString.Key: Any]? = nil
+                let ps = NSMutableParagraphStyle(); ps.setParagraphStyle(Self.paragraph)
+                if line.hasPrefix("## ") || line.hasPrefix("# ") {
+                    ps.paragraphSpacingBefore = 14
+                    attrs = [.font: Self.headingFont, .paragraphStyle: ps, .foregroundColor: LW.textNS]
+                } else if line.hasPrefix("> ") {
+                    ps.headIndent = 28; ps.firstLineHeadIndent = 28
+                    attrs = [.font: Self.quoteFont, .paragraphStyle: ps, .foregroundColor: LW.text2NS]
+                } else if line.hasPrefix("- ") || line.hasPrefix("* ") {
+                    ps.headIndent = 18; ps.firstLineHeadIndent = 4; ps.paragraphSpacing = 4
+                    attrs = [.font: Self.bodyFont, .paragraphStyle: ps, .foregroundColor: LW.textNS]
+                } else if line.hasPrefix("%% ") {
+                    ps.lineHeightMultiple = 1.2
+                    attrs = [.font: Self.noteFont, .paragraphStyle: ps, .foregroundColor: LW.draftNS, .backgroundColor: LW.draftBgNS]
+                }
+                if let attrs { ts.setAttributes(attrs, range: enclosing) }
+            }
+            ts.endEditing()
+        }
+
+        func textDidChange(_ notification: Notification) {
+            guard let tv = textView, let id = sceneID else { return }
+            model.updateBody(tv.string, scene: id)
+            let caret = tv.selectedRange().location
+            if caret >= 2, (tv.string as NSString).substring(with: NSRange(location: caret - 2, length: 2)) == "[[" {
+                DispatchQueue.main.async { tv.complete(nil) }
+            }
+            pending?.cancel()
+            let w = DispatchWorkItem { [weak self] in self?.highlightAll() }
+            pending = w
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: w)
+        }
+    }
+}

@@ -1,0 +1,802 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "14 Thaw 612": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "A fact holds from a date until a date. The card on the right shows what is true on the world date.": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "A world folder is created in Documents › Lorewright. You can change the calendar later in world.json.": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "AI Helper": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "AI on this Mac": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Accept Selected as Draft": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Accept as Draft": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Add": {
+      "comment": "Used in CodexView.swift, MainView.swift",
+      "extractionState": "manual"
+    },
+    "Add Entry": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Add Name": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Add Source": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Add a fact": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Address": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Aliases": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Answers can be wrong. Nothing is changed in the Codex.": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Apple Intelligence, Ollama or LM Studio on this computer. Lorewright refuses any address that is not this Mac.": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Ask": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Ask about this scene with a model on this Mac: Apple Intelligence, Ollama or LM Studio. Off until you turn it on.": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Ask about this scene…": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Author Note": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Back": {
+      "comment": "Used in Onboarding.swift",
+      "extractionState": "manual"
+    },
+    "Back Up Now": {
+      "comment": "Used in Features.swift, LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Backups": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Backups…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Basics": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Before you start": {
+      "comment": "Used in Onboarding.swift",
+      "extractionState": "manual"
+    },
+    "Body Text": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Book order": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Calendar": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Cancel": {
+      "comment": "Used in AIHelper.swift, Features.swift, WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Canon": {
+      "comment": "Used in CodexView.swift, WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Check": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Check Again": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Check Continuity": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Check Now": {
+      "comment": "Used in Updater.swift",
+      "extractionState": "manual"
+    },
+    "Check Scene Against Codex": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Check for Updates…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Check for updates": {
+      "comment": "Used in Updater.swift",
+      "extractionState": "manual"
+    },
+    "Checked sentence by sentence; a sentence that needs another scene to judge is not caught. Nothing in the Codex was changed.": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Checks the manuscript against canon facts and the world calendar. Rules only, no AI, nothing leaves this Mac. Draft and To Decide never raise a warning.": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Children": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Choose an entry": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Clear": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Close World": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Codex": {
+      "comment": "Used in CodexView.swift, LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Compare": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Compare with snapshot": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Confidential project": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Conflict with canon": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Continue": {
+      "comment": "Used in Onboarding.swift",
+      "extractionState": "manual"
+    },
+    "Create World": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Date": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Decide…": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Delete Fact": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Dismiss": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Dismiss Selected": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Done": {
+      "comment": "Used in AIHelper.swift, Features.swift",
+      "extractionState": "manual"
+    },
+    "Draft": {
+      "comment": "Used in CodexView.swift, MainView.swift, WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "End the tour": {
+      "comment": "Used in Onboarding.swift",
+      "extractionState": "manual"
+    },
+    "Entries in the answer": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Era (after the year)": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Every month has the same number of days in this version, so ages and travel times are exact.": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Everything you write stays on this Mac. Lorewright connects to nothing unless you turn it on.": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Export": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Facts in time": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Final": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Format": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Full copies of the Codex and the manuscript, kept inside the world folder. Lorewright makes one when you open a world, every 20 minutes while you write and when you close it. It keeps the 10 newest, one a day for two weeks and one a week for two months.": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Gregorian months": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Guardian": {
+      "comment": "Used in LorewrightApp.swift, OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Heading": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "History": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Import Inbox": {
+      "comment": "Used in InboxView.swift, LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Import Manuscript…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Import Notes into Inbox…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Import Notes…": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "In the manuscript": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Keeps a deliberate contradiction (a lie, a forgery, a mistake of the character) out of the report.": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Kind": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Later": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Linked from": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "List": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Lorewright": {
+      "comment": "Used in LorewrightApp.swift, WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Make Canon": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Manuscript": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Manuscript as Markdown…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Manuscript as Word (.docx)…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Mentioned in the text": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Merge Into": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Merge with Next Scene": {
+      "comment": "Used in LorewrightApp.swift, MainView.swift",
+      "extractionState": "manual"
+    },
+    "Model": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Model runs in": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Months, in order": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Move Down": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Move Scene Down": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Move Scene Up": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Move Up": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Move to Trash": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "My own months": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Name": {
+      "comment": "Used in CodexView.swift, InboxView.swift, WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Names you write become Draft suggestions for the Codex. Nothing is added until you say so.": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Names, facts and contradictions found in your notes or scenes. Read on this Mac with Apple's language tools and text recognition for scans; no AI service is used. Nothing reaches the Codex until you decide, and accepted items start as Draft.": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "New Book": {
+      "comment": "Used in LorewrightApp.swift, MainView.swift",
+      "extractionState": "manual"
+    },
+    "New Chapter": {
+      "comment": "Used in LorewrightApp.swift, MainView.swift",
+      "extractionState": "manual"
+    },
+    "New Codex Entry": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "New Codex Entry…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "New Entry": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "New Scene": {
+      "comment": "Used in LorewrightApp.swift, MainView.swift",
+      "extractionState": "manual"
+    },
+    "New Scene After": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "New World": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "New World…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "No earlier versions. Changes are kept from now on.": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "No worlds yet.": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "None": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "None yet.": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Not mentioned yet.": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Note": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Nothing contradicts the canon.": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Nothing leaves this Mac": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "OK": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "On stage": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Once a day, asks GitHub (api.github.com) whether a newer Lorewright exists. Sends no world data, only the request. Off until you turn it on.": {
+      "comment": "Used in Updater.swift",
+      "extractionState": "manual"
+    },
+    "Only AI on this Mac may ever read this world, also in later versions with cloud AI. Saved inside the project.": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Open Guardian": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Open Privacy Center": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Open Sample World": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Open World…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Open in Codex": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Other channels": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Parents": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Plain Markdown and JSON you can open without Lorewright.": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Privacy": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Privacy Center": {
+      "comment": "Used in LorewrightApp.swift, OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Quote": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "RECENT WORLDS": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Recent imports": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Release Page": {
+      "comment": "Used in Updater.swift",
+      "extractionState": "manual"
+    },
+    "Requests, last 30 days": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Reset Sample World": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Restore": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Restore This Version": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Restore this backup?": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Restore…": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Restoring keeps the current text as a snapshot, so nothing is lost.": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Revised": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Sample World Tour": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Save Now": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Saved on this Mac": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Saved versions of this scene. Lorewright takes one before your first edit in a session and before merge, split or restore.": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Scan My Manuscript": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Scene": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Scene title": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Search": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Search names and aliases": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Search the manuscript and the Codex": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Search…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Send": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Show": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Show All Sections": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Show World in Finder": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Show in Finder": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Show this before every request": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Show what is sent before every request": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Show “on purpose”": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Simple fantasy (12 months of 30 days)": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Snapshots": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Split Scene at Cursor": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Status": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Story starts in year": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Take": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Take Scene Snapshot": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Teodor, the Heron": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Test Connection": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "The answer names no Codex entry, so check it against the Codex yourself.": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "The entry and its facts go back to that version. The current version is kept in the history.": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "The inbox is empty. Import Markdown, text, Word or PDF notes (scans too), or scan the manuscript for facts you have not written down yet.": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Timeline": {
+      "comment": "Used in LorewrightApp.swift, OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "To Decide": {
+      "comment": "Used in CodexView.swift, WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Undo Import": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Undone": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Use a model of 7B or larger for scene checks. Models of 3B and under were not reliable in our tests.": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Value": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "What the model will read": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Who is present in this scene. The Guardian checks them against the world date.": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Whole Project (Markdown and JSON)…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "World": {
+      "comment": "Used in LorewrightApp.swift, MainView.swift",
+      "extractionState": "manual"
+    },
+    "World data": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "World date": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "World order": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Worlds you open appear here.": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Write": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Write your book inside the world it happens in.": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Write your first scene": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Your world stays on this Mac. Everything that could ever send data is listed here. In this version that is AI on this Mac and the update check, and both are off until you turn them on.": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "also called": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "attribute (eyes, ruledBy…)": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "from (date)": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "until (date)": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "value": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    }
+  }
+}
