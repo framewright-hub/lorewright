@@ -2,7 +2,7 @@
 # Builds dist/Lorewright.app (release, ad hoc signed, Hardened Runtime) with the sample world inside.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.5.0}"
+VERSION="${VERSION:-0.6.0}"
 swift build -c release --product Lorewright
 swift build -c release --product lw-check
 APP=dist/Lorewright.app

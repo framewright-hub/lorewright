@@ -17,6 +17,8 @@ struct MainView: View {
                 case .codex: CodexView()
                 case .timeline: TimelineView()
                 case .atlas: AtlasView()
+                case .families: FamiliesView()
+                case .factions: FactionsView()
                 case .guardian: GuardianView()
                 case .inbox: InboxView()
                 case .settings: SettingsPage()
@@ -55,6 +57,8 @@ struct Sidebar: View {
                     if model.isVisible(.codex) { row(.codex, badge: model.world.entities.count) }
                     if model.isVisible(.timeline) { row(.timeline, badge: model.world.events.count) }
                     if model.isVisible(.atlas) { row(.atlas, badge: model.world.maps.count) }
+                    if model.isVisible(.families) { row(.families, badge: model.world.entities.filter { $0.kind == "family" }.count) }
+                    if model.isVisible(.factions) { row(.factions, badge: model.world.relations.filter { RelationKind(rawValue: $0["kind"] ?? "")?.diplomatic == true }.count) }
                 }
                 if model.isVisible(.guardian) || model.isVisible(.inbox) { SwiftUI.Section("Check") {
                     if model.isVisible(.guardian) { row(.guardian, badge: model.openIssues.count, lamp: !model.openIssues.isEmpty) }

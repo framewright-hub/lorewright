@@ -227,6 +227,21 @@ do {
 print("Atlas: \(atlas.passed)/\(atlas.total) checks pass, locked map change \(lockOK ? "found" : "NOT FOUND")\(atlas.failures.map { "; FAILED " + $0 }.joined())")
 ok = atlas.failures.isEmpty && lockOK && ok
 
+// Families and factions (plan M2, M5): GEDCOM round trip, tree generations, diplomacy on a date.
+let ged = GEDCOM.selftest(world: world)
+let tree = FamilyTree.layout(world: world, house: "house-morrow")
+let gen = Dictionary(uniqueKeysWithValues: tree.map { ($0.id, $0.generation) })
+let treeOK = gen["aldric-morrow"] == gen["senna-dask"] && gen["ilvane-morrow"] == (gen["aldric-morrow"] ?? -9) + 1
+    && gen["edric-morrow"] == (gen["teodor-morrow"] ?? -9) + 1 && gen["lysa-corwen"] == gen["teodor-morrow"]
+let cal = world.calendar
+let d600 = cal.day("1 Thaw 600")!, d607 = cal.day("1 Rains 607")!, d609 = cal.day("1 Thaw 609")!
+let dipOK = world.diplomacy("house-dask", "house-morrow", on: d600)?["kind"] == "alliance"
+    && world.diplomacy("house-morrow", "house-dask", on: d607)?["kind"] == "tension"
+    && world.diplomacy("free-council", "calder-guild", on: cal.day("1 Thaw 608")!)?["kind"] == "war"
+    && world.diplomacy("free-council", "calder-guild", on: d609)?["kind"] == nil
+print("Families: GEDCOM round trip \(ged.ok ? "same" : "DIFFERENT") (\(ged.detail)), tree \(treeOK ? "ok" : "WRONG") (\(tree.count) people), diplomacy on dates \(dipOK ? "ok" : "WRONG")")
+ok = ged.ok && treeOK && dipOK && ok
+
 // Optional: run the AI questions from key.json against a real local model.
 // lw-check SampleWorld --ai ollama:llama3.2:3b   (or apple, or lmstudio:<model>)
 if let i = CommandLine.arguments.firstIndex(of: "--ai"), i + 1 < CommandLine.arguments.count {

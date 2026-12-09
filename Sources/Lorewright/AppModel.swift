@@ -4,7 +4,7 @@ import LorewrightCore
 
 enum Section: String, CaseIterable, Identifiable {
     case search = "Search"
-    case manuscript = "Manuscript", codex = "Codex", timeline = "Timeline", atlas = "Atlas", guardian = "Guardian", inbox = "Import Inbox"
+    case manuscript = "Manuscript", codex = "Codex", timeline = "Timeline", atlas = "Atlas", families = "Families", factions = "Factions", guardian = "Guardian", inbox = "Import Inbox"
     case settings = "Settings"
     var id: String { rawValue }
     var symbol: String {
@@ -14,6 +14,8 @@ enum Section: String, CaseIterable, Identifiable {
         case .codex: return "square.grid.2x2"
         case .timeline: return "chart.bar.xaxis"
         case .atlas: return "map"
+        case .families: return "person.2"
+        case .factions: return "flag"
         case .guardian: return "checkmark.shield"
         case .inbox: return "tray.and.arrow.down"
         case .settings: return "gearshape"
@@ -129,6 +131,14 @@ final class AppModel: ObservableObject {
         if fresh { try? fm.removeItem(at: dst) }
         if !fm.fileExists(atPath: dst.path) {
             do { try fm.copyItem(at: src, to: dst) } catch { message = "Could not copy the sample world: \(error.localizedDescription)"; return }
+        } else {
+            // A sample copied by an older version gains what newer versions added (only keys it does not have yet).
+            let a = ProjectStore(url: dst), b = ProjectStore(url: src)
+            if var mine = try? a.loadWorld(), let theirs = try? b.loadWorld() {
+                var changed = false
+                for k in ["relations"] where mine.raw[k] == nil && theirs.raw[k] != nil { mine.raw[k] = theirs.raw[k]; changed = true }
+                if changed { try? a.save(world: mine) }
+            }
         }
         open(dst)
         if fresh || !UserDefaults.standard.bool(forKey: "tourDone") { startTour() }

@@ -20,6 +20,8 @@ extension AppModel {
         switch s {
         case .manuscript, .codex, .timeline: return true
         case .atlas: return !world.maps.isEmpty || world.entities.contains { $0.kind == "place" }
+        case .families: return world.entities.contains { !$0.list("parents").isEmpty }
+        case .factions: return !world.relations.isEmpty || world.entities.filter { FactionsView.partyKinds.contains($0.kind) }.count >= 2
         case .search: return scenes.count >= 3
         case .guardian: return !world.entities.isEmpty && scenes.contains { !$0.proseBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         case .inbox: return !openProposals.isEmpty || !importBatches.isEmpty

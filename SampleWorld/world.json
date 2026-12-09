@@ -792,5 +792,81 @@
    "number": 2,
    "title": "Ember Tide"
   }
+ ],
+ "relations": [
+  {
+   "id": "r-morrow-dask-alliance",
+   "a": "house-morrow",
+   "b": "house-dask",
+   "kind": "alliance",
+   "from": "1 Thaw 586",
+   "until": "9 Mists 606",
+   "status": "canon",
+   "note": "Sealed by Aldric's marriage to Senna Dask.",
+   "source": "Book 1, ch. 1"
+  },
+  {
+   "id": "r-morrow-dask-tension",
+   "a": "house-morrow",
+   "b": "house-dask",
+   "kind": "tension",
+   "from": "9 Mists 606",
+   "until": null,
+   "status": "canon",
+   "note": "After Senna's death the Dasks blame Heron Hall.",
+   "source": "Book 1, ch. 3"
+  },
+  {
+   "id": "r-guild-council-war",
+   "a": "calder-guild",
+   "b": "free-council",
+   "kind": "war",
+   "from": "1 Frost 607",
+   "until": "1 Harvest 608",
+   "status": "canon",
+   "note": "The Guild takes Port Calder from the Council.",
+   "source": "Book 2, ch. 6"
+  },
+  {
+   "id": "r-guild-morrow-peace",
+   "a": "calder-guild",
+   "b": "house-morrow",
+   "kind": "peace",
+   "from": "1 Harvest 608",
+   "until": null,
+   "status": "canon",
+   "source": "Book 2, ch. 6"
+  },
+  {
+   "id": "r-company-dask",
+   "a": "ashen-company",
+   "b": "house-dask",
+   "kind": "vassal",
+   "from": "1 Rains 598",
+   "until": null,
+   "status": "draft",
+   "note": "The Company takes Dask coin.",
+   "source": "Notes, 3 Dec"
+  },
+  {
+   "id": "r-vael-ilvane",
+   "a": "orrin-vael",
+   "b": "ilvane-morrow",
+   "kind": "mentor",
+   "from": "1 Thaw 600",
+   "until": null,
+   "status": "canon",
+   "source": "Book 1, ch. 4"
+  },
+  {
+   "id": "r-corin-teodor",
+   "a": "corin-dask",
+   "b": "teodor-morrow",
+   "kind": "rival",
+   "from": "9 Mists 606",
+   "until": null,
+   "status": "canon",
+   "source": "Book 2, ch. 2"
+  }
  ]
 }

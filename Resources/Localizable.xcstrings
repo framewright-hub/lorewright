@@ -14,6 +14,10 @@
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
+    "A relation runs from its date until the next one replaces it or its end date. Only Canon ones count for the Guardian.": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "A world folder is created in Documents › Lorewright. You can change the calendar later in world.json.": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
@@ -35,7 +39,7 @@
       "extractionState": "manual"
     },
     "Add": {
-      "comment": "Used in CodexView.swift, MainView.swift, Stage1.swift",
+      "comment": "Used in CodexView.swift, FamiliesView.swift, MainView.swift, Stage1.swift",
       "extractionState": "manual"
     },
     "Add Entry": {
@@ -46,6 +50,14 @@
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
     },
+    "Add Parent": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "Add Relation…": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "Add Source": {
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
@@ -54,12 +66,20 @@
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
+    "Add at least two houses or groups to the Codex (kind Family or Group) to see how they stand.": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "Address": {
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "Aliases": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "All relations": {
+      "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
     "Answers can be wrong. Nothing is changed in the Codex.": {
@@ -88,6 +108,10 @@
     },
     "Author Note": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Author view": {
+      "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
     "Back": {
@@ -131,11 +155,11 @@
       "extractionState": "manual"
     },
     "Cancel": {
-      "comment": "Used in AIHelper.swift, AtlasView.swift, Features.swift, WelcomeView.swift",
+      "comment": "Used in AIHelper.swift, AtlasView.swift, FamiliesView.swift, Features.swift, WelcomeView.swift",
       "extractionState": "manual"
     },
     "Canon": {
-      "comment": "Used in CodexView.swift, WelcomeView.swift",
+      "comment": "Used in CodexView.swift, FamiliesView.swift, WelcomeView.swift",
       "extractionState": "manual"
     },
     "Check": {
@@ -186,8 +210,24 @@
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
+    "Choose…": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "Clear": {
       "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Click a cell in the matrix to add the first one.": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "Click a person to see and change their parents, partners and relations.": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "Close": {
+      "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
     "Close World": {
@@ -246,6 +286,10 @@
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
+    "Delete this relation": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "Dismiss": {
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
@@ -263,7 +307,7 @@
       "extractionState": "manual"
     },
     "Draft": {
-      "comment": "Used in CodexView.swift, MainView.swift, WelcomeView.swift",
+      "comment": "Used in CodexView.swift, FamiliesView.swift, MainView.swift, WelcomeView.swift",
       "extractionState": "manual"
     },
     "End the tour": {
@@ -278,6 +322,10 @@
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
     },
+    "Everyone with a family": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "Everything you write stays on this Mac. Lorewright connects to nothing unless you turn it on.": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
@@ -286,8 +334,20 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Export GEDCOM…": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "Factions": {
+      "comment": "Used in FamiliesView.swift, LorewrightApp.swift",
+      "extractionState": "manual"
+    },
     "Facts in time": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Families": {
+      "comment": "Used in FamiliesView.swift, LorewrightApp.swift",
       "extractionState": "manual"
     },
     "Fields": {
@@ -306,12 +366,20 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "From": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "Full copies of the Codex and the manuscript, kept inside the world folder. Lorewright makes one when you open a world, every 20 minutes while you write and when you close it. It keeps the 10 newest, one a day for two weeks and one a week for two months.": {
       "comment": "Used in Features.swift",
       "extractionState": "manual"
     },
     "General": {
       "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
+    "Give people their parents in the Codex (or import a GEDCOM file), and the tree draws itself. Marriages are Spouse facts with dates.": {
+      "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
     "Gregorian months (365 days, 7-day week)": {
@@ -332,6 +400,10 @@
     },
     "Import Another Map…": {
       "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "Import GEDCOM…": {
+      "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
     "Import Inbox": {
@@ -375,7 +447,7 @@
       "extractionState": "manual"
     },
     "Kind": {
-      "comment": "Used in WelcomeView.swift",
+      "comment": "Used in FamiliesView.swift, WelcomeView.swift",
       "extractionState": "manual"
     },
     "Later": {
@@ -562,6 +634,10 @@
       "comment": "Used in Features.swift",
       "extractionState": "manual"
     },
+    "No family yet": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "No worlds yet.": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
@@ -574,8 +650,16 @@
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
+    "None recorded.": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "None yet.": {
       "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "None yet: mentors, rivals, loyalties and enemies, each with dates.": {
+      "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
     "Not mentioned yet.": {
@@ -591,11 +675,15 @@
       "extractionState": "manual"
     },
     "Note": {
-      "comment": "Used in CodexView.swift",
+      "comment": "Used in CodexView.swift, FamiliesView.swift",
       "extractionState": "manual"
     },
     "Nothing contradicts the canon.": {
       "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Nothing recorded for this date.": {
+      "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
     "OK": {
@@ -623,7 +711,7 @@
       "extractionState": "manual"
     },
     "Open in Codex": {
-      "comment": "Used in AtlasView.swift, CodexView.swift",
+      "comment": "Used in AtlasView.swift, CodexView.swift, FamiliesView.swift",
       "extractionState": "manual"
     },
     "Optional. The helper answers questions about the scene you are in and checks a scene against the Codex. It reads only that scene and the Codex entries it names. Choose how it runs:": {
@@ -684,6 +772,10 @@
     },
     "Remove Field": {
       "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
+    "Remove this parent": {
+      "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
     "Rename Part…": {
@@ -834,6 +926,10 @@
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
+    "Shows secret parents. Turn it off before you show the tree to someone.": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "Simple fantasy (12 months of 30 days)": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
@@ -851,7 +947,7 @@
       "extractionState": "manual"
     },
     "Status": {
-      "comment": "Used in WelcomeView.swift",
+      "comment": "Used in FamiliesView.swift, WelcomeView.swift",
       "extractionState": "manual"
     },
     "Story starts in year": {
@@ -894,6 +990,10 @@
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
+    "The tree follows the world date: people not yet born are faint, the dead are dimmed, and ages are counted in the world's calendar.": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "Theme": {
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
@@ -911,7 +1011,7 @@
       "extractionState": "manual"
     },
     "To Decide": {
-      "comment": "Used in CodexView.swift, WelcomeView.swift",
+      "comment": "Used in CodexView.swift, FamiliesView.swift, WelcomeView.swift",
       "extractionState": "manual"
     },
     "Turn Off": {
@@ -924,6 +1024,10 @@
     },
     "Undone": {
       "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Until": {
+      "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
     "Update": {
@@ -952,6 +1056,10 @@
     },
     "Whole Project (Markdown and JSON)…": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "With": {
+      "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
     "Words": {
@@ -1022,6 +1130,10 @@
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
+    "leave empty if it still holds": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "miles apart": {
       "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
@@ -1040,6 +1152,14 @@
     },
     "value": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "♀": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "♂": {
+      "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     }
   }

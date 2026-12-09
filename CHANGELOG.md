@@ -2,6 +2,20 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.6.0 (2026-12-09)
+
+### Families
+- New Families section: the tree of a house, or of everyone with a family, drawn for the world date. Ages are counted in the world's calendar; the dead are dimmed and people not yet born are faint.
+- Parent links: by birth, adopted, born out of wedlock, uncertain, or secret. Secret parents show only in author view and are left out of a GEDCOM export made without it.
+- Partners come from Spouse facts with dates; a couple with children and no marriage recorded is drawn dashed.
+- Personal relations with dates: ally, enemy, mentor, loyal, rival.
+- GEDCOM 5.5.1 export and import. World dates are written as `_WDATE`, the entry id as `_LWID`, so a file comes back to the same people; new people arrive as Draft.
+
+### Factions
+- New Factions section: a matrix of houses and groups on the world date (alliance, peace, tension, war, vassal), the history of each pair, and adding a relation with from and until dates.
+- State of the world on the date: who rules which place, which relations hold, which houses and groups do not exist yet or any more.
+- The sample world has relations to show this; a sample copied by an older version gets them the next time it opens.
+
 ## 0.5.0 (2026-12-09)
 
 ### Atlas
