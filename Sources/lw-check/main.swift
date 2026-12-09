@@ -702,6 +702,74 @@ do {
     print("History: \(histOK ? "ok" : "WRONG") (chronicles, filters by kind and type, lineage, conquest, merger and rename with undo, refusals, \(histIssues.count) findings for a broken succession)" + fails.map { "; " + $0 }.joined())
 } catch { print("History: WRONG (\(error))"); ok = false }
 
+// 0.17 Cartographer: maps per place, placed on the map above, scale passed down, tree of places, border proposals.
+do {
+    var fails: [String] = []
+    func check(_ c: Bool, _ what: String) { if !c { fails.append(what) } }
+    var w = try store.loadWorld()
+    let cal = w.calendar
+    func d(_ t: String) -> Int { cal.day(t)! }
+    func refused(_ f: () throws -> Void) -> Bool { do { try f(); return false } catch { return true } }
+    guard let world0 = w.maps.first(where: { $0.id == "saltmarch-map" }), world0.calibrated else { throw CocoaError(.fileReadCorruptFile) }
+    // the tree of places: continent, state, place; a state ruled by a house lies on its continent
+    let day = d("14 Thaw 612")
+    let nodes = Cartography.tree(w, on: day)
+    let depth = Dictionary(uniqueKeysWithValues: nodes.map { ($0.id, $0.depth) })
+    check(depth["westmarch"] == 0 && depth["salt-march"] == 1 && depth["heron-hall"] == 2, "tree: continent, state, place")
+    check(Cartography.path(to: "heron-hall", on: day, in: w) == ["westmarch", "salt-march", "heron-hall"], "path down to a place")
+    check(Cartography.parent(of: "salt-march", on: day, in: w) == "westmarch", "a state lies on its continent, not in its house")
+    check(Cartography.path(to: "port-calder", on: day, in: w) == ["westmarch", "free-city-calder", "port-calder"], "a capital lies in its state")
+    // a city map, placed on the world map around Port Calder: scale and coordinates pass down
+    func v(_ n: Int, _ wd: Int, _ h: Int) -> MapVersion { MapVersion(version: n, file: "f", sha256: "s\(n)", width: wd, height: h, bytes: 1, note: "", added: "") }
+    var maps = w.maps
+    maps.append(AtlasMap(id: "map-port-calder", name: "Port Calder", versions: [v(1, 2400, 1600)], canonical: 1, locked: true, place: "port-calder"))
+    w.maps = maps
+    let pc = world0.pixel(w.coords("port-calder")!)!
+    try Cartography.place("map-port-calder", on: "saltmarch-map", from: CGPoint(x: pc.x - 12, y: pc.y - 8), to: CGPoint(x: pc.x + 12, y: pc.y + 8), in: &w)
+    let city = Cartography.effective(w.maps.first { $0.id == "map-port-calder" }!, in: w.maps)
+    check(city.calibrated && abs(city.milesPerPixel! - world0.milesPerPixel! * 24 / 2400) < 1e-9, "scale from the parent")
+    if let p = city.pixel(w.coords("port-calder")!) { check(abs(p.x - 1200) < 0.5 && abs(p.y - 800) < 0.5, "Port Calder in the middle of its own map: \(p)") } else { check(false, "pixel on the city map") }
+    check(w.maps.first { $0.id == "map-port-calder" }?.milesPerPixel == nil, "a placed map stores no scale of its own")
+    check(Cartography.map(of: "port-calder", in: w)?.id == "map-port-calder" && Cartography.nearestMap(for: "port-calder", on: day, in: w)?.id == "map-port-calder", "map of a place")
+    check(Cartography.nearestMap(for: "heron-hall", on: day, in: w)?.id == "saltmarch-map", "nearest map falls back to the world map")
+    check(Cartography.children(of: "saltmarch-map", in: w).map(\.id) == ["map-port-calder"] && Cartography.frame(of: w.maps.first { $0.id == "map-port-calder" }!)?.height == 16, "frame on the parent")
+    // a district pinned on the city map gets world coordinates
+    if let c = city.coords(CGPoint(x: 1800, y: 800)) { check(abs(c.0 - 140 - 600 * city.milesPerPixel!) < 1e-6 && abs(c.1) < 1e-6, "coordinates from a city pixel") }
+    check(refused { try Cartography.place("saltmarch-map", on: "map-port-calder", from: .zero, to: CGPoint(x: 100, y: 100), in: &w) }, "a circle of maps refused")
+    check(refused { try Cartography.place("map-port-calder", on: "saltmarch-map", from: .zero, to: CGPoint(x: 2, y: 2), in: &w) }, "a tiny frame refused")
+    check(Cartography.tree(w, on: day).first { $0.id == "port-calder" }?.hasMap == true, "map icon in the tree")
+    // Guardian: none for the sample, then a district pinned outside its city's map, and a map of a person
+    let sc = try store.loadScenes()
+    check(!Guardian.run(world: w, scenes: sc).contains { $0.rule == "maps" }, "no map findings")
+    var bad = w
+    let di = "x-district"
+    bad.entities.append(Record(["id": .string(di), "name": .string("Far Quay"), "kind": .string("place"), "status": .string("canon"), "coords": .array([.number(150), .number(0)])]))
+    bad.relations = bad.relations + [Record(["id": .string("r-x"), "a": .string(di), "b": .string("port-calder"), "kind": .string("partOf"), "status": .string("canon")])]
+    var bm = bad.maps; bm.append(AtlasMap(id: "m-person", name: "Teodor", versions: [v(1, 10, 10)], canonical: 1, locked: true, place: "teodor-morrow")); bad.maps = bm
+    let mapIssues = Guardian.run(world: bad, scenes: sc).filter { $0.rule == "maps" }
+    check(mapIssues.count == 2, "a pin outside its city's map and a map of a person: \(mapIssues.count) findings")
+    // border proposals: regions that touch, with no border yet; an existing border is not proposed again
+    let props = Cartography.borderProposals(w, on: d("1 Thaw 600"))
+    check(!props.contains { Set([$0.a, $0.b]) == ["salt-march", "lands-of-dask"] }, "no proposal where a border exists")
+    var w5 = w
+    var l5 = w5.maps
+    if let i = l5.firstIndex(where: { $0.id == "map-port-calder" }) {
+        l5[i].layers = [MapLayer(id: "t", name: "T", color: "#D9A84E", features: [
+            MapFeature(id: "a", name: "A", kind: .region, points: [[0, 0], [100, 0], [100, 100], [0, 100]], entity: "old-a"),
+            MapFeature(id: "b", name: "B", kind: .region, points: [[100, 0], [200, 0], [200, 100], [100, 100]], entity: "old-b"),
+            MapFeature(id: "c", name: "C", kind: .region, points: [[600, 600], [700, 600], [700, 700]], entity: "old-c")])]
+    }
+    w5.maps = l5
+    for x in ["old-a", "old-b", "old-c"] { w5.entities.append(Record(["id": .string(x), "name": .string(x), "kind": .string("place"), "status": .string("canon")])) }
+    let p5 = Cartography.borderProposals(w5, on: day)
+    check(p5.contains { $0.a == "old-a" && $0.b == "old-b" } && !p5.contains { $0.a == "old-c" || $0.b == "old-c" }, "touching regions proposed, apart ones not")
+    try Geography.addBorder("old-a", "old-b", kind: .land, in: &w5)
+    check(!Cartography.borderProposals(w5, on: day).contains { $0.a == "old-a" && $0.b == "old-b" }, "an accepted proposal goes away")
+    let cartoOK = fails.isEmpty
+    if !cartoOK { ok = false }
+    print("Cartographer: \(cartoOK ? "ok" : "WRONG") (tree of places, path, map placed on the world map with scale and coordinates passed down, refusals, \(mapIssues.count) map findings, border proposals from touching regions)" + fails.map { "; " + $0 }.joined())
+} catch { print("Cartographer: WRONG (\(error))"); ok = false }
+
 // Audit 0.12: an export folder with links in it is read without following them; a restore swaps files whole.
 do {
     var fails: [String] = []

@@ -1,12 +1,12 @@
-# Lorewright 0.16.0
+# Lorewright 0.17.0
 
 A macOS app for writers of long fiction: the manuscript and the world it happens in, in one place. Everything stays on this Mac. The only requests that can leave it are the update check and the AI Helper when you choose your ChatGPT or Claude plan or an API key; both are off until you turn them on, and a confidential project never leaves this Mac.
 
 ## Run it
 
 1. **Installed copy:** `~/Applications/Lorewright.app` (open it from Finder or Spotlight).
-2. **Disk image:** `dist/Lorewright-0.16.0.dmg`, drag the app to Applications.
-3. **Zip:** `dist/Lorewright-0.16.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
+2. **Disk image:** `dist/Lorewright-0.17.0.dmg`, drag the app to Applications.
+3. **Zip:** `dist/Lorewright-0.17.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
 4. **From source:** `scripts/build-app.sh` builds `dist/Lorewright.app` (release, ad hoc signature, Hardened Runtime).
 
 The app is not notarized. If macOS refuses to open a downloaded copy, right click the app and choose Open.
@@ -30,6 +30,7 @@ Requires macOS 14 or later (built for the host architecture).
 - **Realms:** the hierarchy of realms on the world date, from Part of and Vassal of relations and who rules a place.
 - **Geography (World setup):** continents, seas and oceans, and states as objects of their own (a house can rule a state), with type, rulers over time, capital, terrain, climate, borders shown on both sides and relations from Factions.
 - **History (World setup):** the lineage of realms on a time axis and the chronicle of any state, house, place or continent, filtered by kind, type or object; changes of realm (founded, fell, merged, split, conquered, renamed, succeeded) write the relations the realm tree reads, and can be undone.
+- **Cartographer (World setup):** a map for every place, from continent to building, placed on the map above it so scale and coordinates pass down; pins with a map of their own open it, a path leads back, and touching regions of two states propose a border.
 - **Family and bonds:** parents, spouses and children set from the person's card or the tree, and bonds outside blood (lovers, sworn siblings, mentors, guardians) drawn on the world date.
 - **Import:** Scrivener projects (.scriv), Word, RTF, Markdown and text as a new book. Notes (Markdown, text, Word, PDF) feed the Import Inbox, which proposes names found with Apple's on-device language tools.
 - **Export:** manuscript as Word or Markdown, whole project as plain files.

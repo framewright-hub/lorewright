@@ -38,10 +38,18 @@ public struct AtlasMap: Codable, Equatable, Sendable, Identifiable {
     public var origin: [Double]?     // pixel of coordinate 0,0 (x right, y down in the image; coordinate y points north)
     /// Drawn layers over the map (regions, roads, labels), each feature valid for a span of world time.
     public var layers: [MapLayer]? = nil
+    /// Cartographer (0.17): the Codex place this map shows (a country, a city, a building); nil for a world map.
+    public var place: String? = nil
+    /// The map this one lies on, and where: x, y, width in that map's image pixels (height follows the image).
+    /// With both set and the parent calibrated, scale and coordinates pass down to this map.
+    public var parent: String? = nil
+    public var rect: [Double]? = nil
 
-    public init(id: String, name: String, versions: [MapVersion], canonical: Int, locked: Bool, milesPerPixel: Double? = nil, origin: [Double]? = nil, layers: [MapLayer]? = nil) {
+    public init(id: String, name: String, versions: [MapVersion], canonical: Int, locked: Bool, milesPerPixel: Double? = nil, origin: [Double]? = nil, layers: [MapLayer]? = nil,
+                place: String? = nil, parent: String? = nil, rect: [Double]? = nil) {
         self.id = id; self.name = name; self.versions = versions; self.canonical = canonical; self.locked = locked
         self.milesPerPixel = milesPerPixel; self.origin = origin; self.layers = layers
+        self.place = place; self.parent = parent; self.rect = rect
     }
 
     public var current: MapVersion? { versions.first { $0.version == canonical } ?? versions.last }

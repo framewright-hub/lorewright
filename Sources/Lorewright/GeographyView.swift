@@ -174,6 +174,7 @@ struct GeoCard: View {
                 Text(kind + rule).foregroundStyle(LW.text2)
                 Spacer()
                 Button("Chronicle") { model.historyFocus = id; model.section = .history }.controlSize(.small)
+                if e.kind != "sea" { Button("Map") { model.cartographerFocus = id; model.section = .cartographer }.controlSize(.small) }
                 Button("Open in Codex") { model.show(entity: id) }.controlSize(.small)
                 Button("Delete…", role: .destructive) { delete() }.controlSize(.small)
             }

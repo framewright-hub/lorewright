@@ -173,6 +173,15 @@ struct EntryDetail: View {
                                 }
                             }
                         }
+                        if Cartography.placeKinds.contains(entity.kind) && entity.kind == "place" {
+                            Card {
+                                HStack {
+                                    Text(Cartography.map(of: entity.id, in: model.world) != nil ? "\(entity.name) has a map of its own." : "Give \(entity.name) a map of its own in World setup › Cartographer.").font(.callout).foregroundStyle(LW.text2)
+                                    Spacer()
+                                    Button("Open Map") { model.cartographerFocus = entity.id; model.section = .cartographer }.controlSize(.small)
+                                }
+                            }
+                        }
                         if Geography.kinds.contains(entity.kind) {
                             Card {
                                 HStack {

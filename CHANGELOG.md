@@ -2,6 +2,19 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.17.0 (2026-12-09)
+
+### Cartographer (World setup)
+- Every place can have a map of its own: a continent, a state, a city, a building. Cartographer lists places as a tree by where they lie on the world date (a capital lies in its state, a state on its continent, a place in what it is Part of); a map icon marks the ones with a map.
+- A place without a map offers Import Map Image… or Start a Blank Sheet (a parchment grid). A map of a place is an Atlas map pinned to it, so versions, the lock, layers in time, drawing and journeys work the same.
+- Place on Parent Map: two clicks mark where the new map lies on the map above it. Its scale and coordinates then come from the parent, so a pin set on the city map lands in the right spot on the world map. Refused with a reason: a map placed on itself or its own part, a frame too small to read.
+- A pin whose place has a map shows a magnifier; a click opens that map. The path at the top (World › Westmarch › Free City of Calder › Port Calder) goes back up. Maps of places show as frames on the map above them.
+- New Place Here adds a place that is Part of the open one, for districts and buildings. On a map of a place, only its own parts can be pinned, so a pin there never moves a place that lies elsewhere.
+- Border proposals: regions drawn for two states (or houses) that touch, with no border between them yet, are offered on the world map with Add Land Border.
+- The Codex card of a place has Open Map; Geography links to it.
+- Guardian, Map of a place does not fit: a map of a missing entry or of a person, a map placed on a missing parent, two maps for one place, a pin of a part outside its place's map.
+- In The Saltmarch Cycle: the Morrow and Dask lands on the world map now belong to the Salt March and the Lands of Dask.
+
 ## 0.16.0 (2026-12-09)
 
 ### History (World setup)

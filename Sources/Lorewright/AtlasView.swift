@@ -9,6 +9,8 @@ import LorewrightCore
 
 struct MapPin: Equatable {
     var id: String, name: String, point: CGPoint, selected: Bool
+    /// Cartographer: the place has a map of its own (drawn with a magnifier; a click opens it).
+    var hasMap = false
 }
 
 /// A feature of a drawn layer, as the canvas draws it (image pixels).
@@ -341,6 +343,11 @@ final class MapOverlay: NSView {
             if m.showLabels || pin.selected {
                 let a: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 12.5, weight: .semibold), .foregroundColor: NSColor.white, .shadow: shadow]
                 (pin.name as NSString).draw(at: NSPoint(x: p.x + r + 5, y: p.y - 8), withAttributes: a)
+                if pin.hasMap, let glass = NSImage(systemSymbolName: "magnifyingglass.circle.fill", accessibilityDescription: "Has a map") {
+                    let wName = (pin.name as NSString).size(withAttributes: a).width
+                    let cfg = NSImage.SymbolConfiguration(pointSize: 14, weight: .bold).applying(.init(paletteColors: [NSColor.black, lamp]))
+                    (glass.withSymbolConfiguration(cfg) ?? glass).draw(in: NSRect(x: p.x + r + 9 + wName, y: p.y - 8, width: 16, height: 16))
+                }
             }
         }
     }
@@ -384,7 +391,14 @@ struct MapCanvas: NSViewRepresentable {
 struct AtlasView: View {
     @EnvironmentObject var model: AppModel
 
-    enum Mode: Equatable { case browse, pin(String), measure, scale, draw(MapFeature.Kind) }
+    enum Mode: Equatable { case browse, pin(String), measure, scale, draw(MapFeature.Kind), frame(String) }
+
+    /// Cartographer (0.17): show this map only, and open a place's own map when its pin is clicked.
+    var pinned: String? = nil
+    var drill: ((String) -> Void)? = nil
+    /// Cartographer: frame this child map on the shown map; called when done.
+    var frameChild: String? = nil
+    var framed: (() -> Void)? = nil
     struct Anchor: Equatable { var place: String; var point: CGPoint }
 
     @AppStorage("atlasMap") private var mapID = ""
@@ -410,7 +424,10 @@ struct AtlasView: View {
     @State private var selectedFeature: String?
 
     var maps: [AtlasMap] { model.world.maps }
-    var map: AtlasMap? { maps.first { $0.id == mapID } ?? maps.first }
+    var map: AtlasMap? {
+        let m = pinned.flatMap { p in maps.first { $0.id == p } } ?? maps.first { $0.id == mapID && $0.place == nil } ?? Cartography.worldMaps(model.world).first ?? maps.first
+        return m.map { Cartography.effective($0, in: maps) }
+    }
     var version: MapVersion? {
         guard let m = map else { return nil }
         if let n = shownVersion, let v = m.versions.first(where: { $0.version == n }) { return v }
@@ -420,6 +437,7 @@ struct AtlasView: View {
     var places: [Record] { model.world.entities.filter { $0.kind == "place" }.sorted { $0.name < $1.name } }
 
     func save(_ m: AtlasMap) {
+        let m = Cartography.stored(m, in: maps)
         var all = maps
         if let i = all.firstIndex(where: { $0.id == m.id }) { all[i] = m } else { all.append(m) }
         model.world.maps = all
@@ -435,7 +453,9 @@ struct AtlasView: View {
                                   route: showJourney ? journeyPoints(m) : [], badLegs: showJourney ? badLegs(m) : [],
                                   marks: marks, showLabels: showLabels, features: drawn(m), sketch: sketch, sketchKind: sketchKind,
                                   fitToken: fitToken, focus: focus, focusToken: focusToken,
-                                  pinSelects: mode == .browse, onClick: { click($0, m) }, onPin: { selectedPlace = $0 })
+                                  pinSelects: mode == .browse, onClick: { click($0, m) }, onPin: { id in
+                                      if let drill, Cartography.map(of: id, in: model.world) != nil { drill(id) } else { selectedPlace = id }
+                                  })
                             .background(LW.canvas)
                         if !ready.contains(v.sha256) {
                             VStack(spacing: 10) {
@@ -455,6 +475,9 @@ struct AtlasView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear { if let c = frameChild { mode = .frame(c); marks = [] } }
+        .onChange(of: frameChild) { _, c in if let c { mode = .frame(c); marks = [] } }
+        .onChange(of: mode) { old, new in if case .frame = old, new == .browse { framed?() } }
         .onAppear {
             // test hook: draws a region and opens the naming dialog, as clicks on the map would
             guard CommandLine.arguments.contains("--draw-test"), let m = map else { return }
@@ -498,6 +521,9 @@ struct AtlasView: View {
                 return "Set the scale first: \(n) has no coordinates yet."
             case .measure: return marks.count < 2 ? "Click two points to measure the distance." : nil
             case .scale: return marks.count < 2 ? "Click two points whose distance you know." : "Type the distance in miles in the panel."
+            case .frame(let child):
+                let n = model.world.maps.first { $0.id == child }?.name ?? child
+                return marks.isEmpty ? "Click the top left corner of where “\(n)” lies." : "Click the right edge. The height follows the image of “\(n)”."
             case .draw(let k):
                 switch k {
                 case .region: return sketch.count < 3 ? "Click around the region, point by point." : "\(sketch.count) points. Click on, or Finish."
@@ -528,9 +554,16 @@ struct AtlasView: View {
 
     /// The drawn layers on the world date.
     func drawn(_ m: AtlasMap) -> [DrawnFeature] {
-        m.features(on: model.worldDay, calendar: model.calendar).map { l, f in
+        let own = m.features(on: model.worldDay, calendar: model.calendar).map { l, f in
             DrawnFeature(id: f.id, name: f.name, kind: f.kind, points: f.cgPoints, label: f.labelPoint, color: NSColor(hex: l.color), selected: f.id == selectedFeature)
         }
+        // maps of places that lie on this map, as frames
+        let frames = Cartography.children(of: m.id, in: model.world).compactMap { c -> DrawnFeature? in
+            guard let r = Cartography.frame(of: c) else { return nil }
+            let pts = [CGPoint(x: r.minX, y: r.minY), CGPoint(x: r.maxX, y: r.minY), CGPoint(x: r.maxX, y: r.maxY), CGPoint(x: r.minX, y: r.maxY)]
+            return DrawnFeature(id: "frame-" + c.id, name: "", kind: .region, points: pts, label: nil, color: NSColor(hex: "#9FB3B5"), selected: false)
+        }
+        return own + frames
     }
 
     func pins(_ m: AtlasMap) -> [MapPin] {
@@ -538,7 +571,8 @@ struct AtlasView: View {
             // a place shows between its founding and its end
             guard Atlas.exists(p, on: model.worldDay, calendar: model.calendar) else { return nil }
             guard let c = model.world.coords(p.id), let pt = m.pixel(c) else { return nil }
-            return MapPin(id: p.id, name: p.name, point: pt, selected: p.id == selectedPlace)
+            let hasMap = drill != nil && Cartography.map(of: p.id, in: model.world) != nil && Cartography.map(of: p.id, in: model.world)?.id != m.id
+            return MapPin(id: p.id, name: p.name, point: pt, selected: p.id == selectedPlace, hasMap: hasMap)
         }
         if !m.calibrated {
             out += anchors.map { MapPin(id: $0.place, name: model.world.entity($0.place)?.name ?? $0.place, point: $0.point, selected: true) }
@@ -594,6 +628,15 @@ struct AtlasView: View {
         case .measure, .scale:
             if marks.count >= 2 { marks = [] }
             marks.append(p)
+        case .frame(let child):
+            if marks.isEmpty { marks = [p]; return }
+            var copy = model.world
+            do {
+                try Cartography.place(child, on: m.id, from: marks[0], to: p, in: &copy)
+                model.world = copy; model.saveWorld()
+                model.message = "“\(copy.maps.first { $0.id == child }?.name ?? child)” now lies on “\(m.name)”; its scale follows."
+            } catch { model.message = (error as? Geography.Refusal)?.description ?? error.localizedDescription }
+            marks = []; mode = .browse
         case .pin(let id):
             if m.calibrated, let c = m.coords(p) {
                 model.updateEntity(id) { $0.raw["coords"] = .array([.number((c.0 * 10).rounded() / 10), .number((c.1 * 10).rounded() / 10)]) }
@@ -696,9 +739,11 @@ struct AtlasView: View {
     @ViewBuilder func panel(_ m: AtlasMap, _ v: MapVersion) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                if maps.count > 1 {
+                if pinned != nil {
+                    Text(m.name).font(LW.serif(20, .bold)).foregroundStyle(LW.text).lineLimit(1)
+                } else if Cartography.worldMaps(model.world).count > 1 {
                     Picker("", selection: Binding(get: { m.id }, set: { mapID = $0; shownVersion = nil; marks = []; anchors = [] })) {
-                        ForEach(maps) { Text($0.name).tag($0.id) }
+                        ForEach(Cartography.worldMaps(model.world)) { Text($0.name).tag($0.id) }
                     }.labelsHidden()
                 } else {
                     Text(m.name).font(LW.serif(20, .bold)).foregroundStyle(LW.text).lineLimit(1)
@@ -859,8 +904,19 @@ struct AtlasView: View {
     func name(_ id: String) -> String { model.world.entity(id)?.name ?? id }
 
     func placesCard(_ m: AtlasMap) -> some View {
-        let onMap = places.filter { p in model.world.coords(p.id).flatMap(m.pixel) != nil }
-        let off = places.filter { p in !onMap.contains { $0.id == p.id } }
+        // a place counts as on this map only when its pin falls inside the picture
+        let size = CGSize(width: m.current?.width ?? 0, height: m.current?.height ?? 0)
+        let onMap = places.filter { p in
+            guard let pt = model.world.coords(p.id).flatMap(m.pixel) else { return false }
+            return size.width == 0 || (pt.x >= 0 && pt.y >= 0 && pt.x <= size.width && pt.y <= size.height)
+        }
+        // on the map of a place, only that place's own parts can be pinned (a pin moves the place's coordinates)
+        let pinnedPlace = m.place
+        let off = places.filter { p in
+            guard !onMap.contains(where: { $0.id == p.id }) else { return false }
+            guard let home = pinnedPlace else { return true }
+            return p.id != home && Cartography.path(to: p.id, on: model.worldDay, in: model.world).contains(home)
+        }
         return VStack(alignment: .leading, spacing: 6) {
             Text("Places").font(.headline)
             if let id = selectedPlace, let p = model.world.entity(id) {

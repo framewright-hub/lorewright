@@ -22,6 +22,10 @@
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
+    "A plain parchment sheet to draw districts and streets on": {
+      "comment": "Used in CartographerView.swift",
+      "extractionState": "manual"
+    },
     "A relation runs from its date until the next one replaces it or its end date. Only Canon ones count for the Guardian.": {
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
@@ -80,6 +84,10 @@
     },
     "Add Event": {
       "comment": "Used in HistoryView.swift",
+      "extractionState": "manual"
+    },
+    "Add Land Border": {
+      "comment": "Used in CartographerView.swift",
       "extractionState": "manual"
     },
     "Add Month": {
@@ -280,6 +288,10 @@
     },
     "Canon": {
       "comment": "Used in CodexView.swift, FamiliesView.swift, GeographyView.swift, WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Cartographer": {
+      "comment": "Used in CartographerView.swift, LorewrightApp.swift",
       "extractionState": "manual"
     },
     "Change Months and Week…": {
@@ -730,6 +742,10 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Import Map Image…": {
+      "comment": "Used in CartographerView.swift",
+      "extractionState": "manual"
+    },
     "Import Notes into Inbox…": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
@@ -752,6 +768,10 @@
     },
     "Import from World Anvil, Campfire or Kanka…": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Import one in the Atlas first; maps of places then lie on it.": {
+      "comment": "Used in CartographerView.swift",
       "extractionState": "manual"
     },
     "In the manuscript": {
@@ -860,6 +880,10 @@
     },
     "Manuscript language": {
       "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Map": {
+      "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
     },
     "Meaning": {
@@ -1010,6 +1034,10 @@
       "comment": "Used in LorewrightApp.swift, MainView.swift",
       "extractionState": "manual"
     },
+    "New Place Here": {
+      "comment": "Used in CartographerView.swift",
+      "extractionState": "manual"
+    },
     "New Scene": {
       "comment": "Used in LorewrightApp.swift, MainView.swift",
       "extractionState": "manual"
@@ -1158,6 +1186,10 @@
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
+    "Open Map": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
     "Open Sample World": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
@@ -1171,7 +1203,7 @@
       "extractionState": "manual"
     },
     "Open in Codex": {
-      "comment": "Used in AtlasView.swift, CodexView.swift, FamiliesView.swift, GeographyView.swift, HistoryView.swift",
+      "comment": "Used in AtlasView.swift, CartographerView.swift, CodexView.swift, FamiliesView.swift, GeographyView.swift, HistoryView.swift",
       "extractionState": "manual"
     },
     "Open in Geography": {
@@ -1272,6 +1304,10 @@
     },
     "Record Change": {
       "comment": "Used in HistoryView.swift",
+      "extractionState": "manual"
+    },
+    "Regions that touch on the map, with no border in Geography": {
+      "comment": "Used in CartographerView.swift",
       "extractionState": "manual"
     },
     "Relations": {
@@ -1534,6 +1570,10 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Start a Blank Sheet": {
+      "comment": "Used in CartographerView.swift",
+      "extractionState": "manual"
+    },
     "Start a New World…": {
       "comment": "Used in WorldSwitcher.swift",
       "extractionState": "manual"
@@ -1775,7 +1815,7 @@
       "extractionState": "manual"
     },
     "World": {
-      "comment": "Used in LorewrightApp.swift, MainView.swift",
+      "comment": "Used in CartographerView.swift, LorewrightApp.swift, MainView.swift",
       "extractionState": "manual"
     },
     "World data": {
