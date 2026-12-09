@@ -2,6 +2,11 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.2.1 (2026-12-09)
+
+### Fixed
+- Moving the World date slider no longer shifts the bar left and right: the date badge keeps the width of the longest date and the lock icon a fixed width.
+
 ## 0.2.0 (2026-12-09)
 
 First complete MVP build.

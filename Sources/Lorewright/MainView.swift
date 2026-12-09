@@ -87,6 +87,10 @@ struct WorldDateBar: View {
 
     var body: some View {
         let r = model.dateRange
+        let cal = model.calendar
+        let widestDates = cal.months.indices.map { m in
+            cal.format(cal.year(r.upperBound) * cal.daysPerYear + m * cal.daysPerMonth + cal.daysPerMonth - 1, era: true)
+        }
         HStack(spacing: 8) {
             Image(systemName: "clock").foregroundStyle(LW.text2)
             Text("World date").font(.caption).foregroundStyle(LW.text2)
@@ -94,12 +98,16 @@ struct WorldDateBar: View {
                                   set: { model.worldDay = Int($0); model.pinned = true }),
                    in: Double(r.lowerBound)...Double(max(r.upperBound, r.lowerBound + 1)))
                 .tint(LW.lamp).frame(width: 180)
-            Text(model.calendar.format(model.worldDay, era: true))
+            // As wide as the longest date this world can show, so moving the slider never shifts the bar.
+            ZStack {
+                ForEach(widestDates, id: \.self) { Text($0).hidden() }
+                Text(model.calendar.format(model.worldDay, era: true))
+            }
                 .font(.system(size: 12, weight: .bold, design: .rounded)).monospacedDigit()
                 .padding(.horizontal, 8).padding(.vertical, 3)
                 .foregroundStyle(LW.onLamp).background(LW.lamp, in: Capsule())
             Button { model.pinned.toggle(); if !model.pinned, let d = model.calendar.day(model.selectedScene?.date) { model.worldDay = d } } label: {
-                Image(systemName: model.pinned ? "lock.fill" : "lock.open")
+                Image(systemName: model.pinned ? "lock.fill" : "lock.open").frame(width: 18)
             }
             .help(model.pinned ? "World date is pinned. Click to follow the scene you are writing." : "World date follows the scene you are writing. Click to pin it.")
         }
