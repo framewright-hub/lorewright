@@ -115,7 +115,7 @@ struct RootView: View {
             func arg(_ k: String) -> String? { a.firstIndex(of: k).flatMap { $0 + 1 < a.count ? a[$0 + 1] : nil } }
             if let ap = arg("--appearance") { DispatchQueue.main.async { NSApp.appearance = NSAppearance(named: ap == "light" ? .aqua : .darkAqua) } }
             if a.contains("--new-world") { model.showNewWorld = true }
-            if let t = arg("--settings") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { SettingsNav.open(t == "privacy" ? .privacy : .general) } }
+            if let t = arg("--settings") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { SettingsNav.open(SettingsTab(rawValue: t) ?? .general) } }
             if a.contains("--update-test") {
                 // Test: finds the latest GitHub release and installs it over this copy, writing what happened to --report.
                 let u = Updater.shared, f = arg("--report")

@@ -2,6 +2,15 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.4.0 (2026-12-09)
+
+### AI Helper
+- New AI Helper tab in Settings, as in Passage: three ways to run it. On this Mac (Apple Intelligence, Ollama, LM Studio), with your ChatGPT or Claude plan through the Codex or Claude Code program you installed and signed in to, or with an API key (OpenAI, Anthropic, DeepSeek, OpenRouter with free models, Gemini, Groq, Mistral, or any OpenAI-compatible server).
+- Model lists read from each provider, keys saved in the Keychain, a sign-in command to copy for a plan, and Test Connection.
+- Lorewright asks once per provider before anything leaves the Mac. The preview shows where the text goes, and every request is listed in Privacy.
+- A confidential project is still only ever read by a model on this Mac; plans and keys are refused for it. API addresses must use https (plain http only for a server on this Mac).
+- The plan programs run without tools and without your own Claude Code or Codex setup (hooks, plugins, MCP servers).
+
 ## 0.3.1 (2026-12-09)
 
 ### Changed

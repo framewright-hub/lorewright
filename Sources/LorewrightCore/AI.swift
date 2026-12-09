@@ -1,84 +1,6 @@
 import Foundation
 
-// AI on this Mac (MVP D2, D3). Lorewright only talks to models on this computer: Apple Intelligence,
-// Ollama or LM Studio. Every request passes the gate; there is no cloud path in this version.
-
-public enum AIProvider: String, Codable, CaseIterable, Sendable {
-    case apple, ollama, lmstudio
-    public var title: String {
-        switch self { case .apple: return "Apple Intelligence"; case .ollama: return "Ollama"; case .lmstudio: return "LM Studio" }
-    }
-    public var defaultEndpoint: String {
-        switch self { case .apple: return ""; case .ollama: return "http://127.0.0.1:11434"; case .lmstudio: return "http://127.0.0.1:1234" }
-    }
-}
-
-public struct AISettings: Codable, Equatable, Sendable {
-    public var enabled = false
-    public var provider: AIProvider = .apple
-    public var model = ""
-    public var endpoint = ""
-    public var previewBeforeSend = true
-    public init() {}
-    public var resolvedEndpoint: String { endpoint.isEmpty ? provider.defaultEndpoint : endpoint }
-}
-
-public enum AIGate {
-    public enum Refusal: Error, Equatable, CustomStringConvertible {
-        case off, notLocal(String), badEndpoint(String), cloud, confidentialCloud
-        public var description: String {
-            switch self {
-            case .off: return "AI on this Mac is off. Turn it on in the Privacy Center."
-            case .notLocal(let h): return "\(h) is not this Mac. Lorewright only talks to models on this computer."
-            case .badEndpoint(let e): return "“\(e)” is not a valid local address."
-            case .cloud: return "Cloud AI is not part of this version."
-            case .confidentialCloud: return "This project is confidential: only AI on this Mac may read it."
-            }
-        }
-    }
-
-    static let loopback: Set<String> = ["127.0.0.1", "localhost", "::1"]
-
-    /// The address an AI request may go to, or why not. Only loopback hosts, no user info, http or https.
-    public static func endpoint(_ text: String) -> Result<URL, Refusal> {
-        guard let c = URLComponents(string: text.trimmingCharacters(in: .whitespaces)), let scheme = c.scheme?.lowercased(),
-              ["http", "https"].contains(scheme), let rawHost = c.host, !rawHost.isEmpty, let url = c.url else { return .failure(.badEndpoint(text)) }
-        if c.user != nil || c.password != nil { return .failure(.badEndpoint(text)) }
-        let host = rawHost.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
-        guard loopback.contains(host) else { return .failure(.notLocal(host)) }
-        return .success(url)
-    }
-
-    /// Whether a request may go out at all. `cloud` exists only so the self-test can prove it is refused.
-    public static func check(_ s: AISettings, confidential: Bool, cloud: Bool = false) -> Result<URL?, Refusal> {
-        if cloud { return .failure(confidential ? .confidentialCloud : .cloud) }
-        guard s.enabled else { return .failure(.off) }
-        if s.provider == .apple { return .success(nil) }
-        return endpoint(s.resolvedEndpoint).map { Optional($0) }
-    }
-
-    /// The self-test from MVP D3: every way out that must be closed is closed.
-    public static func selftest() -> [(String, Bool)] {
-        var on = AISettings(); on.enabled = true; on.provider = .ollama
-        func refused(_ e: String) -> Bool { var s = on; s.endpoint = e; if case .failure = check(s, confidential: false) { return true }; return false }
-        func allowed(_ e: String) -> Bool { !refused(e) }
-        var apple = AISettings(); apple.enabled = true
-        var lm = on; lm.provider = .lmstudio
-        return [
-            ("off by default", { if case .failure(.off) = check(AISettings(), confidential: false) { return true }; return false }()),
-            ("Ollama on 127.0.0.1 allowed", allowed("http://127.0.0.1:11434")),
-            ("LM Studio default allowed", { if case .success = check(lm, confidential: true) { return true }; return false }()),
-            ("localhost and ::1 allowed", allowed("http://localhost:11434") && allowed("http://[::1]:11434")),
-            ("other hosts refused", refused("http://192.168.1.20:11434") && refused("https://api.anthropic.com") && refused("http://example.com")),
-            ("look-alike hosts refused", refused("http://127.0.0.1.example.com") && refused("http://localhost.example.com:11434")),
-            ("user info tricks refused", refused("http://localhost@example.com") && refused("http://user:pw@127.0.0.1:11434")),
-            ("other schemes refused", refused("ftp://127.0.0.1") && refused("file:///etc/passwd") && refused("127.0.0.1:11434")),
-            ("cloud refused", { if case .failure(.cloud) = check(apple, confidential: false, cloud: true) { return true }; return false }()),
-            ("confidential: cloud refused", { if case .failure(.confidentialCloud) = check(apple, confidential: true, cloud: true) { return true }; return false }()),
-            ("confidential: Apple on device allowed", { if case .success = check(apple, confidential: true) { return true }; return false }()),
-        ]
-    }
-}
+// The AI Helper: providers, settings and the gate are in AIProviders.swift, the cloud calls in AICloud.swift.
 
 // MARK: - What the model gets
 
@@ -88,6 +10,9 @@ public struct AIRequest: Sendable {
     public var user: String
     public var entities: [String]
     public var bytes: Int { system.utf8.count + user.utf8.count }
+    public init(purpose: String, system: String, user: String, entities: [String]) {
+        self.purpose = purpose; self.system = system; self.user = user; self.entities = entities
+    }
 }
 
 public enum AIContext {
@@ -293,6 +218,7 @@ public enum AIClient {
 
     /// Models the local server offers, for the picker.
     public static func models(_ s: AISettings) async -> [String] {
+        if !s.provider.isLocal { return await cloudModels(s) }
         guard s.provider != .apple, case .success(let base) = AIGate.endpoint(s.resolvedEndpoint) else { return [] }
         let url = base.appendingPathComponent(s.provider == .ollama ? "api/tags" : "v1/models")
         guard let (d, _) = try? await session.data(from: url), let o = try? JSONDecoder().decode(JSONValue.self, from: d).object else { return [] }
@@ -308,6 +234,10 @@ public enum AIClient {
         case .success(let u): base = u
         }
         if s.provider == .apple { return try await apple(r, world: world, log: log) }
+        if !s.provider.isLocal {
+            if log { SendLog.add(SendRecord(provider: s.provider.title, host: s.logHost, bytes: r.bytes, purpose: r.purpose, world: world, leftThisMac: true)) }
+            return try await cloud(r, settings: s)
+        }
         guard let base else { throw Failure.refused(.badEndpoint(s.resolvedEndpoint)) }
         let msgs: JSONValue = .array([.object(["role": .string("system"), "content": .string(r.system)]),
                                       .object(["role": .string("user"), "content": .string(r.user)])])
@@ -347,7 +277,7 @@ public enum AIClient {
     public static func checkScene(_ checks: [AIContext.SentenceCheck], settings s: AISettings, confidential: Bool, world: String,
                                   progress: @Sendable (Int, Int) async -> Void = { _, _ in }) async throws -> [Flag] {
         if case .failure(let f) = AIGate.check(s, confidential: confidential) { throw Failure.refused(f) }
-        let host = s.provider == .apple ? "on device" : ((try? AIGate.endpoint(s.resolvedEndpoint).get())?.host ?? "")
+        let host = s.logHost
         var bytes = 0, flags: [Flag] = []
         for (i, c) in checks.enumerated() {
             await progress(i, checks.count)
@@ -366,7 +296,7 @@ public enum AIClient {
             flags.append(Flag(sentence: c.sentence, reason: reason, entities: c.entities))
         }
         await progress(checks.count, checks.count)
-        SendLog.add(SendRecord(provider: s.provider.title, host: host, bytes: bytes, purpose: "scene check, \(checks.count) sentences", world: world, leftThisMac: false))
+        SendLog.add(SendRecord(provider: s.provider.title, host: host, bytes: bytes, purpose: "scene check, \(checks.count) sentences", world: world, leftThisMac: !s.provider.isLocal))
         return flags
     }
 

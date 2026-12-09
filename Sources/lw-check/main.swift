@@ -215,7 +215,7 @@ if let i = CommandLine.arguments.firstIndex(of: "--ai"), i + 1 < CommandLine.arg
         var out = ""
         Task {
             do {
-                let flags = try await AIClient.checkScene(checks, settings: s, confidential: true, world: world.name)
+                let flags = try await AIClient.checkScene(checks, settings: s, confidential: world.raw["confidential"]?.bool ?? false, world: world.name)
                 out = flags.isEmpty ? "(nothing flagged)" : flags.map { "  * \($0.sentence.prefix(100))\n    -> \($0.reason.prefix(220))" }.joined(separator: "\n")
             } catch { out = "ERROR \(error)" }
             sem.signal()

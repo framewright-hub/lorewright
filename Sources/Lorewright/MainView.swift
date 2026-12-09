@@ -64,7 +64,9 @@ struct Sidebar: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(model.lastSaved.map { "Saved on this Mac, \($0.formatted(date: .omitted, time: .shortened))" } ?? "Saved on this Mac").font(.caption)
-                Text("Nothing leaves this Mac").font(.caption.weight(.semibold)).foregroundStyle(LW.accent)
+                let ai = model.aiSettings
+                Text(ai.enabled && ai.provider.company != nil && !model.confidential ? "AI questions leave this Mac" : "Nothing leaves this Mac")
+                    .font(.caption.weight(.semibold)).foregroundStyle(LW.accent)
             }
             .foregroundStyle(LW.text2)
             .padding(12).frame(maxWidth: .infinity, alignment: .leading)

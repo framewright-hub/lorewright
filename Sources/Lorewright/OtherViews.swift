@@ -169,7 +169,7 @@ struct PrivacyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Privacy Center").font(LW.serif(26, .bold)).foregroundStyle(LW.text)
-                Text("Your world stays on this Mac. Everything that could ever send data is listed here. In this version that is AI on this Mac and the update check, and both are off until you turn them on.").foregroundStyle(LW.text2)
+                Text("Your world stays on this Mac. Everything that could ever send data is listed here. In this version that is the AI Helper (on this Mac, your ChatGPT or Claude plan, or an API key) and the update check, and both are off until you turn them on.").foregroundStyle(LW.text2)
                 HStack(alignment: .top, spacing: 12) {
                     HeroCard {
                         VStack(alignment: .leading, spacing: 6) {
@@ -182,12 +182,11 @@ struct PrivacyView: View {
                     }
                     SendLogCard()
                 }
-                AISettingsCard()
+                AIPrivacyCard()
                 UpdatesCard()
                 Card {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Other channels").font(.headline)
-                        channel("AI with your plan or key", "Sends the scene you choose to Claude or ChatGPT.", "Not in this version (moved to stage 2).")
                         channel("Access for other apps (MCP)", "Lets Claude or ChatGPT read the Codex.", "Not in this version (stage 4).")
                     }
                 }

@@ -110,8 +110,8 @@ struct PrivacyStep: View {
             Image(systemName: "lock.fill").font(.system(size: 26)).foregroundStyle(LW.accent)
             Text("Before you start").font(LW.serif(26, .bold)).foregroundStyle(LW.text)
             point("internaldrive", "Your world is a folder on this Mac", "Plain Markdown and JSON in Documents › Lorewright. You can open it without Lorewright and copy it anywhere.")
-            point("network.slash", "Lorewright connects to nothing on its own", "No account, no analytics. The update check and AI stay off until you turn them on in the Privacy Center.")
-            point("sparkles", "AI is off", "If you want it, it runs on this Mac (Apple Intelligence, Ollama or LM Studio), and you see what it reads before it reads it.")
+            point("network.slash", "Lorewright connects to nothing on its own", "No account, no analytics. The update check and AI stay off until you turn them on in Settings.")
+            point("sparkles", "AI is off", "If you want it, it runs on this Mac (Apple Intelligence, Ollama or LM Studio), with your ChatGPT or Claude plan, or with an API key. You see what it reads before it reads it, and a confidential project never leaves this Mac.")
             point("clock.arrow.circlepath", "Copies are kept for you", "Lorewright backs up the world while you write and keeps a history of every entry.")
             HStack { Spacer(); Button("Continue") { done() }.keyboardShortcut(.defaultAction).controlSize(.large) }
         }

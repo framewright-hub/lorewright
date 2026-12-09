@@ -37,6 +37,7 @@ extension AppModel {
         commitLive()
         let r = aiRequest(question: question, purpose: purpose)
         if case .failure(let why) = AIGate.check(aiSettings, confidential: confidential) { message = why.description; return }
+        guard ensureAIConsent() else { return }
         if aiSettings.previewBeforeSend { aiPreview = r } else { send(r, question: question) }
     }
 
@@ -47,10 +48,10 @@ extension AppModel {
         Task { @MainActor in
             do {
                 let a = try await AIClient.ask(r, settings: s, confidential: conf, world: name)
-                aiResult = AIResult(question: question, answer: a, given: r.entities, linked: AIContext.linked(a, world: world), provider: s.provider.title)
+                aiResult = AIResult(question: question, answer: a, given: r.entities, linked: AIContext.linked(a, world: world), provider: s.destination)
             } catch {
                 aiResult = AIResult(question: question, answer: (error as? AIClient.Failure)?.description ?? error.localizedDescription,
-                                    given: r.entities, linked: [], provider: s.provider.title, failed: true)
+                                    given: r.entities, linked: [], provider: s.destination, failed: true)
             }
             aiBusy = false
         }
@@ -74,6 +75,7 @@ extension AppModel {
         if case .failure(let why) = AIGate.check(aiSettings, confidential: confidential) { message = why.description; return }
         let checks = AIContext.sentenceChecks(world: world, scene: sc, day: calendar.day(sc.date))
         guard !checks.isEmpty else { message = "No sentence in this scene names a Codex entry."; return }
+        guard ensureAIConsent() else { return }
         if aiSettings.previewBeforeSend { aiChecks = checks } else { runChecks(checks) }
     }
 
@@ -87,9 +89,9 @@ extension AppModel {
                 let flags = try await AIClient.checkScene(checks, settings: s, confidential: conf, world: name) { i, n in
                     await MainActor.run { self.aiProgress = i < n ? "Reading sentence \(i + 1) of \(n)…" : nil }
                 }
-                aiFlags = FlagsResult(scene: title, flags: flags, asked: checks.count, provider: s.provider.title)
+                aiFlags = FlagsResult(scene: title, flags: flags, asked: checks.count, provider: s.destination)
             } catch {
-                aiFlags = FlagsResult(scene: title, flags: [], asked: checks.count, provider: s.provider.title,
+                aiFlags = FlagsResult(scene: title, flags: [], asked: checks.count, provider: s.destination,
                                       error: (error as? AIClient.Failure)?.description ?? error.localizedDescription)
             }
             aiBusy = false; aiProgress = nil
@@ -112,12 +114,12 @@ struct AIHelperCard: View {
                 HStack {
                     Label("AI Helper", systemImage: "sparkles").font(.headline)
                     Spacer()
-                    Text(s.enabled ? "\(s.provider.title), on this Mac" : "Off").font(.caption).foregroundStyle(LW.text3)
+                    Text(s.enabled ? (s.provider.isLocal ? "\(s.provider.title), on this Mac" : s.provider.title) : "Off").font(.caption).foregroundStyle(LW.text3).lineLimit(1)
                 }
                 if !s.enabled {
-                    Text("Ask about this scene with a model on this Mac: Apple Intelligence, Ollama or LM Studio. Off until you turn it on.")
+                    Text("Ask about this scene with a model on this Mac, your ChatGPT or Claude plan, or an API key. Off until you turn it on.")
                         .font(.caption).foregroundStyle(LW.text2)
-                    Button("Open Privacy Settings") { SettingsNav.open(.privacy) }.controlSize(.small)
+                    Button("AI Helper Settings") { SettingsNav.open(.ai) }.controlSize(.small)
                 } else {
                     Button { model.checkSceneWithAI() } label: { Label("Check Scene Against Codex", systemImage: "checklist") }
                         .controlSize(.small).disabled(model.aiBusy)
@@ -125,7 +127,7 @@ struct AIHelperCard: View {
                         TextField("Ask about this scene…", text: $question).textFieldStyle(.roundedBorder).onSubmit(ask)
                         Button("Ask", action: ask).controlSize(.small).disabled(question.trimmingCharacters(in: .whitespaces).isEmpty || model.aiBusy)
                     }
-                    if model.aiBusy { HStack { ProgressView().controlSize(.small); Text(model.aiProgress ?? "Thinking on this Mac…").font(.caption).foregroundStyle(LW.text2) } }
+                    if model.aiBusy { HStack { ProgressView().controlSize(.small); Text(model.aiProgress ?? (s.provider.isLocal ? "Thinking on this Mac…" : "Waiting for \(s.provider.title)…")).font(.caption).foregroundStyle(LW.text2) } }
                     Text("Answers can be wrong. Nothing is changed in the Codex.").font(.caption2).foregroundStyle(LW.text3)
                 }
             }
@@ -148,7 +150,7 @@ struct AIPreviewSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("What the model will read").font(LW.serif(22, .bold))
-            Text("Sent to \(model.aiSettings.provider.title) on this Mac (\(model.aiSettings.provider == .apple ? "on device" : AIGate.endpoint(model.aiSettings.resolvedEndpoint).map { $0.host ?? "" }.get(or: "?"))). \(r.entities.count) Codex entries, \(ByteCountFormatter.string(fromByteCount: Int64(r.bytes), countStyle: .file)). Nothing leaves the Mac.")
+            Text("Sent to \(model.aiSettings.destination). \(r.entities.count) Codex entries, \(ByteCountFormatter.string(fromByteCount: Int64(r.bytes), countStyle: .file)). \(model.aiSettings.provider.isLocal ? "Nothing leaves the Mac." : "This text leaves the Mac.")")
                 .font(.callout).foregroundStyle(LW.text2)
             ScrollView {
                 Text(r.system + "\n\n" + r.user).font(.system(size: 12, design: .monospaced)).textSelection(.enabled)
@@ -180,7 +182,7 @@ struct ChecksPreviewSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("What the model will read").font(LW.serif(22, .bold))
-            Text("Lorewright asks \(model.aiSettings.provider.title) on this Mac about \(checks.count) sentences, one at a time, each with only the Codex entries it names. This is the first question. Nothing leaves the Mac.")
+            Text("Lorewright asks \(model.aiSettings.destination) about \(checks.count) sentences, one at a time, each with only the Codex entries it names. This is the first question. \(model.aiSettings.provider.isLocal ? "Nothing leaves the Mac." : "These questions leave the Mac.")")
                 .font(.callout).foregroundStyle(LW.text2)
             ScrollView {
                 Text(checks[0].request.system + "\n\n" + checks[0].request.user).font(.system(size: 12, design: .monospaced)).textSelection(.enabled)
@@ -208,7 +210,7 @@ struct FlagsSheet: View {
             HStack {
                 Label(r.error != nil ? "No answer" : "Worth a look", systemImage: r.error != nil ? "exclamationmark.triangle" : "sparkles").font(LW.serif(22, .bold))
                 Spacer()
-                Text("\(r.provider), on this Mac").font(.caption).foregroundStyle(LW.text3)
+                Text(r.provider).font(.caption).foregroundStyle(LW.text3)
             }
             Text(r.error ?? (r.flags.isEmpty ? "The model found nothing against the Codex in \(r.asked) sentences of “\(r.scene)”."
                                               : "\(r.flags.count) of \(r.asked) sentences in “\(r.scene)” may disagree with the Codex. The model can be wrong: read each one yourself."))
@@ -250,7 +252,7 @@ struct AIAnswerSheet: View {
             HStack {
                 Label(r.failed ? "No answer" : "Answer", systemImage: r.failed ? "exclamationmark.triangle" : "sparkles").font(LW.serif(22, .bold))
                 Spacer()
-                Text("\(r.provider), on this Mac").font(.caption).foregroundStyle(LW.text3)
+                Text(r.provider).font(.caption).foregroundStyle(LW.text3)
             }
             Text(r.question).font(.callout).foregroundStyle(LW.text2).lineLimit(3)
             ScrollView {
@@ -296,77 +298,6 @@ struct AIAnswerSheet: View {
     }
 }
 
-// MARK: - Privacy Center settings for AI (MVP D1)
-
-struct AISettingsCard: View {
-    @EnvironmentObject var model: AppModel
-    @State private var models: [String] = []
-    @State private var test = ""
-
-    var body: some View {
-        let s = model.aiSettings
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("AI on this Mac").font(.callout.weight(.semibold))
-                        Text("Apple Intelligence, Ollama or LM Studio on this computer. Lorewright refuses any address that is not this Mac.").font(.caption).foregroundStyle(LW.text2)
-                    }
-                    Spacer()
-                    Toggle("", isOn: bind(\.enabled)).toggleStyle(.switch).labelsHidden()
-                }
-                if s.enabled {
-                    Picker("Model runs in", selection: bind(\.provider)) {
-                        ForEach(AIProvider.allCases, id: \.self) { Text($0.title).tag($0) }
-                    }.frame(maxWidth: 360)
-                    if s.provider == .apple {
-                        Text(AIClient.appleStatus() ?? "The on-device model is ready.").font(.caption).foregroundStyle(AIClient.appleStatus() == nil ? LW.accent : LW.danger)
-                    } else {
-                        HStack {
-                            TextField("Address", text: bind(\.endpoint), prompt: Text(s.provider.defaultEndpoint)).textFieldStyle(.roundedBorder).frame(width: 220)
-                            if models.isEmpty {
-                                TextField("Model", text: bind(\.model), prompt: Text(s.provider == .ollama ? "llama3.2" : "model id")).textFieldStyle(.roundedBorder).frame(width: 160)
-                            } else {
-                                Picker("", selection: bind(\.model)) { ForEach(models, id: \.self) { Text($0).tag($0) } }.labelsHidden().frame(width: 200)
-                            }
-                            Button("Test Connection") { Task { await check() } }.controlSize(.small)
-                        }
-                        if case .failure(let why) = AIGate.endpoint(s.resolvedEndpoint) { Text(why.description).font(.caption).foregroundStyle(LW.danger) }
-                        if !test.isEmpty { Text(test).font(.caption).foregroundStyle(LW.text2) }
-                    }
-                    if s.provider != .apple {
-                        Text("Use a model of 7B or larger for scene checks. Models of 3B and under were not reliable in our tests.").font(.caption).foregroundStyle(LW.text3)
-                    }
-                    Toggle("Show what is sent before every request", isOn: bind(\.previewBeforeSend)).toggleStyle(.checkbox).font(.caption)
-                }
-                Divider()
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Confidential project").font(.callout.weight(.semibold))
-                        Text("Only AI on this Mac may ever read this world, also in later versions with cloud AI. Saved inside the project.").font(.caption).foregroundStyle(LW.text2)
-                    }
-                    Spacer()
-                    Toggle("", isOn: Binding(get: { model.confidential }, set: { model.confidential = $0 })).toggleStyle(.switch).labelsHidden()
-                        .disabled(model.store == nil)
-                }
-            }
-        }
-        .task { if s.enabled && s.provider != .apple { models = await AIClient.models(s) } }
-    }
-
-    func bind<T>(_ kp: WritableKeyPath<AISettings, T>) -> Binding<T> {
-        Binding(get: { model.aiSettings[keyPath: kp] }, set: { v in var s = model.aiSettings; s[keyPath: kp] = v; model.aiSettings = s })
-    }
-
-    func check() async {
-        let s = model.aiSettings
-        let found = await AIClient.models(s)
-        models = found
-        test = found.isEmpty ? "No \(s.provider.title) answered at \(s.resolvedEndpoint). Is it running?" : "\(s.provider.title) answered with \(found.count) model\(found.count == 1 ? "" : "s")."
-        if !found.isEmpty && !found.contains(s.model) { var n = s; n.model = found[0]; model.aiSettings = n }
-    }
-}
-
 struct SendLogCard: View {
     let records = SendLog.recent()
 
@@ -375,7 +306,9 @@ struct SendLogCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 Label("Requests, last 30 days", systemImage: "network").font(.headline)
                 Text("\(records.filter(\.leftThisMac).count) left this Mac").font(LW.serif(26, .bold))
-                Text("\(records.filter { !$0.leftThisMac }.count) to AI on this Mac, \(records.filter(\.leftThisMac).count) update check\(records.filter(\.leftThisMac).count == 1 ? "" : "s") to GitHub. No analytics, no cloud AI in this version.")
+                let updates = records.filter { $0.leftThisMac && $0.purpose == "update check" }.count
+                let cloud = records.filter { $0.leftThisMac && $0.purpose != "update check" }.count
+                Text("\(records.filter { !$0.leftThisMac }.count) to AI on this Mac, \(cloud) to AI outside it, \(updates) update check\(updates == 1 ? "" : "s") to GitHub. No analytics.")
                     .font(.caption).foregroundStyle(LW.text2)
                 ForEach(records.prefix(6)) { r in
                     HStack {

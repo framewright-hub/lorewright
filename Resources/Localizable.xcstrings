@@ -19,11 +19,11 @@
       "extractionState": "manual"
     },
     "AI Helper": {
-      "comment": "Used in AIHelper.swift",
+      "comment": "Used in AIHelper.swift, AISettingsUI.swift, Stage1.swift",
       "extractionState": "manual"
     },
-    "AI on this Mac": {
-      "comment": "Used in AIHelper.swift",
+    "AI Helper Settings": {
+      "comment": "Used in AIHelper.swift, AISettingsUI.swift",
       "extractionState": "manual"
     },
     "Accept Selected as Draft": {
@@ -55,7 +55,7 @@
       "extractionState": "manual"
     },
     "Address": {
-      "comment": "Used in AIHelper.swift",
+      "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "Aliases": {
@@ -70,15 +70,11 @@
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
-    "Apple Intelligence, Ollama or LM Studio on this computer. Lorewright refuses any address that is not this Mac.": {
-      "comment": "Used in AIHelper.swift",
-      "extractionState": "manual"
-    },
     "Ask": {
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
-    "Ask about this scene with a model on this Mac: Apple Intelligence, Ollama or LM Studio. Off until you turn it on.": {
+    "Ask about this scene with a model on this Mac, your ChatGPT or Claude plan, or an API key. Off until you turn it on.": {
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
@@ -154,6 +150,10 @@
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
+    "Check again": {
+      "comment": "Used in AISettingsUI.swift",
+      "extractionState": "manual"
+    },
     "Check for Updates…": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
@@ -199,7 +199,7 @@
       "extractionState": "manual"
     },
     "Confidential project": {
-      "comment": "Used in AIHelper.swift",
+      "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "Conflict with canon": {
@@ -208,6 +208,10 @@
     },
     "Continue": {
       "comment": "Used in Onboarding.swift",
+      "extractionState": "manual"
+    },
+    "Copy Sign-in Command": {
+      "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "Create World": {
@@ -224,6 +228,10 @@
     },
     "Decide…": {
       "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Default of your plan (recommended)": {
+      "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "Delete Fact": {
@@ -330,6 +338,10 @@
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
+    "Key": {
+      "comment": "Used in AISettingsUI.swift",
+      "extractionState": "manual"
+    },
     "Kind": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
@@ -344,6 +356,10 @@
     },
     "List": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Load the model list": {
+      "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "Lorewright": {
@@ -383,11 +399,7 @@
       "extractionState": "manual"
     },
     "Model": {
-      "comment": "Used in AIHelper.swift",
-      "extractionState": "manual"
-    },
-    "Model runs in": {
-      "comment": "Used in AIHelper.swift",
+      "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "Months, in order": {
@@ -510,10 +522,6 @@
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
-    "Nothing leaves this Mac": {
-      "comment": "Used in MainView.swift",
-      "extractionState": "manual"
-    },
     "OK": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
@@ -526,16 +534,8 @@
       "comment": "Used in Updater.swift",
       "extractionState": "manual"
     },
-    "Only AI on this Mac may ever read this world, also in later versions with cloud AI. Saved inside the project.": {
-      "comment": "Used in AIHelper.swift",
-      "extractionState": "manual"
-    },
     "Open Guardian": {
       "comment": "Used in MainView.swift",
-      "extractionState": "manual"
-    },
-    "Open Privacy Settings": {
-      "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
     "Open Sample World": {
@@ -548,6 +548,10 @@
     },
     "Open in Codex": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Optional. The helper answers questions about the scene you are in and checks a scene against the Codex. It reads only that scene and the Codex entries it names. Choose how it runs:": {
+      "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "Other channels": {
@@ -584,6 +588,10 @@
     },
     "Release Page": {
       "comment": "Used in Updater.swift",
+      "extractionState": "manual"
+    },
+    "Remove": {
+      "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "Remove Field": {
@@ -626,16 +634,24 @@
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
+    "Runs": {
+      "comment": "Used in AISettingsUI.swift",
+      "extractionState": "manual"
+    },
     "Sample World Tour": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
     "Save": {
-      "comment": "Used in Stage1.swift",
+      "comment": "Used in AISettingsUI.swift, Stage1.swift",
       "extractionState": "manual"
     },
     "Save Now": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Saved automatically. Every choice below applies as soon as you make it.": {
+      "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "Saved on this Mac": {
@@ -678,6 +694,14 @@
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
+    "Sent out": {
+      "comment": "Used in AISettingsUI.swift",
+      "extractionState": "manual"
+    },
+    "Server address": {
+      "comment": "Used in AISettingsUI.swift",
+      "extractionState": "manual"
+    },
     "Settings": {
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
@@ -707,7 +731,7 @@
       "extractionState": "manual"
     },
     "Show what is sent before every request": {
-      "comment": "Used in AIHelper.swift",
+      "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "Show “on purpose”": {
@@ -720,6 +744,10 @@
     },
     "Snapshots": {
       "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Something is ready to use": {
+      "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "Split Scene at Cursor": {
@@ -747,7 +775,7 @@
       "extractionState": "manual"
     },
     "Test Connection": {
-      "comment": "Used in AIHelper.swift",
+      "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "The answer names no Codex entry, so check it against the Codex yourself.": {
@@ -762,6 +790,10 @@
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
     },
+    "The key you typed is not saved yet. Press Save next to it.": {
+      "comment": "Used in AISettingsUI.swift",
+      "extractionState": "manual"
+    },
     "The sun and moon button next to the world date switches between light and dark.": {
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
@@ -770,12 +802,20 @@
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
+    "This project is confidential: only a model on this Mac may read it.": {
+      "comment": "Used in AISettingsUI.swift",
+      "extractionState": "manual"
+    },
     "Timeline": {
       "comment": "Used in LorewrightApp.swift, OtherViews.swift",
       "extractionState": "manual"
     },
     "To Decide": {
       "comment": "Used in CodexView.swift, WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Turn Off": {
+      "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "Undo Import": {
@@ -788,10 +828,6 @@
     },
     "Update": {
       "comment": "Used in Stage1.swift",
-      "extractionState": "manual"
-    },
-    "Use a model of 7B or larger for scene checks. Models of 3B and under were not reliable in our tests.": {
-      "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
     "Value": {
@@ -858,7 +894,7 @@
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
-    "Your world stays on this Mac. Everything that could ever send data is listed here. In this version that is AI on this Mac and the update check, and both are off until you turn them on.": {
+    "Your world stays on this Mac. Everything that could ever send data is listed here. In this version that is the AI Helper (on this Mac, your ChatGPT or Claude plan, or an API key) and the update check, and both are off until you turn them on.": {
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
@@ -872,6 +908,10 @@
     },
     "from (date)": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "https://example.com/v1": {
+      "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "none": {
