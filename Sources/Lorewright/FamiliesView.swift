@@ -430,7 +430,7 @@ struct FactionsView: View {
         case .peace, .mentor: return LW.accent
         case .tension, .rival: return LW.lamp
         case .war, .enemy: return LW.danger
-        case .vassal: return Color(nsColor: .lw(0x6B4FA0, 0xB9A3E8))
+        case .vassal, .partOf: return Color(nsColor: .lw(0x6B4FA0, 0xB9A3E8))
         case nil: return LW.line
         }
     }
@@ -446,6 +446,7 @@ struct FactionsView: View {
                         Text("Houses and groups on \(model.calendar.format(model.worldDay, era: true)). Move the world date and the matrix follows; click a cell for its history.")
                             .foregroundStyle(LW.text2)
                     }
+                    RealmTreeCard()
                     if parties.count < 2 {
                         Text("Add at least two houses or groups to the Codex (kind Family or Group) to see how they stand.").foregroundStyle(LW.text2)
                     } else {
@@ -485,7 +486,7 @@ struct FactionsView: View {
                             let k = RelationKind(rawValue: rel?["kind"] ?? "")
                             let sel = Set(pair) == Set([r.id, c.id])
                             Button { pair = [r.id, c.id] } label: {
-                                Text(k.map { $0 == .vassal ? (rel?["a"] == r.id ? "Vassal of" : "Overlord") : $0.title } ?? "")
+                                Text(k.map { $0 == .vassal ? (rel?["a"] == r.id ? "Vassal of" : "Overlord") : $0 == .partOf ? (rel?["a"] == r.id ? "Part of" : "Holds") : $0.title } ?? "")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(k == nil ? LW.text3 : LW.onLamp)
                                     .frame(width: 92, height: 40)
@@ -514,7 +515,8 @@ struct FactionsView: View {
         let rules = w.facts.filter { $0["attribute"] == "ruledBy" }.filter { f in
             let a = model.calendar.day(f["from"]), b = model.calendar.day(f["until"]); return (a == nil || a! <= d) && (b == nil || d < b!)
         }
-        let rels = w.relations(on: d).filter { RelationKind(rawValue: $0["kind"] ?? "")?.diplomatic == true }
+        // Part of is shown in the realm tree above
+        let rels = w.relations(on: d).filter { let k = RelationKind(rawValue: $0["kind"] ?? ""); return k?.diplomatic == true && k != .partOf }
         return VStack(alignment: .leading, spacing: 8) {
             Text("State of the world on \(model.calendar.format(d))").font(.headline)
             if rules.isEmpty && rels.isEmpty { Text("Nothing recorded for this date.").font(.callout).foregroundStyle(LW.text2) }
@@ -554,5 +556,147 @@ struct FactionsView: View {
                 ForEach(all) { r in RelationRow(r: r, from: nil) }
             }
         }
+    }
+}
+
+// MARK: - Realm tree (plan M5): who sits under whom on the world date
+
+struct RealmTreeCard: View {
+    @EnvironmentObject var model: AppModel
+    @State private var moving: String?
+    @State private var collapsed = Set<String>()
+    @State private var showPlaces = true
+
+    var body: some View {
+        let (nodes, problems) = Realms.tree(model.world, on: model.worldDay)
+        let hasChildren = Set(nodes.compactMap { $0.link?.parent })
+        let shown = visible(nodes)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Realms").font(.headline)
+                Text("on \(model.calendar.format(model.worldDay))").font(.caption).foregroundStyle(LW.text2)
+                Spacer()
+                Toggle("Places", isOn: $showPlaces).toggleStyle(.switch).controlSize(.mini)
+            }
+            Text("Who sits under whom, from Part of and Vassal of relations and from who rules a place. Move the world date and the tree follows.")
+                .font(.caption).foregroundStyle(LW.text2)
+            ForEach(problems, id: \.text) { p in
+                Label(p.text, systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(LW.danger)
+            }
+            if nodes.isEmpty {
+                Text("No realms yet. Give houses and groups a place under each other with Move Under, or add Part of relations.").font(.callout).foregroundStyle(LW.text2)
+            }
+            ForEach(shown) { n in
+                if showPlaces || n.kind != "place" {
+                    row(n, hasChildren: hasChildren.contains(n.id))
+                }
+            }
+        }
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .background(LW.card, in: RoundedRectangle(cornerRadius: 14))
+        .sheet(item: Binding(get: { moving.map { MovingID(id: $0) } }, set: { moving = $0?.id })) { m in RealmMoveSheet(child: m.id) }
+    }
+
+    struct MovingID: Identifiable { var id: String }
+
+    /// Nodes whose ancestors are all expanded.
+    func visible(_ nodes: [Realms.Node]) -> [Realms.Node] {
+        var out: [Realms.Node] = [], hiddenBelow: Int?
+        for n in nodes {
+            if let h = hiddenBelow { if n.depth > h { continue } else { hiddenBelow = nil } }
+            out.append(n)
+            if collapsed.contains(n.id) { hiddenBelow = n.depth }
+        }
+        return out
+    }
+
+    func row(_ n: Realms.Node, hasChildren: Bool) -> some View {
+        HStack(spacing: 6) {
+            Color.clear.frame(width: CGFloat(n.depth) * 18, height: 1)
+            Button { if collapsed.contains(n.id) { collapsed.remove(n.id) } else { collapsed.insert(n.id) } } label: {
+                Image(systemName: collapsed.contains(n.id) ? "chevron.right" : "chevron.down").font(.caption2.weight(.bold))
+                    .frame(width: 12).opacity(hasChildren ? 1 : 0)
+            }.buttonStyle(.plain).disabled(!hasChildren)
+            Image(systemName: n.kind == "place" ? "mappin" : n.kind == "family" ? "shield.lefthalf.filled" : "crown")
+                .font(.caption).foregroundStyle(n.kind == "place" ? LW.text3 : LW.accent).frame(width: 16)
+            Text(n.name).font(n.depth == 0 ? .callout.weight(.semibold) : .callout)
+            if let r = n.rank { Text(r).font(.caption2.weight(.medium)).padding(.horizontal, 6).padding(.vertical, 1).background(LW.accentBg, in: Capsule()) }
+            if let l = n.link {
+                Text("\(l.title.lowercased())\(l.from.map { " since \($0)" } ?? "")\(l.canon ? "" : ", draft")")
+                    .font(.caption).foregroundStyle(LW.text3)
+            }
+            if !n.exists { Text("not in existence").font(.caption).foregroundStyle(LW.text3) }
+            Spacer()
+            Menu {
+                Button("Move Under…") { moving = n.id }
+                Menu("Rank") {
+                    ForEach(Realms.ranks, id: \.self) { r in Button(r) { setRank(n.id, r) } }
+                    Divider()
+                    Button("No Rank") { setRank(n.id, nil) }
+                }
+                Divider()
+                Button("Open in Codex") { model.show(entity: n.id) }
+            } label: { Image(systemName: "ellipsis") }.menuStyle(.borderlessButton).fixedSize()
+        }
+        .opacity(n.exists ? 1 : 0.5)
+        .padding(.vertical, 1)
+    }
+
+    func setRank(_ id: String, _ rank: String?) {
+        model.updateEntity(id) { e in if let rank { e["rank"] = rank } else { e.raw["rank"] = nil } }
+    }
+}
+
+struct RealmMoveSheet: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.dismiss) var dismiss
+    var child: String
+    @State private var parent = ""
+    @State private var kind = RelationKind.partOf
+    @State private var from = ""
+    @State private var status = "canon"
+
+    var candidates: [Record] {
+        // not the entry itself nor anything under it: that would make a circle
+        let day = model.calendar.day(from) ?? model.worldDay
+        let below = Set(model.world.entities.map(\.id).filter { Realms.overlords(of: $0, in: model.world, on: day).contains(child) })
+        return model.world.entities.filter { e in
+            e.id != child && !below.contains(e.id) && (FactionsView.partyKinds.contains(e.kind) || e["rank"] != nil)
+        }.sorted { $0.name < $1.name }
+    }
+
+    var body: some View {
+        let name = model.world.entity(child)?.name ?? child
+        let now = Realms.links(model.world, on: model.calendar.day(from) ?? model.worldDay).links[child]
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Move \(name)").font(.headline)
+            Text(now.map { "Now \($0.title.lowercased()) \(model.world.entity($0.parent)?.name ?? $0.parent)\($0.from.map { " since \($0)" } ?? ""). That ends on the date below; the past stays as it was." }
+                 ?? "\(name) is at the top on that date.")
+                .font(.caption).foregroundStyle(LW.text2).fixedSize(horizontal: false, vertical: true)
+            Form {
+                Picker("Under", selection: $parent) {
+                    Text("Nobody (top level)").tag("")
+                    ForEach(candidates) { Text($0.name).tag($0.id) }
+                }
+                Picker("As", selection: $kind) { Text("Part of").tag(RelationKind.partOf); Text("Vassal of").tag(RelationKind.vassal) }.disabled(parent.isEmpty)
+                TextField("From", text: $from)
+                Picker("Status", selection: $status) { Text("Canon").tag("canon"); Text("Draft").tag("draft") }
+            }
+            if model.calendar.day(from) == nil {
+                Text("Write the date as in the world's calendar, for example \(model.calendar.format(model.worldDay)).").font(.caption).foregroundStyle(LW.danger)
+            }
+            HStack {
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Move") {
+                    var w = model.world
+                    Realms.move(child, under: parent.isEmpty ? nil : parent, kind: kind, from: from, status: status, in: &w)
+                    model.world = w
+                    model.saveWorld(); model.rebuild(); dismiss()
+                }.keyboardShortcut(.defaultAction).disabled(model.calendar.day(from) == nil || (now?.parent ?? "") == parent)
+            }
+        }
+        .padding(20).frame(width: 440)
+        .onAppear { from = model.calendar.format(model.worldDay) }
     }
 }

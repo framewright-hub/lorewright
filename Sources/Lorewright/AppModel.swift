@@ -139,7 +139,10 @@ final class AppModel: ObservableObject {
         guard let src = Self.sampleSource else { message = "The sample world is missing from this build."; return }
         let dst = Self.worldsFolder.appendingPathComponent("The Saltmarch Cycle.lorewright", isDirectory: true)
         let fm = FileManager.default
-        if fresh { try? fm.removeItem(at: dst) }
+        if fresh, fm.fileExists(atPath: dst.path) {
+            // the writer may have edited the sample: it goes to the Trash, where it can be put back
+            do { try fm.trashItem(at: dst, resultingItemURL: nil) } catch { message = "Could not move the old sample world to the Trash: \(error.localizedDescription)"; return }
+        }
         if !fm.fileExists(atPath: dst.path) {
             do { try fm.copyItem(at: src, to: dst) } catch { message = "Could not copy the sample world: \(error.localizedDescription)"; return }
         } else {

@@ -460,6 +460,69 @@ do {
     ok = atlasTimeOK && ok
 }
 
+// Realm hierarchy: who sits under whom on a world date, from Part of, Vassal of and ruledBy.
+do {
+    var fails: [String] = []
+    let cal = world.calendar
+    func d(_ t: String) -> Int { cal.day(t)! }
+    func parent(_ id: String, _ day: String, _ w: World = world) -> String? { Realms.links(w, on: d(day)).links[id]?.parent }
+    if parent("port-calder", "1 Thaw 600") != "free-council" || parent("port-calder", "14 Thaw 612") != "calder-guild" { fails.append("ruledBy over time") }
+    if parent("heron-hall", "14 Thaw 612") != "house-morrow" || parent("ashen-company", "1 Thaw 600") != "house-dask" { fails.append("part of, vassal of") }
+    let (nodes, problems) = Realms.tree(world, on: d("14 Thaw 612"))
+    if let m = nodes.firstIndex(where: { $0.id == "house-morrow" }), let h = nodes.firstIndex(where: { $0.id == "heron-hall" }) {
+        if !(h > m && nodes[h].depth == nodes[m].depth + 1) { fails.append("tree order") }
+    } else { fails.append("tree members") }
+    if !problems.isEmpty { fails.append("sample has problems: \(problems.map(\.text))") }
+    // moving a realm ends its old link on the date and starts a new one; the past stays as it was
+    var w2 = world
+    Realms.move("grey-reach", under: "calder-guild", from: "1 Thaw 610", in: &w2)
+    if parent("grey-reach", "1 Thaw 609", w2) != "house-morrow" || parent("grey-reach", "1 Thaw 611", w2) != "calder-guild" { fails.append("move") }
+    if Realms.overlords(of: "heron-hall", in: world, on: d("14 Thaw 612")) != ["house-morrow"] { fails.append("overlords") }
+    // a circle is reported and cut, not followed for ever
+    var w3 = world
+    Realms.move("house-morrow", under: "heron-hall", from: "1 Thaw 611", in: &w3)
+    let t3 = Realms.tree(w3, on: d("14 Thaw 612"))
+    if !t3.problems.contains(where: { $0.kind == .cycle }) || t3.nodes.filter({ $0.id == "house-morrow" }).count != 1 { fails.append("cycle") }
+    // two parents from the same day
+    var w4 = world
+    var rels = w4.relations
+    rels.append(Record(["id": .string("x1"), "a": .string("saltmarch"), "b": .string("house-dask"), "kind": .string("partOf"), "status": .string("canon")]))
+    w4.relations = rels
+    if !Realms.tree(w4, on: d("14 Thaw 612")).problems.contains(where: { $0.kind == .twoParents }) { fails.append("two parents") }
+    let realmOK = fails.isEmpty
+    print("Realm hierarchy: \(realmOK ? "ok" : "WRONG") (\(nodes.count) in the tree on 14 Thaw 612; ruledBy over time, part of, vassal of, moving, circles and two overlords reported)" + fails.map { "; " + $0 }.joined())
+    ok = realmOK && ok
+}
+
+// Audit 0.12: an export folder with links in it is read without following them; a restore swaps files whole.
+do {
+    var fails: [String] = []
+    let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("lw-audit-\(getpid())", isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: tmp) }
+    try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+    try Data(#"{"name": "Ada Fenn", "entityClass": "Character"}"#.utf8).write(to: tmp.appendingPathComponent("ada.json"))
+    try FileManager.default.createSymbolicLink(atPath: tmp.appendingPathComponent("zero.json").path, withDestinationPath: "/dev/zero")
+    try FileManager.default.createSymbolicLink(atPath: tmp.appendingPathComponent("outside.json").path, withDestinationPath: path + "/world.json")
+    let started = Date()
+    let r = Migration.read(folder: tmp)
+    if r.entries.map(\.name) != ["Ada Fenn"] { fails.append("read \(r.entries.map(\.name))") }
+    if Date().timeIntervalSince(started) > 5 { fails.append("slow") }
+    // restore
+    let wdir = tmp.appendingPathComponent("w.lorewright", isDirectory: true)
+    try FileManager.default.createDirectory(at: wdir.appendingPathComponent("manuscript"), withIntermediateDirectories: true)
+    try Data("{\"v\": 1}".utf8).write(to: wdir.appendingPathComponent("world.json"))
+    let st = ProjectStore(url: wdir)
+    let b = try st.backup(reason: "audit", prune: false)
+    try Data("{\"v\": 2}".utf8).write(to: wdir.appendingPathComponent("world.json"))
+    try st.restore(b)
+    if (try? String(contentsOf: wdir.appendingPathComponent("world.json"), encoding: .utf8)) != "{\"v\": 1}" { fails.append("restore") }
+    let left = (try? FileManager.default.contentsOfDirectory(atPath: wdir.path))?.filter { $0.hasPrefix(".restore-") } ?? []
+    if !left.isEmpty { fails.append("leftovers \(left)") }
+    let auditOK = fails.isEmpty
+    print("Audit checks: \(auditOK ? "ok" : "WRONG") (links in an export are not followed, /dev/zero does not hang the import; restore swaps files whole)" + fails.map { "; " + $0 }.joined())
+    ok = auditOK && ok
+}
+
 // Moving in from other tools: three small exports, each read on its own.
 do {
     let base = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("Fixtures/migration")

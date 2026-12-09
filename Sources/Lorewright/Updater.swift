@@ -173,7 +173,7 @@ final class Updater: ObservableObject {
 
         progress(.installing)
         let script = """
-        while kill -0 "$1" 2>/dev/null; do sleep 0.2; done
+        n=0; while kill -0 "$1" 2>/dev/null; do sleep 0.2; n=$((n+1)); [ $n -gt 600 ] && exit 1; done
         rm -rf "$2.previous"
         if mv "$2" "$2.previous" && mv "$3" "$2"; then rm -rf "$2.previous"; else [ -d "$2" ] || mv "$2.previous" "$2"; fi
         rm -rf "$4"
@@ -195,7 +195,8 @@ final class Updater: ObservableObject {
         var result: Data?
         let done = DispatchSemaphore(value: 0)
         URLSession(configuration: .ephemeral).dataTask(with: r) { data, response, _ in
-            if (response as? HTTPURLResponse)?.statusCode == 200 { result = data }
+            // a release zip is a few megabytes; anything near this is not one
+            if (response as? HTTPURLResponse)?.statusCode == 200, let data, data.count < 300_000_000 { result = data }
             done.signal()
         }.resume()
         done.wait()

@@ -223,11 +223,27 @@ enum Importer {
         importFromTool(model, url: u)
     }
 
+    /// Total unpacked size of a zip from its directory (zipinfo -t), nil when it cannot tell.
+    static func unpackedSize(_ zip: URL) -> Int64? {
+        let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/bin/zipinfo"); p.arguments = ["-t", zip.path]
+        let out = Pipe(); p.standardOutput = out; p.standardError = FileHandle.nullDevice
+        guard (try? p.run()) != nil else { return nil }
+        let d = out.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit()
+        // "3 files, 1234 bytes uncompressed, 567 bytes compressed:  54.1%"
+        let s = String(decoding: d, as: UTF8.self)
+        guard let r = s.range(of: #"(\d+) bytes uncompressed"#, options: .regularExpression) else { return nil }
+        return Int64(s[r].split(separator: " ").first ?? "")
+    }
+
     static func importFromTool(_ model: AppModel, url u: URL) {
         model.busy = "Reading \(u.lastPathComponent)…"
         DispatchQueue.global(qos: .userInitiated).async {
             var folder = u, temp: URL?
             if u.pathExtension.lowercased() == "zip" {
+                if let size = Importer.unpackedSize(u), size > 1_000_000_000 {
+                    DispatchQueue.main.async { model.busy = nil; model.message = "\(u.lastPathComponent) would unpack to more than 1 GB, so Lorewright did not open it. Unpack it yourself and choose the folder." }
+                    return
+                }
                 let t = FileManager.default.temporaryDirectory.appendingPathComponent("lw-migrate-\(UUID().uuidString)")
                 let pr = Process(); pr.executableURL = URL(fileURLWithPath: "/usr/bin/ditto"); pr.arguments = ["-x", "-k", u.path, t.path]
                 try? pr.run(); pr.waitUntilExit()

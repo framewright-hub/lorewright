@@ -2,6 +2,22 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.12.0 (2026-12-09)
+
+### Realm hierarchy
+- Factions opens with the realm tree on the world date: who sits under whom, read from Part of and Vassal of relations and from who rules a place. In The Saltmarch Cycle, Port Calder moves from the Free Council to the Calder Guild on 1 Harvest 608.
+- Move Under sets a new overlord from a date: the old link ends on that date and the past stays as it was. Ranks (kingdom, duchy, march, free city…) show beside the names.
+- Circles (a realm under its own vassal) and two overlords from the same day are reported and do not break the tree.
+- New relation kind Part of, shown in the matrix as Part of and Holds.
+
+### Safety and robustness
+- Settings files of Claude Desktop and Codex are never overwritten when they exist but cannot be read, and they keep their file permissions.
+- Imports from other tools read only plain files inside the export, check the size before reading, and refuse a zip that would unpack to more than 1 GB.
+- Restoring a backup swaps files in one step, so a failed copy cannot leave a world without its files.
+- Reset Sample World asks first and moves the old copy to the Trash.
+- The updater's helper gives up after two minutes if the old app does not quit, and downloads are capped in size.
+- Release scripts: the version is checked before it is used in file names, a stale dmg cannot slip into SHA256SUMS, temporary folders are cleaned up, the signing key is created readable by its owner only, and verify-release also checks the zip's own signature and fails clearly without Hardened Runtime.
+
 ## 0.11.1 (2026-12-09)
 
 - The dialog for a drawn region, line or name shows its three fields (name, from, until) at full width with labels; before, they collapsed to slivers.

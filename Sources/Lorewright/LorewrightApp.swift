@@ -40,7 +40,13 @@ struct LorewrightApp: App {
                 Divider()
                 Button("Open World…") { model.openPanel() }.keyboardShortcut("o")
                 Button("Open Sample World") { model.openSample() }
-                Button("Reset Sample World") { model.openSample(fresh: true) }
+                Button("Reset Sample World…") {
+                    let a = NSAlert()
+                    a.messageText = "Reset The Saltmarch Cycle?"
+                    a.informativeText = "Your copy of the sample world, with any changes you made to it, goes to the Trash, and a fresh copy opens."
+                    a.addButton(withTitle: "Reset"); a.addButton(withTitle: "Cancel")
+                    if a.runModal() == .alertFirstButtonReturn { model.openSample(fresh: true) }
+                }
                 Divider()
                 Button("Import Manuscript…") { Importer.importManuscript(model) }.keyboardShortcut("i", modifiers: [.command, .shift]).disabled(model.store == nil)
                 Button("Import Notes into Inbox…") { Importer.importNotes(model) }.disabled(model.store == nil)

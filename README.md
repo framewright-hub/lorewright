@@ -1,12 +1,12 @@
-# Lorewright 0.11.1
+# Lorewright 0.12.0
 
 A macOS app for writers of long fiction: the manuscript and the world it happens in, in one place. Everything stays on this Mac. The only requests that can leave it are the update check and the AI Helper when you choose your ChatGPT or Claude plan or an API key; both are off until you turn them on, and a confidential project never leaves this Mac.
 
 ## Run it
 
 1. **Installed copy:** `~/Applications/Lorewright.app` (open it from Finder or Spotlight).
-2. **Disk image:** `dist/Lorewright-0.11.1.dmg`, drag the app to Applications.
-3. **Zip:** `dist/Lorewright-0.11.1.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
+2. **Disk image:** `dist/Lorewright-0.12.0.dmg`, drag the app to Applications.
+3. **Zip:** `dist/Lorewright-0.12.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
 4. **From source:** `scripts/build-app.sh` builds `dist/Lorewright.app` (release, ad hoc signature, Hardened Runtime).
 
 The app is not notarized. If macOS refuses to open a downloaded copy, right click the app and choose Open.
@@ -27,6 +27,7 @@ Requires macOS 14 or later (built for the host architecture).
 - **Publishing:** a series bible as PDF or EPUB, a static wiki and JSON for game engines, each stopping at a world date if you like; a read-only MCP server so Claude Desktop, the ChatGPT app and Codex can answer questions about your world.
 - **Moving in and out:** Shortcuts and Siri actions; import from World Anvil, Campfire and Kanka exports through the Import Inbox; print templates from pocket paperback to the Polish standard page.
 - **Atlas in time:** drawn borders, roads and names with world dates, map versions that follow the world date, and import from Azgaar's Fantasy Map Generator.
+- **Realms:** the hierarchy of realms on the world date, from Part of and Vassal of relations and who rules a place.
 - **Import:** Scrivener projects (.scriv), Word, RTF, Markdown and text as a new book. Notes (Markdown, text, Word, PDF) feed the Import Inbox, which proposes names found with Apple's on-device language tools.
 - **Export:** manuscript as Word or Markdown, whole project as plain files.
 - **Parts, goals and custom fields:** parts inside books, words a day and per scene, your own fields on Codex entries.

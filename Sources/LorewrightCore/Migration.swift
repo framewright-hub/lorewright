@@ -24,8 +24,14 @@ public enum Migration {
         var out: [ImportedEntry] = []
         var votes: [Tool: Int] = [:]
         let fm = FileManager.default
-        let files = (fm.enumerator(at: folder, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? [])
+        let keys: [URLResourceKey] = [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]
+        // only plain files inside the export: a link could point anywhere on the Mac (or at a device that never ends)
+        let files = (fm.enumerator(at: folder, includingPropertiesForKeys: keys)?.compactMap { $0 as? URL } ?? [])
             .filter { $0.pathExtension.lowercased() == "json" && !$0.lastPathComponent.hasPrefix("._") }
+            .filter { u in
+                guard let v = try? u.resourceValues(forKeys: Set(keys)) else { return false }
+                return v.isRegularFile == true && v.isSymbolicLink != true && (v.fileSize ?? 0) < 20_000_000
+            }
             .sorted { $0.path < $1.path }
         for f in files {
             guard let d = try? Data(contentsOf: f), d.count < 20_000_000, let j = try? JSONSerialization.jsonObject(with: d) else { continue }

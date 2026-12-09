@@ -71,15 +71,15 @@ extension ProjectStore {
         let fm = FileManager.default
         try backup(reason: "before restore", prune: false)
         let w = b.url.appendingPathComponent("world.json")
-        if fm.fileExists(atPath: w.path) {
-            try? fm.removeItem(at: worldURL)
-            try fm.copyItem(at: w, to: worldURL)
+        // copy beside the target first, then swap in one step: a failed copy leaves the current files as they were
+        func put(_ src: URL, _ dst: URL) throws {
+            let tmp = dst.deletingLastPathComponent().appendingPathComponent(".restore-\(UUID().uuidString)-" + dst.lastPathComponent)
+            try fm.copyItem(at: src, to: tmp)
+            if fm.fileExists(atPath: dst.path) { _ = try fm.replaceItemAt(dst, withItemAt: tmp) } else { try fm.moveItem(at: tmp, to: dst) }
         }
+        if fm.fileExists(atPath: w.path) { try put(w, worldURL) }
         let m = b.url.appendingPathComponent("manuscript")
-        if fm.fileExists(atPath: m.path) {
-            try? fm.removeItem(at: manuscriptURL)
-            try fm.copyItem(at: m, to: manuscriptURL)
-        }
+        if fm.fileExists(atPath: m.path) { try put(m, manuscriptURL) }
     }
 
     // MARK: entry history

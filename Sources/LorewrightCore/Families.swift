@@ -8,6 +8,8 @@ import Foundation
 public enum RelationKind: String, CaseIterable, Sendable, Identifiable {
     // between realms, houses and groups
     case alliance, peace, tension, war, vassal
+    // a realm inside a larger one (a province of a kingdom, a town of a house)
+    case partOf
     // between people
     case ally, enemy, mentor, loyal, rival
     public var id: String { rawValue }
@@ -18,6 +20,7 @@ public enum RelationKind: String, CaseIterable, Sendable, Identifiable {
         case .tension: return "Tension"
         case .war: return "War"
         case .vassal: return "Vassal of"
+        case .partOf: return "Part of"
         case .ally: return "Ally"
         case .enemy: return "Enemy"
         case .mentor: return "Mentor of"
@@ -25,9 +28,11 @@ public enum RelationKind: String, CaseIterable, Sendable, Identifiable {
         case .rival: return "Rival"
         }
     }
-    public var diplomatic: Bool { [.alliance, .peace, .tension, .war, .vassal].contains(self) }
+    public var diplomatic: Bool { [.alliance, .peace, .tension, .war, .vassal, .partOf].contains(self) }
     /// Directed relations read "a is <title> b"; the others go both ways.
-    public var directed: Bool { [.vassal, .mentor, .loyal].contains(self) }
+    public var directed: Bool { [.vassal, .partOf, .mentor, .loyal].contains(self) }
+    /// Kinds that place "a" under "b" in the realm tree.
+    public var hierarchical: Bool { self == .vassal || self == .partOf }
 }
 
 public enum ParentLink: String, CaseIterable, Sendable, Identifiable {

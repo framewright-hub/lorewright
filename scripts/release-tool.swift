@@ -12,10 +12,12 @@ func fail(_ s: String) -> Never { FileHandle.standardError.write((s + "\n").data
 switch args.count > 1 ? args[1] : "" {
 case "keygen":
     if FileManager.default.fileExists(atPath: keyURL.path) { fail("A key already exists at \(keyURL.path)") }
-    try FileManager.default.createDirectory(at: keyURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try FileManager.default.createDirectory(at: keyURL.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
     let k = Curve25519.Signing.PrivateKey()
-    try k.rawRepresentation.base64EncodedString().write(to: keyURL, atomically: true, encoding: .utf8)
-    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: keyURL.path)
+    // created readable by the owner only from the start, never world-readable for a moment
+    guard FileManager.default.createFile(atPath: keyURL.path, contents: Data(k.rawRepresentation.base64EncodedString().utf8), attributes: [.posixPermissions: 0o600]) else {
+        fail("Could not write \(keyURL.path)")
+    }
     print(k.publicKey.rawRepresentation.base64EncodedString())
 case "pubkey":
     guard let s = try? String(contentsOf: keyURL, encoding: .utf8), let d = Data(base64Encoded: s.trimmingCharacters(in: .whitespacesAndNewlines)),
@@ -25,6 +27,9 @@ case "sign":
     guard args.count > 2 else { fail("usage: sign <file>") }
     guard let s = try? String(contentsOf: keyURL, encoding: .utf8), let d = Data(base64Encoded: s.trimmingCharacters(in: .whitespacesAndNewlines)),
           let k = try? Curve25519.Signing.PrivateKey(rawRepresentation: d) else { fail("No signing key at \(keyURL.path); run keygen first") }
+    if let p = (try? FileManager.default.attributesOfItem(atPath: keyURL.path))?[.posixPermissions] as? NSNumber, p.intValue & 0o077 != 0 {
+        FileHandle.standardError.write("warning: \(keyURL.path) is readable by others; run chmod 600 on it\n".data(using: .utf8)!)
+    }
     let data = try Data(contentsOf: URL(fileURLWithPath: args[2]))
     try (try k.signature(for: data).base64EncodedString() + "\n").write(toFile: args[2] + ".sig", atomically: true, encoding: .utf8)
     print("signed \(args[2])")

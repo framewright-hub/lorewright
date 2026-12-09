@@ -8,7 +8,15 @@ DIR="${1:-dist}"; TOOL="$(cd "$(dirname "$0")" && pwd)/release-tool.swift"
 cd "$DIR"
 swift "$TOOL" verify SHA256SUMS "$PUBKEY"
 shasum -a 256 -c SHA256SUMS
-ZIP=$(awk '/\.zip$/{print $2}' SHA256SUMS | head -1); T=$(mktemp -d); ditto -x -k "$ZIP" "$T"
+ZIP=$(awk '/\.zip$/{print $2}' SHA256SUMS | head -1)
+[[ -n "$ZIP" && "$ZIP" != */* ]] || { echo "SHA256SUMS names no zip in this folder" >&2; exit 1; }
+# the in-app updater checks the zip's own signature: check it too
+if [[ -f "$ZIP.sig" ]]; then swift "$TOOL" verify "$ZIP" "$PUBKEY"; else echo "No $ZIP.sig: the in-app updater will refuse this release" >&2; exit 1; fi
+T=$(mktemp -d); trap 'rm -rf -- "$T"' EXIT
+ditto -x -k "$ZIP" "$T"
 codesign --verify --strict --deep "$T/Lorewright.app"
-codesign -d --verbose=2 "$T/Lorewright.app" 2>&1 | grep -q "runtime" && echo "Hardened Runtime: on"
-rm -rf "$T"; echo "Release verified: $ZIP"
+# read the whole output first: grep -q in a pipe closes it early, and pipefail then reports a failure
+SIGN_INFO="$(codesign -d --verbose=2 "$T/Lorewright.app" 2>&1)"
+if [[ "$SIGN_INFO" == *"flags="*"runtime"* ]]; then echo "Hardened Runtime: on"
+else echo "Hardened Runtime is off in $ZIP" >&2; exit 1; fi
+echo "Release verified: $ZIP"

@@ -2,7 +2,12 @@
 # Builds dist/Lorewright.app (release, ad hoc signed, Hardened Runtime) with the sample world inside.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.11.1}"
+VERSION="${VERSION:-0.12.0}"
+# the version lands in file names, rm patterns and Info.plist: only digits and dots
+VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+$'   # in a variable: works the same under bash and zsh
+[[ "$VERSION" =~ $VERSION_RE ]] || { echo "VERSION must look like 1.2.3, not '$VERSION'" >&2; exit 1; }
+TMPS=()
+trap 'for t in ${TMPS[@]+"${TMPS[@]}"}; do rm -rf -- "$t"; done' EXIT
 swift build -c release --product Lorewright
 swift build -c release --product lw-check
 swift build -c release --product lorewright-mcp
@@ -12,7 +17,7 @@ cp .build/release/Lorewright "$APP/Contents/MacOS/Lorewright"
 cp .build/release/lorewright-mcp "$APP/Contents/MacOS/lorewright-mcp"   # read-only MCP helper for Claude and ChatGPT
 
 # icon
-ICONSET=$(mktemp -d)/AppIcon.iconset; mkdir -p "$ICONSET"
+ICONTMP=$(mktemp -d); TMPS+=("$ICONTMP"); ICONSET=$ICONTMP/AppIcon.iconset; mkdir -p "$ICONSET"
 for s in 16 32 128 256 512; do
   sips -z $s $s Assets/AppIcon.png --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
   sips -z $((s*2)) $((s*2)) Assets/AppIcon.png --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
@@ -24,7 +29,7 @@ iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 INTENTS_TOOL="$(xcrun --find appintentsmetadataprocessor 2>/dev/null || true)"
 CONSTS=$(find .build/out/Intermediates.noindex -path "*/Release/Lorewright-p.build/*" -name "*.swiftconstvalues" 2>/dev/null || true)
 if [[ -n $INTENTS_TOOL && -n $CONSTS ]]; then
-  LISTS="$(mktemp -d)"
+  LISTS="$(mktemp -d)"; TMPS+=("$LISTS")
   ls "$PWD"/Sources/LorewrightCore/*.swift "$PWD"/Sources/Lorewright/*.swift > "$LISTS/sources"
   printf "%s\n" "$CONSTS" | while read -r c; do realpath "$c"; done > "$LISTS/consts"
   XCODE_BUILD="$(xcodebuild -version 2>/dev/null | awk '/Build version/ { print $3 }')"
@@ -74,12 +79,15 @@ codesign --verify --strict "$APP" && echo "Built $APP ($VERSION)"
 
 # distributables: zip and dmg next to the app
 # no resource forks or extended attributes: with them, plain `unzip` adds ._ files and breaks the signature
-( cd dist && rm -f Lorewright-$VERSION.zip* && ditto -c -k --keepParent --norsrc --noextattr --noqtn Lorewright.app Lorewright-$VERSION.zip \
+( cd dist && rm -f "Lorewright-$VERSION".zip "Lorewright-$VERSION".zip.sha256 "Lorewright-$VERSION".zip.sig && ditto -c -k --keepParent --norsrc --noextattr --noqtn Lorewright.app Lorewright-$VERSION.zip \
   && shasum -a 256 Lorewright-$VERSION.zip > Lorewright-$VERSION.zip.sha256 )
 if [[ "${DMG:-1}" == "1" ]]; then
-  STAGE=$(mktemp -d); cp -R "$APP" "$STAGE/"; ln -s /Applications "$STAGE/Applications"
-  rm -f dist/Lorewright-$VERSION.dmg
-  hdiutil create -quiet -volname "Lorewright $VERSION" -srcfolder "$STAGE" -ov -format UDZO dist/Lorewright-$VERSION.dmg
+  STAGE=$(mktemp -d); TMPS+=("$STAGE"); cp -R "$APP" "$STAGE/"; ln -s /Applications "$STAGE/Applications"
+  rm -f "dist/Lorewright-$VERSION.dmg"
+  hdiutil create -quiet -volname "Lorewright $VERSION" -srcfolder "$STAGE" -ov -format UDZO "dist/Lorewright-$VERSION.dmg"
+else
+  # a dmg left from an earlier build of this version would be listed in SHA256SUMS with old contents
+  rm -f "dist/Lorewright-$VERSION.dmg"
 fi
 ( cd dist && rm -f SHA256SUMS SHA256SUMS.sig && shasum -a 256 Lorewright-$VERSION.zip $( [[ -f Lorewright-$VERSION.dmg ]] && echo Lorewright-$VERSION.dmg ) > SHA256SUMS )
 # Ed25519 signature of the checksums; the private key lives in ~/.config/lorewright, never in the repo
@@ -88,5 +96,6 @@ if [[ -f ~/.config/lorewright/release-ed25519.key ]]; then
   swift scripts/release-tool.swift sign dist/SHA256SUMS
   swift scripts/release-tool.swift sign dist/Lorewright-$VERSION.zip
   swift scripts/release-tool.swift verify dist/Lorewright-$VERSION.zip "$(tr -d ' \n' < docs/release-key.pub)"
+  swift scripts/release-tool.swift verify dist/SHA256SUMS "$(tr -d ' \n' < docs/release-key.pub)"
 else echo "No signing key: SHA256SUMS and the zip left unsigned"; fi
 echo "Packages:"; ls -la dist | grep -E "zip|dmg|SHA"

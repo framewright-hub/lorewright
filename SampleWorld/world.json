@@ -369,7 +369,8 @@
     "House Morrow",
     "the Morrows"
    ],
-   "seat": "heron-hall"
+   "seat": "heron-hall",
+   "rank": "March"
   },
   {
    "id": "house-dask",
@@ -380,7 +381,8 @@
     "House Dask",
     "the Dasks"
    ],
-   "seat": "dask-tower"
+   "seat": "dask-tower",
+   "rank": "Barony"
   },
   {
    "id": "saltmarch",
@@ -498,7 +500,8 @@
    "aliases": [
     "the Guild"
    ],
-   "founded": "1 Sowing 571"
+   "founded": "1 Sowing 571",
+   "rank": "Free city"
   },
   {
    "id": "free-council",
@@ -509,7 +512,8 @@
     "the Council"
    ],
    "founded": "1 Thaw 520",
-   "ended": "1 Harvest 608"
+   "ended": "1 Harvest 608",
+   "rank": "Free city"
   },
   {
    "id": "ashen-company",
@@ -519,7 +523,8 @@
    "aliases": [
     "the Company"
    ],
-   "founded": "1 Rains 598"
+   "founded": "1 Rains 598",
+   "rank": "Company"
   },
   {
    "id": "salt-tithe",
@@ -867,6 +872,48 @@
    "until": null,
    "status": "canon",
    "source": "Book 2, ch. 2"
+  },
+  {
+   "id": "r-heron-hall-house-morrow-partOf",
+   "a": "heron-hall",
+   "b": "house-morrow",
+   "kind": "partOf",
+   "from": null,
+   "until": null,
+   "status": "canon",
+   "source": "Book 1, ch. 1",
+   "note": "Seat of the house."
+  },
+  {
+   "id": "r-saltmarch-house-morrow-partOf",
+   "a": "saltmarch",
+   "b": "house-morrow",
+   "kind": "partOf",
+   "from": null,
+   "until": null,
+   "status": "canon",
+   "source": "Book 1, ch. 1"
+  },
+  {
+   "id": "r-grey-reach-house-morrow-partOf",
+   "a": "grey-reach",
+   "b": "house-morrow",
+   "kind": "partOf",
+   "from": null,
+   "until": null,
+   "status": "canon",
+   "source": "Book 1, ch. 4"
+  },
+  {
+   "id": "r-dask-tower-house-dask-partOf",
+   "a": "dask-tower",
+   "b": "house-dask",
+   "kind": "partOf",
+   "from": null,
+   "until": null,
+   "status": "canon",
+   "source": "Book 1, ch. 3",
+   "note": "Seat of the house."
   }
  ],
  "maps": [

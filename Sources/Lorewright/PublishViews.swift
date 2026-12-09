@@ -135,8 +135,21 @@ enum MCPInstall {
         try? FileManager.default.copyItem(at: url, to: b)
     }
 
+    static func unreadable(_ what: String) -> NSError {
+        NSError(domain: "Lorewright", code: 1, userInfo: [NSLocalizedDescriptionKey: "The \(what) settings file exists but could not be read, so it was left unchanged."])
+    }
+
+    /// Writes a settings file in place of the old one with the old one's permissions (it may hold keys).
+    static func write(_ data: Data, to url: URL) throws {
+        let perms = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.posixPermissions]
+        try data.write(to: url, options: .atomic)
+        if let perms { try? FileManager.default.setAttributes([.posixPermissions: perms], ofItemAtPath: url.path) }
+    }
+
     static func claudeRoot() throws -> [String: Any] {
-        guard let d = try? Data(contentsOf: claudeConfig), !d.isEmpty else { return [:] }
+        if !FileManager.default.fileExists(atPath: claudeConfig.path) { return [:] }
+        guard let d = try? Data(contentsOf: claudeConfig) else { throw unreadable("Claude Desktop") }
+        if d.isEmpty { return [:] }
         guard let o = try JSONSerialization.jsonObject(with: d) as? [String: Any] else {
             throw NSError(domain: "Lorewright", code: 1, userInfo: [NSLocalizedDescriptionKey: "The Claude Desktop settings file could not be read, so it was left unchanged."])
         }
@@ -150,7 +163,7 @@ enum MCPInstall {
         root["mcpServers"] = servers
         try FileManager.default.createDirectory(at: claudeConfig.deletingLastPathComponent(), withIntermediateDirectories: true)
         backup(claudeConfig)
-        try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]).write(to: claudeConfig, options: .atomic)
+        try write(try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]), to: claudeConfig)
     }
 
     static var codexInstalled: Bool {
@@ -168,12 +181,16 @@ enum MCPInstall {
         return out.joined(separator: "\n")
     }
     static func setCodex(_ on: Bool) throws {
-        let old = (try? String(contentsOf: codexConfig, encoding: .utf8)) ?? ""
+        var old = ""
+        if FileManager.default.fileExists(atPath: codexConfig.path) {
+            guard let t = try? String(contentsOf: codexConfig, encoding: .utf8) else { throw unreadable("Codex") }
+            old = t
+        }
         var text = withoutUs(old)
         if on { text += (text.isEmpty ? "" : "\n\n") + codexTOML }
         try FileManager.default.createDirectory(at: codexConfig.deletingLastPathComponent(), withIntermediateDirectories: true)
         backup(codexConfig)
-        try (text + "\n").write(to: codexConfig, atomically: true, encoding: .utf8)
+        try write(Data((text + "\n").utf8), to: codexConfig)
     }
 }
 
