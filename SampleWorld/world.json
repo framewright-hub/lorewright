@@ -891,6 +891,173 @@
      "version": 1,
      "width": 2048
     }
+   ],
+   "layers": [
+    {
+     "id": "layer-borders",
+     "name": "Borders",
+     "color": "#D9A84E",
+     "visible": true,
+     "features": [
+      {
+       "id": "feature-morrow-lands",
+       "name": "Morrow lands",
+       "kind": "region",
+       "points": [
+        [
+         150,
+         1850
+        ],
+        [
+         1050,
+         1790
+        ],
+        [
+         1180,
+         2250
+        ],
+        [
+         720,
+         2440
+        ],
+        [
+         190,
+         2400
+        ]
+       ],
+       "entity": "house-morrow",
+       "note": "Held from Heron Hall."
+      },
+      {
+       "id": "feature-dask-lands",
+       "name": "Dask lands",
+       "kind": "region",
+       "points": [
+        [
+         300,
+         2480
+        ],
+        [
+         1010,
+         2470
+        ],
+        [
+         1120,
+         2900
+        ],
+        [
+         360,
+         2960
+        ]
+       ],
+       "entity": "house-dask"
+      },
+      {
+       "id": "feature-free-calder",
+       "name": "Free Council of Calder",
+       "kind": "region",
+       "points": [
+        [
+         1240,
+         1930
+        ],
+        [
+         1820,
+         1930
+        ],
+        [
+         1870,
+         2450
+        ],
+        [
+         1290,
+         2460
+        ]
+       ],
+       "until": "1 Harvest 608",
+       "entity": "free-council"
+      },
+      {
+       "id": "feature-guild-calder",
+       "name": "Calder Guild",
+       "kind": "region",
+       "points": [
+        [
+         1240,
+         1930
+        ],
+        [
+         1820,
+         1930
+        ],
+        [
+         1870,
+         2450
+        ],
+        [
+         1290,
+         2460
+        ]
+       ],
+       "from": "1 Harvest 608",
+       "entity": "calder-guild",
+       "note": "The Guild takes Port Calder."
+      }
+     ]
+    },
+    {
+     "id": "layer-roads",
+     "name": "Roads and ruins",
+     "color": "#3F8F8A",
+     "visible": true,
+     "features": [
+      {
+       "id": "feature-north-road",
+       "name": "North road",
+       "kind": "line",
+       "points": [
+        [
+         331.6,
+         2189.6
+        ],
+        [
+         889.8,
+         2030.2
+        ],
+        [
+         1368.2,
+         1711.2
+        ],
+        [
+         1487.8,
+         1312.5
+        ],
+        [
+         1511.7,
+         913.8
+        ],
+        [
+         1527.7,
+         499.2
+        ]
+       ],
+       "note": "Teodor rides it in Frost 611."
+      },
+      {
+       "id": "feature-dask-ruins",
+       "name": "Ruins of Dask Tower",
+       "kind": "label",
+       "points": [
+        [
+         690.6,
+         2688.2
+        ]
+       ],
+       "from": "12 Falling 603",
+       "note": "After the fire."
+      }
+     ]
+    }
    ]
   }
  ]

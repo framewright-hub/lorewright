@@ -18,7 +18,14 @@ public struct MapVersion: Codable, Equatable, Sendable, Identifiable {
     public var bytes: Int64
     public var note: String
     public var added: String         // ISO date on this Mac
+    /// The world date from which this version shows the world (borders after a war); nil for a version without a date.
+    public var from: String? = nil
     public var id: Int { version }
+
+    public init(version: Int, file: String, sha256: String, width: Int, height: Int, bytes: Int64, note: String, added: String, from: String? = nil) {
+        self.version = version; self.file = file; self.sha256 = sha256; self.width = width; self.height = height
+        self.bytes = bytes; self.note = note; self.added = added; self.from = from
+    }
 }
 
 public struct AtlasMap: Codable, Equatable, Sendable, Identifiable {
@@ -29,6 +36,13 @@ public struct AtlasMap: Codable, Equatable, Sendable, Identifiable {
     public var locked: Bool
     public var milesPerPixel: Double?
     public var origin: [Double]?     // pixel of coordinate 0,0 (x right, y down in the image; coordinate y points north)
+    /// Drawn layers over the map (regions, roads, labels), each feature valid for a span of world time.
+    public var layers: [MapLayer]? = nil
+
+    public init(id: String, name: String, versions: [MapVersion], canonical: Int, locked: Bool, milesPerPixel: Double? = nil, origin: [Double]? = nil, layers: [MapLayer]? = nil) {
+        self.id = id; self.name = name; self.versions = versions; self.canonical = canonical; self.locked = locked
+        self.milesPerPixel = milesPerPixel; self.origin = origin; self.layers = layers
+    }
 
     public var current: MapVersion? { versions.first { $0.version == canonical } ?? versions.last }
     public var calibrated: Bool { milesPerPixel != nil && origin?.count == 2 }

@@ -40,6 +40,12 @@ extension AppModel {
         return r.id
     }
 
+    /// "x,y" in miles, as the Azgaar import writes it.
+    static func coords(_ s: String?) -> (Double, Double)? {
+        guard let p = s?.split(separator: ","), p.count == 2, let x = Double(p[0].trimmingCharacters(in: .whitespaces)), let y = Double(p[1].trimmingCharacters(in: .whitespaces)) else { return nil }
+        return (x, y)
+    }
+
     /// Accepts a finding. New entries and facts start as Draft unless the author says Canon.
     func accept(_ f: Finding, as status: String = "draft") {
         switch f.kind {
@@ -56,10 +62,20 @@ extension AppModel {
                 if d["private"] != nil { note += (note.isEmpty ? "" : "\n") + "(Private in \(f.source.replacingOccurrences(of: " export", with: "")).)" }
                 if !note.isEmpty { world.entities[i]["note"] = note }
                 if let a = d["aliases"] { world.entities[i].raw["aliases"] = .array(a.components(separatedBy: "\u{1F}").map { .string($0) }) }
+                if let c = Self.coords(d["coords"]) { world.entities[i].raw["coords"] = .array([.number(c.0), .number(c.1)]) }
             }
         case .fact:
             guard let e = f.entity, let a = f.attribute, let v = f.value else { break }
             rememberEntry(e)
+            if a == "coords" {
+                // a position on the map is the entry's coordinates, not a fact in time
+                if let c = Self.coords(v), let i = world.entities.firstIndex(where: { $0.id == e }) {
+                    let old = world.entities[i]
+                    record(f) { b in if b.changedEntities[e] == nil { b.changedEntities[e] = .object(old.raw) } }
+                    world.entities[i].raw["coords"] = .array([.number(c.0), .number(c.1)])
+                }
+                break
+            }
             newFact(f, entity: e, attribute: a, value: v, from: f.date, until: nil, status: status)
         case .alias:
             guard let e = f.entity, let v = f.value, let i = world.entities.firstIndex(where: { $0.id == e }) else { break }

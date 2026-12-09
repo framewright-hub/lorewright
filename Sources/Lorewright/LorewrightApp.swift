@@ -216,6 +216,15 @@ struct RootView: View {
                     }
                 }
             }
+            if let d = arg("--world-date") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { if let n = model.calendar.day(d) { model.worldDay = n } } }
+            if let f = arg("--azgaar") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                    let img = arg("--azgaar-image").map { URL(fileURLWithPath: $0) }
+                    let into = img == nil ? model.world.maps.first?.id : nil
+                    AtlasActions.importAzgaar(model, json: URL(fileURLWithPath: f), image: img, into: into)
+                    model.section = arg("--section") == "Atlas" ? .atlas : .inbox
+                }
+            }
             if let f = arg("--migrate") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { Importer.importFromTool(model, url: URL(fileURLWithPath: f)) } }
             if let f = arg("--publish") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { model.publishFormat = f } }
             if a.contains("--worlds") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { model.showWorlds = true } }

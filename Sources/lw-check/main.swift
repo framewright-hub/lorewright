@@ -408,6 +408,58 @@ do {
     ok = printOK && ok
 }
 
+// The Atlas in time: layers by world date, dated map versions, places between founding and end, and Azgaar.
+do {
+    var fails: [String] = []
+    let cal = world.calendar
+    func d(_ t: String) -> Int { cal.day(t)! }
+    let council = MapFeature(id: "a", name: "Free Council", kind: .region, points: [[0, 0], [10, 0], [10, 10], [0, 10]], until: "1 Harvest 608")
+    let guild = MapFeature(id: "b", name: "Guild", kind: .region, points: [[0, 0], [10, 0], [10, 10], [0, 10]], from: "1 Harvest 608")
+    if !council.visible(on: d("30 Mists 607"), calendar: cal) || council.visible(on: d("1 Harvest 608"), calendar: cal) { fails.append("until") }
+    if guild.visible(on: d("30 Mists 607"), calendar: cal) || !guild.visible(on: d("1 Harvest 608"), calendar: cal) { fails.append("from") }
+    if let c = council.labelPoint, abs(c.x - 5) > 0.01 || abs(c.y - 5) > 0.01 { fails.append("centroid") }
+    var m = AtlasMap(id: "m", name: "M", versions: [], canonical: 1, locked: true, milesPerPixel: 0.5, origin: [0, 100])
+    func v(_ n: Int, _ from: String?) -> MapVersion { MapVersion(version: n, file: "f\(n)", sha256: "s\(n)", width: 10, height: 10, bytes: 1, note: "", added: "", from: from) }
+    m.versions = [v(1, nil), v(2, "1 Harvest 608"), v(3, "1 Thaw 611")]
+    m.layers = [MapLayer(id: "l", name: "Borders", color: "#D9A84E", features: [council, guild])]
+    if m.version(on: d("1 Thaw 600"), calendar: cal)?.version != 1 || m.version(on: d("5 Thaw 609"), calendar: cal)?.version != 2
+        || m.version(on: d("14 Thaw 612"), calendar: cal)?.version != 3 { fails.append("dated versions") }
+    if m.features(on: d("14 Thaw 612"), calendar: cal).map({ $0.feature.name }) != ["Guild"] { fails.append("features on a day") }
+    var tower = Record(["id": .string("t"), "name": .string("T"), "kind": .string("place")])
+    tower["founded"] = "1 Thaw 590"; tower["destroyed"] = "12 Falling 603"
+    if Atlas.exists(tower, on: d("1 Thaw 589"), calendar: cal) || !Atlas.exists(tower, on: d("1 Thaw 600"), calendar: cal)
+        || Atlas.exists(tower, on: d("12 Falling 603"), calendar: cal) { fails.append("place founding and end") }
+    // the stored layers survive a round trip through world.json
+    var w2 = world; var maps = w2.maps
+    if !maps.isEmpty { maps[0].layers = m.layers; maps[0].versions[0].from = "1 Thaw 600"; w2.maps = maps
+        if w2.maps.first?.layers?.first?.features.count != 2 || w2.maps.first?.versions.first?.from != "1 Thaw 600" { fails.append("round trip") } }
+    // Azgaar: the fixture is drawn at half the size of the sample map, in the sample world's own scale
+    var azText = "no fixture"
+    let az = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("Fixtures/azgaar/saltmarch-azgaar.json")
+    if let data = try? Data(contentsOf: az), let a = try? Azgaar.read(data) {
+        let sample = world.maps.first
+        let fresh = Azgaar.plan(a, image: CGSize(width: 2048, height: 3072), map: nil)
+        let onSample = Azgaar.plan(a, image: CGSize(width: 2048, height: 3072), map: sample)
+        if a.burgs.count != 5 { fails.append("burgs \(a.burgs.count), the removed one must stay out") }
+        if a.states.count != 2 { fails.append("states \(a.states.count), Neutrals must stay out") }
+        if abs(fresh.milesPerPixel - 0.12541) > 0.0001 { fails.append("scale \(fresh.milesPerPixel)") }
+        if let h = onSample.places.first(where: { $0.burg.name == "Heron Hall" }), abs(h.coords.0) > 0.5 || abs(h.coords.1) > 0.5 { fails.append("Heron Hall at \(h.coords)") }
+        if let p = onSample.places.first(where: { $0.burg.name == "Port Calder" }), abs(p.coords.0 - 140) > 0.5 || abs(p.coords.1) > 0.5 { fails.append("Port Calder at \(p.coords)") }
+        let f = Azgaar.findings(a, plan: onSample, world: world)
+        let entries = f.filter { $0.kind == .entry }.map(\.name).sorted()
+        if entries != ["Gullhaven", "Morrow March", "Weir of Tolle"] { // "Calder" is already another name of Port Calder
+            fails.append("entries \(entries)") }
+        if f.first(where: { $0.name == "Gullhaven" })?.details["coords"] == nil { fails.append("coords in the entry") }
+        if f.contains(where: { $0.kind == .entry && ["Heron Hall", "Port Calder", "Saltmarch"].contains($0.name) }) { fails.append("known places proposed again") }
+        if onSample.realms?.features.count != 2 || onSample.markers?.features.first?.note?.contains("<") != false { fails.append("layers") }
+        if (try? Azgaar.read(Data("{\"entities\": []}".utf8))) != nil { fails.append("not Azgaar accepted") }
+        azText = "Azgaar \(a.burgs.count) burgs, \(a.states.count) realms, \(entries.count) new entries, known places stay out"
+    } else { fails.append("Azgaar fixture unreadable") }
+    let atlasTimeOK = fails.isEmpty
+    print("Atlas in time: \(atlasTimeOK ? "ok" : "WRONG") (layers by world date, dated versions, founding and end of places; \(azText))" + fails.map { "; " + $0 }.joined())
+    ok = atlasTimeOK && ok
+}
+
 // Moving in from other tools: three small exports, each read on its own.
 do {
     let base = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("Fixtures/migration")

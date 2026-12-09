@@ -1,0 +1,157 @@
+{
+ "info": {
+  "version": "1.99.05",
+  "description": "Azgaar's Fantasy Map Generator output: azgaar.github.io/Fantasy-map-generator",
+  "exportedAt": "2026-12-09T10:00:00Z",
+  "mapName": "Saltmarch",
+  "width": 1024,
+  "height": 1536,
+  "seed": "123456",
+  "mapId": 1
+ },
+ "settings": {
+  "distanceUnit": "mi",
+  "distanceScale": 0.25082,
+  "areaUnit": "square",
+  "heightUnit": "ft",
+  "mapName": "Saltmarch"
+ },
+ "pack": {
+  "burgs": [
+   {},
+   {
+    "i": 1,
+    "name": "Heron Hall",
+    "x": 165.8,
+    "y": 1094.8,
+    "state": 1,
+    "capital": 1,
+    "population": 2.4,
+    "port": 0,
+    "culture": 1,
+    "type": "Generic"
+   },
+   {
+    "i": 2,
+    "name": "Port Calder",
+    "x": 723.95,
+    "y": 1094.8,
+    "state": 2,
+    "capital": 1,
+    "population": 8.6,
+    "port": 1,
+    "culture": 1,
+    "type": "Generic"
+   },
+   {
+    "i": 3,
+    "name": "Saltmarch",
+    "x": 444.9,
+    "y": 1015.1,
+    "state": 1,
+    "capital": 0,
+    "population": 0.9,
+    "port": 0,
+    "culture": 1,
+    "type": "Generic"
+   },
+   {
+    "i": 4,
+    "name": "Gullhaven",
+    "x": 560.0,
+    "y": 1180.0,
+    "state": 1,
+    "capital": 0,
+    "population": 0.6,
+    "port": 1,
+    "culture": 1,
+    "type": "Generic"
+   },
+   {
+    "i": 5,
+    "name": "Weir of Tolle",
+    "x": 700.0,
+    "y": 850.0,
+    "state": 2,
+    "capital": 0,
+    "population": 0.4,
+    "port": 0,
+    "culture": 1,
+    "type": "Generic"
+   },
+   {
+    "i": 6,
+    "name": "Old Removed Town",
+    "x": 100,
+    "y": 100,
+    "state": 1,
+    "capital": 0,
+    "population": 0.1,
+    "port": 0,
+    "culture": 1,
+    "type": "Generic",
+    "removed": true
+   }
+  ],
+  "states": [
+   {
+    "i": 0,
+    "name": "Neutrals"
+   },
+   {
+    "i": 1,
+    "name": "Morrow March",
+    "fullName": "March of House Morrow",
+    "form": "Monarchy",
+    "formName": "March",
+    "capital": 1,
+    "pole": [
+     300.0,
+     1060.0
+    ]
+   },
+   {
+    "i": 2,
+    "name": "Calder",
+    "fullName": "Free City of Calder",
+    "form": "Republic",
+    "formName": "Free City",
+    "capital": 2,
+    "pole": [
+     760.0,
+     1120.0
+    ]
+   }
+  ],
+  "markers": [
+   {
+    "i": 0,
+    "type": "ruins",
+    "icon": "🏚️",
+    "x": 325.0,
+    "y": 1340.0,
+    "cell": 10
+   },
+   {
+    "i": 1,
+    "type": "lighthouses",
+    "icon": "🗼",
+    "x": 735.0,
+    "y": 1150.0,
+    "cell": 11
+   }
+  ]
+ },
+ "notes": [
+  {
+   "id": "marker0",
+   "name": "Ruins of the old tower",
+   "legend": "<p>Burned in the <b>fire</b> of 603.</p>"
+  },
+  {
+   "id": "burg2",
+   "name": "Port Calder",
+   "legend": "A busy port."
+  }
+ ]
+}

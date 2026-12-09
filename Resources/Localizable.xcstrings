@@ -342,6 +342,10 @@
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
     },
+    "Date…": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "Days of the week (optional)": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
@@ -354,8 +358,16 @@
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
+    "Delete": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "Delete Fact": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Delete Layer": {
+      "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
     "Delete comment": {
@@ -388,6 +400,18 @@
     },
     "Drag to reorder, also into another chapter. Double-click to write.": {
       "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Draw Here": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "Draw borders, roads, rivers and names over the map, each for a span of world time. They change as the world date moves; the map file stays as it is.": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "Drawn Layers": {
+      "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
     "Drop here to put a scene\nat the end of the chapter": {
@@ -466,6 +490,10 @@
       "comment": "Used in MainView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
+    "Finish": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "Fit": {
       "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
@@ -476,6 +504,10 @@
     },
     "From": {
       "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "From Azgaar's Fantasy Map Generator, export the map image and the full JSON (Tools, Export). Towns become places with coordinates, realms become groups and names on the map, all through the Import Inbox.": {
+      "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
     "Full copies of the Codex and the manuscript, kept inside the world folder. Lorewright makes one when you open a world, every 20 minutes while you write and when you close it. It keeps the 10 newest, one a day for two weeks and one a week for two months.": {
@@ -547,6 +579,10 @@
       "extractionState": "manual"
     },
     "Import a map you drew or generated (PNG, JPEG, TIFF, HEIC, WebP or PDF, from Wonderdraft, Inkarnate, Dungeondraft, Azgaar or a scan). Lorewright locks it: the file is checked every time the Atlas opens, and a change is a new version with a note.": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "Import from Azgaar…": {
       "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
@@ -714,6 +750,10 @@
       "comment": "Used in CodexView.swift, InboxView.swift, WelcomeView.swift",
       "extractionState": "manual"
     },
+    "Name and dates": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "Names": {
       "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
@@ -744,6 +784,10 @@
     },
     "New Entry": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "New Layer…": {
+      "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
     "New Part": {
@@ -964,6 +1008,10 @@
     },
     "Rename Part…": {
       "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
+    "Rename…": {
+      "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
     "Report for": {
@@ -1260,6 +1308,10 @@
     },
     "Undo Import": {
       "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Undo Point": {
+      "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
     "Undone": {

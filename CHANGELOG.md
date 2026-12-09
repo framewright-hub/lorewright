@@ -2,6 +2,14 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.11.0 (2026-12-09)
+
+### Atlas in time
+- Drawn layers over a map: regions, roads and rivers, and names, each with optional world dates. As the world date moves, the Free Council's Calder gives way to the Guild's on 1 Harvest 608 in The Saltmarch Cycle. The map file itself stays locked and unchanged.
+- Map versions can carry a world date; the Atlas then shows the version for the world date, and View still pins one.
+- Places with a founding or an end (founded, built, destroyed, abandoned and similar fields) appear on the map only in between.
+- Import from Azgaar's Fantasy Map Generator: the full JSON export with its map image. Towns become places with coordinates and realms become groups, through the Import Inbox; known places without coordinates get them as a proposal. Realm names and markers become drawn layers, and a map without a scale takes Azgaar's.
+
 ## 0.10.0 (2026-12-09)
 
 ### Publishing and integrations, stage 4 part 2
