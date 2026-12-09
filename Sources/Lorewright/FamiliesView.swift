@@ -11,7 +11,12 @@ struct FamiliesView: View {
     @AppStorage("familiesAuthorView") private var authorView = true
     @State private var selected: String?
     @State private var addingRelation = false
+    @AppStorage("familiesBondsLovers") private var showLovers = true
+    @AppStorage("familiesBondsSworn") private var showSworn = true
+    @AppStorage("familiesBondsMentors") private var showMentors = true
+    @AppStorage("familiesBondsOther") private var showOtherBonds = true
 
+    static let bondRowMark = "§bond-row"
     static let cardW: CGFloat = 176, cardH: CGFloat = 66, gapX: CGFloat = 26, gapY: CGFloat = 74
 
     var houses: [Record] { model.world.entities.filter { $0.kind == "family" }.sorted { $0.name < $1.name } }
@@ -26,7 +31,13 @@ struct FamiliesView: View {
                         ForEach(houses) { Text($0.name).tag($0.id) }
                     }.labelsHidden().frame(maxWidth: 260)
                     Toggle("Author view", isOn: $authorView).toggleStyle(.switch).controlSize(.small)
-                        .help("Shows secret parents. Turn it off before you show the tree to someone.")
+                        .help("Shows secret parents and secret bonds. Turn it off before you show the tree to someone.")
+                    Menu("Bonds") {
+                        Toggle("Lovers and betrothed", isOn: $showLovers)
+                        Toggle("Sworn siblings", isOn: $showSworn)
+                        Toggle("Mentors and apprentices", isOn: $showMentors)
+                        Toggle("Guardians and foster families", isOn: $showOtherBonds)
+                    }.fixedSize().help("Lines for bonds outside blood, on the world date")
                     Spacer()
                     Button("Import GEDCOM…") { importGEDCOM() }.disabled(model.store == nil)
                     Button("Export GEDCOM…") { exportGEDCOM() }
@@ -38,7 +49,11 @@ struct FamiliesView: View {
             Divider()
             ScrollView { panel.padding(16) }.frame(width: 320).background(LW.side)
         }
-        .onAppear { if !house.isEmpty && model.world.entity(house) == nil { house = "" }; if house.isEmpty, let h = houses.first { house = h.id } }
+        .onAppear {
+            if !house.isEmpty && model.world.entity(house) == nil { house = "" }
+            focus()
+        }
+        .onChange(of: model.familiesFocus) { _, _ in focus() }
         .sheet(isPresented: $addingRelation) {
             if let id = selected { RelationEditor(a: id, diplomatic: false) }
         }
@@ -64,6 +79,21 @@ struct FamiliesView: View {
             for i in want.indices where i > 0 { want[i].1 = max(want[i].1, want[i - 1].1 + pitch) }
             for (id, v) in want { x[id] = v; out.append(Placed(id: id, x: v, y: CGFloat(g) * (Self.cardH + Self.gapY))) }
         }
+        // people tied to the tree only by a bond (a lover, an apprentice) get a row of their own below it
+        let inTree = Set(out.map(\.id))
+        var extra: [String] = []
+        for r in shownBonds {
+            for p in [r["a"] ?? "", r["b"] ?? ""] where !inTree.contains(p) && !extra.contains(p) && model.world.entity(p) != nil {
+                let other = r["a"] == p ? r["b"] ?? "" : r["a"] ?? ""
+                if houseID == nil || inTree.contains(other) { extra.append(p) }
+            }
+        }
+        if !extra.isEmpty {
+            let y = CGFloat((nodes.map(\.generation).max() ?? -1) + 1) * (Self.cardH + Self.gapY) + 22
+            let start = out.map(\.x).min() ?? 0
+            for (i, id) in extra.sorted(by: { model.name($0) < model.name($1) }).enumerated() { out.append(Placed(id: id, x: start + CGFloat(i) * pitch, y: y)) }
+            out.append(Placed(id: Self.bondRowMark, x: start, y: y - 24))
+        }
         let minX = out.map(\.x).min() ?? 0
         return out.map { Placed(id: $0.id, x: $0.x - minX + 24, y: $0.y + 24) }
     }
@@ -71,7 +101,7 @@ struct FamiliesView: View {
     var tree: some View {
         let ps = placed
         let pos = Dictionary(uniqueKeysWithValues: ps.map { ($0.id, $0) })
-        let w = (ps.map(\.x).max() ?? 0) + Self.cardW + 48, h = (ps.map(\.y).max() ?? 0) + Self.cardH + 48
+        let w = (ps.map(\.x).max() ?? 0) + Self.cardW + 48, h = (ps.map(\.y).max() ?? 0) + Self.cardH + 48 + (pos[Self.bondRowMark] == nil ? 0 : 90)
         return ScrollView([.horizontal, .vertical]) {
             if ps.isEmpty {
                 VStack(spacing: 10) {
@@ -83,7 +113,10 @@ struct FamiliesView: View {
             } else {
                 ZStack(alignment: .topLeading) {
                     Canvas { ctx, _ in lines(ctx, pos) }.frame(width: w, height: h)
-                    ForEach(ps, id: \.id) { p in card(p.id).offset(x: p.x, y: p.y) }
+                    ForEach(ps.filter { $0.id != Self.bondRowMark }, id: \.id) { p in card(p.id).offset(x: p.x, y: p.y) }
+                    if let m = ps.first(where: { $0.id == Self.bondRowMark }) {
+                        Text("TIED BY BONDS ONLY").font(.caption2.weight(.bold)).tracking(1).foregroundStyle(LW.text3).offset(x: m.x, y: m.y)
+                    }
                 }
                 .frame(width: w, height: h, alignment: .topLeading)
             }
@@ -128,6 +161,90 @@ struct FamiliesView: View {
             else { style = StrokeStyle(lineWidth: 1.5) }
             ctx.stroke(path, with: .color(colour), style: style)
         }
+        // bonds outside blood: curves between the two cards, coloured by kind
+        var pairCount: [String: Int] = [:]
+        for r in shownBonds {
+            guard let k = RelationKind(rawValue: r["kind"] ?? ""), let a = pos[r["a"] ?? ""], let b = pos[r["b"] ?? ""] else { continue }
+            let key = [a.id, b.id].sorted().joined(separator: "|"); let n = pairCount[key, default: 0]; pairCount[key] = n + 1
+            let ca = CGPoint(x: a.x + cw / 2, y: a.y + ch / 2), cb = CGPoint(x: b.x + cw / 2, y: b.y + ch / 2)
+            let start: CGPoint, end: CGPoint, control: CGPoint
+            if abs(a.y - b.y) < 1, let mark = pos[Self.bondRowMark], abs(a.y - mark.y - 24) < 1 {
+                // the bonds-only row at the bottom: arc under the cards, clear of the row's title
+                start = CGPoint(x: ca.x, y: a.y + ch); end = CGPoint(x: cb.x, y: b.y + ch)
+                control = CGPoint(x: (ca.x + cb.x) / 2, y: a.y + ch + 46 + CGFloat(n) * 16 + min(abs(ca.x - cb.x) / 8, 40))
+            } else if abs(a.y - b.y) < 1 {
+                // same row: an arc over the cards
+                start = CGPoint(x: ca.x, y: a.y); end = CGPoint(x: cb.x, y: b.y)
+                control = CGPoint(x: (ca.x + cb.x) / 2, y: a.y - 46 - CGFloat(n) * 16 - min(abs(ca.x - cb.x) / 8, 40))
+            } else {
+                let (top, bottom) = a.y < b.y ? (a, b) : (b, a)
+                let s0 = CGPoint(x: top.x + cw / 2 + 30, y: top.y + ch), e0 = CGPoint(x: bottom.x + cw / 2 + 30, y: bottom.y)
+                (start, end) = a.y < b.y ? (s0, e0) : (e0, s0)
+                control = CGPoint(x: max(s0.x, e0.x) + 60 + CGFloat(n) * 18, y: (s0.y + e0.y) / 2)
+            }
+            var path = Path(); path.move(to: start); path.addQuadCurve(to: end, control: control)
+            let colour = FactionsView.colour(k)
+            ctx.stroke(path, with: .color(colour), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: Self.bondDash(k)))
+            if k.directed {
+                // an arrowhead at the apprentice, ward or foster child
+                let ang = atan2(end.y - control.y, end.x - control.x)
+                var head = Path()
+                head.move(to: end)
+                head.addLine(to: CGPoint(x: end.x - 9 * cos(ang - 0.45), y: end.y - 9 * sin(ang - 0.45)))
+                head.move(to: end)
+                head.addLine(to: CGPoint(x: end.x - 9 * cos(ang + 0.45), y: end.y - 9 * sin(ang + 0.45)))
+                ctx.stroke(head, with: .color(colour), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            }
+            let mid = CGPoint(x: 0.25 * start.x + 0.5 * control.x + 0.25 * end.x, y: 0.25 * start.y + 0.5 * control.y + 0.25 * end.y)
+            // the label sits on a patch of the background so the line does not run through it
+            let label = ctx.resolve(Text(Self.bondLabel(k) + (r.raw["secret"]?.bool == true ? " (secret)" : "")).font(.caption2.weight(.semibold)).foregroundColor(colour))
+            let sz = label.measure(in: CGSize(width: 300, height: 40))
+            let at = CGPoint(x: mid.x, y: mid.y)
+            ctx.fill(Path(roundedRect: CGRect(x: at.x - sz.width / 2 - 4, y: at.y - sz.height / 2 - 1, width: sz.width + 8, height: sz.height + 2), cornerRadius: 4), with: .color(LW.canvas))
+            ctx.draw(label, at: at)
+        }
+    }
+
+    /// Bonds on the world date that the toggles let through; secret ones only in the author view.
+    var shownBonds: [Record] {
+        FamilyEdit.bonds(on: model.worldDay, secret: authorView, in: model.world).filter { r in
+            switch RelationKind(rawValue: r["kind"] ?? "") {
+            case .lover, .betrothed: return showLovers
+            case .sworn: return showSworn
+            case .mentor: return showMentors
+            case .guardian, .foster: return showOtherBonds
+            default: return false
+            }
+        }
+    }
+
+    static func bondDash(_ k: RelationKind) -> [CGFloat] {
+        switch k {
+        case .lover: return [6, 4]
+        case .betrothed: return [2, 3]
+        case .sworn: return [9, 3, 2, 3]
+        case .mentor: return [1, 4]
+        default: return [10, 4]
+        }
+    }
+
+    static func bondLabel(_ k: RelationKind) -> String {
+        switch k {
+        case .lover: return "lovers"
+        case .betrothed: return "betrothed"
+        case .sworn: return "sworn"
+        case .mentor: return "mentor → apprentice"
+        case .guardian: return "guardian → ward"
+        case .foster: return "foster → child"
+        default: return k.title.lowercased()
+        }
+    }
+
+    func focus() {
+        guard let id = model.familiesFocus, let e = model.world.entity(id) else { return }
+        house = e["family"] ?? ""
+        selected = id
+        model.familiesFocus = nil
     }
 
     func spouseFact(_ a: String, _ b: String) -> Bool {
@@ -191,6 +308,10 @@ struct FamiliesView: View {
             legendRow(StrokeStyle(lineWidth: 1.5, dash: [7, 4]), LW.text3, "Adopted or born out of wedlock")
             legendRow(StrokeStyle(lineWidth: 1.5, dash: [2, 4]), LW.text3, "Parent uncertain")
             if authorView { legendRow(StrokeStyle(lineWidth: 2, dash: [2, 4]), LW.danger, "Secret parent (author view only)") }
+            Divider().padding(.vertical, 2)
+            ForEach([RelationKind.lover, .betrothed, .sworn, .mentor, .guardian], id: \.self) { k in
+                legendRow(StrokeStyle(lineWidth: 2, dash: Self.bondDash(k)), FactionsView.colour(k), k == .guardian ? "Guardian or foster parent → ward" : k == .mentor ? "Mentor → apprentice" : k.title)
+            }
         }
         .padding(10).frame(maxWidth: .infinity, alignment: .leading)
         .background(LW.card, in: RoundedRectangle(cornerRadius: 12))
@@ -225,53 +346,12 @@ struct FamiliesView: View {
                     Button("Close") { selected = nil }
                 }.controlSize(.small).padding(.top, 4)
             }
-            group("Parents") {
-                ForEach(e.list("parents"), id: \.self) { p in
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Button(w.entity(p)?.name ?? p) { selected = p }.buttonStyle(.link)
-                            Spacer()
-                            Button { model.updateEntity(id) { r in r.setList("parents", r.list("parents").filter { $0 != p }); if var o = r.raw["parentLinks"]?.object { o[p] = nil; r.raw["parentLinks"] = .object(o) } } } label: { Image(systemName: "minus.circle") }
-                                .buttonStyle(.plain).help("Remove this parent")
-                        }
-                        Picker("", selection: Binding(get: { w.parentLink(child: id, parent: p) }, set: { setLink(id, p, $0) })) {
-                            ForEach(ParentLink.allCases) { Text($0.title).tag($0) }
-                        }.labelsHidden().controlSize(.small)
-                    }
-                }
-                if e.list("parents").count < 2 {
-                    Menu("Add Parent") {
-                        ForEach(people.filter { !e.list("parents").contains($0.id) }) { p in
-                            Button(p.name) { model.updateEntity(id) { r in r.setList("parents", r.list("parents") + [p.id]) } }
-                        }
-                    }.controlSize(.small).fixedSize()
-                }
-            }
-            group("Partners") {
-                let ps = w.partners(of: id)
-                if ps.isEmpty { Text("None recorded.").font(.caption).foregroundStyle(LW.text3) }
-                ForEach(ps, id: \.self) { p in
-                    let f = w.facts.first { $0["attribute"] == "spouse" && Set([$0["entity"] ?? "", $0["value"] ?? ""]) == Set([id, p]) }
-                    HStack {
-                        Button(w.entity(p)?.name ?? p) { selected = p }.buttonStyle(.link)
-                        Text(f.map { "married \($0["from"] ?? "?")\($0["until"].map { " until \($0)" } ?? "")" } ?? "no marriage recorded").font(.caption).foregroundStyle(LW.text2)
-                    }
-                }
-            }
-            group("Children") {
-                let cs = w.children(of: id)
-                if cs.isEmpty { Text("None recorded.").font(.caption).foregroundStyle(LW.text3) }
-                ForEach(cs) { c in
-                    HStack {
-                        Button(c.name) { selected = c.id }.buttonStyle(.link)
-                        let l = w.parentLink(child: c.id, parent: id)
-                        if l != .birth && (authorView || l != .secret) { Text(l.title.lowercased()).font(.caption).foregroundStyle(LW.text2) }
-                    }
-                }
+            group("Family and Bonds") {
+                FamilyCard(id: id, open: { selected = $0 }, authorView: authorView).id(id)
             }
             group("Relations") {
-                let rs = w.relations.filter { $0["a"] == id || $0["b"] == id }
-                if rs.isEmpty { Text("None yet: mentors, rivals, loyalties and enemies, each with dates.").font(.caption).foregroundStyle(LW.text3) }
+                let rs = w.relations.filter { ($0["a"] == id || $0["b"] == id) && !(RelationKind(rawValue: $0["kind"] ?? "")?.isBond ?? false) }
+                if rs.isEmpty { Text("None yet: allies, rivals, loyalties and enemies, each with dates.").font(.caption).foregroundStyle(LW.text3) }
                 ForEach(rs) { r in RelationRow(r: r, from: id) }
                 Button("Add Relation…") { addingRelation = true }.controlSize(.small)
             }
@@ -427,7 +507,12 @@ struct FactionsView: View {
     static func colour(_ k: RelationKind?) -> Color {
         switch k {
         case .alliance, .ally, .loyal: return Color(nsColor: .lw(0x2E7D5B, 0x6FCF9F))
-        case .peace, .mentor: return LW.accent
+        case .peace: return LW.accent
+        case .mentor: return Color(nsColor: .lw(0x3D7A3A, 0x8FD08A))
+        case .lover: return Color(nsColor: .lw(0xB0413E, 0xF0908A))
+        case .betrothed: return Color(nsColor: .lw(0xB5672E, 0xF0B27A))
+        case .sworn: return Color(nsColor: .lw(0x6B4A9A, 0xC2A6F0))
+        case .guardian, .foster: return Color(nsColor: .lw(0x2F6F8F, 0x8EC6E0))
         case .tension, .rival: return LW.lamp
         case .war, .enemy: return LW.danger
         case .vassal, .partOf: return Color(nsColor: .lw(0x6B4FA0, 0xB9A3E8))

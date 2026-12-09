@@ -914,6 +914,39 @@
    "status": "canon",
    "source": "Book 1, ch. 3",
    "note": "Seat of the house."
+  },
+  {
+   "id": "r-corin-ilvane-lovers",
+   "a": "corin-dask",
+   "b": "ilvane-morrow",
+   "kind": "lover",
+   "from": "3 Bloom 607",
+   "until": "1 Frost 609",
+   "status": "canon",
+   "secret": true,
+   "note": "Nobody at Heron Hall knows; Teodor must not.",
+   "source": "Book 2, notes"
+  },
+  {
+   "id": "r-hesk-rhess-sworn",
+   "a": "hesk",
+   "b": "captain-rhess",
+   "kind": "sworn",
+   "from": "1 Thaw 595",
+   "status": "canon",
+   "note": "Sworn on the wreck of the Gull, both owe the other a life.",
+   "source": "Book 1, ch. 4"
+  },
+  {
+   "id": "r-bren-maelis-betrothed",
+   "a": "bren-morrow",
+   "b": "maelis-dask",
+   "kind": "betrothed",
+   "from": "2 Harvest 600",
+   "until": "3 Bloom 601",
+   "status": "canon",
+   "note": "Ended by Bren's death at the ford.",
+   "source": "Book 1, ch. 9"
   }
  ],
  "maps": [

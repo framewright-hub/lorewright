@@ -43,7 +43,11 @@
       "extractionState": "manual"
     },
     "Add": {
-      "comment": "Used in CodexView.swift, FamiliesView.swift, MainView.swift, Stage1.swift",
+      "comment": "Used in CodexView.swift, FamiliesView.swift, FamilyCard.swift, MainView.swift, Stage1.swift",
+      "extractionState": "manual"
+    },
+    "Add Bond": {
+      "comment": "Used in FamilyCard.swift",
       "extractionState": "manual"
     },
     "Add Comment…": {
@@ -56,10 +60,6 @@
     },
     "Add Name": {
       "comment": "Used in InboxView.swift",
-      "extractionState": "manual"
-    },
-    "Add Parent": {
-      "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
     "Add Relation…": {
@@ -178,6 +178,10 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Bonds": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "Book": {
       "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
@@ -199,7 +203,7 @@
       "extractionState": "manual"
     },
     "Cancel": {
-      "comment": "Used in AIHelper.swift, AtlasView.swift, FamiliesView.swift, Features.swift, PublishViews.swift, WelcomeView.swift, WorkshopViews.swift",
+      "comment": "Used in AIHelper.swift, AtlasView.swift, FamiliesView.swift, FamilyCard.swift, Features.swift, PublishViews.swift, WelcomeView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Canon": {
@@ -252,10 +256,6 @@
     },
     "Checks the manuscript against canon facts and the world calendar. Rules only, no AI, nothing leaves this Mac. Draft and To Decide never raise a warning. The same findings show in the editor's margin while you write.": {
       "comment": "Used in OtherViews.swift",
-      "extractionState": "manual"
-    },
-    "Children": {
-      "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
     "Choose an entry": {
@@ -486,6 +486,14 @@
       "comment": "Used in FamiliesView.swift, LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Family and Bonds": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Female": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
     "Fields": {
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
@@ -507,7 +515,7 @@
       "extractionState": "manual"
     },
     "From": {
-      "comment": "Used in FamiliesView.swift",
+      "comment": "Used in FamiliesView.swift, FamilyCard.swift",
       "extractionState": "manual"
     },
     "From Azgaar's Fantasy Map Generator, export the map image and the full JSON (Tools, Export). Towns become places with coordinates, realms become groups and names on the map, all through the Import Inbox.": {
@@ -546,12 +554,20 @@
       "comment": "Used in GuardianMargin.swift",
       "extractionState": "manual"
     },
+    "Guardians and foster families": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "Heading": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
     "History": {
       "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "House": {
+      "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
     "Import Another Map…": {
@@ -634,6 +650,10 @@
       "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
+    "Lines for bonds outside blood, on the world date": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "Linked from": {
       "comment": "Used in Features.swift",
       "extractionState": "manual"
@@ -650,12 +670,20 @@
       "comment": "Used in LorewrightApp.swift, WelcomeView.swift",
       "extractionState": "manual"
     },
+    "Lovers and betrothed": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "Make Canon": {
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
     "Make This Canonical": {
       "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "Male": {
+      "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
     "Manuscript": {
@@ -684,6 +712,10 @@
     },
     "Mentioned in the text": {
       "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Mentors and apprentices": {
+      "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
     "Merge Into": {
@@ -759,7 +791,7 @@
       "extractionState": "manual"
     },
     "Name": {
-      "comment": "Used in CodexView.swift, InboxView.swift, WelcomeView.swift",
+      "comment": "Used in CodexView.swift, FamilyCard.swift, InboxView.swift, WelcomeView.swift",
       "extractionState": "manual"
     },
     "Name and dates": {
@@ -859,18 +891,14 @@
       "extractionState": "manual"
     },
     "None": {
-      "comment": "Used in Stage1.swift",
-      "extractionState": "manual"
-    },
-    "None recorded.": {
-      "comment": "Used in FamiliesView.swift",
+      "comment": "Used in CodexView.swift, Stage1.swift",
       "extractionState": "manual"
     },
     "None yet.": {
       "comment": "Used in Features.swift",
       "extractionState": "manual"
     },
-    "None yet: mentors, rivals, loyalties and enemies, each with dates.": {
+    "None yet: allies, rivals, loyalties and enemies, each with dates.": {
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
@@ -884,6 +912,10 @@
     },
     "Not on the map": {
       "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "Not set": {
+      "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
     "Not set. Click two points and type the miles between them, or put two places that already have coordinates where they lie.": {
@@ -962,7 +994,7 @@
       "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
-    "Parents": {
+    "Parents, spouses and children here are the tree in Families: change either, both follow. Bonds outside blood have dates.": {
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
@@ -1038,8 +1070,16 @@
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
-    "Remove this parent": {
-      "comment": "Used in FamiliesView.swift",
+    "Remove as Parent": {
+      "comment": "Used in FamilyCard.swift",
+      "extractionState": "manual"
+    },
+    "Remove this bond": {
+      "comment": "Used in FamilyCard.swift",
+      "extractionState": "manual"
+    },
+    "Remove this marriage": {
+      "comment": "Used in FamilyCard.swift",
       "extractionState": "manual"
     },
     "Rename Part…": {
@@ -1146,6 +1186,10 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Secret (author only)": {
+      "comment": "Used in FamilyCard.swift",
+      "extractionState": "manual"
+    },
     "Select words and press ⌥⌘M to leave yourself a note on them. Comments never go into an export.": {
       "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
@@ -1190,6 +1234,10 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Sex": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
     "Show": {
       "comment": "Used in Features.swift",
       "extractionState": "manual"
@@ -1200,6 +1248,10 @@
     },
     "Show World in Finder": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Show in Families": {
+      "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
     "Show in Finder": {
@@ -1218,7 +1270,7 @@
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
-    "Shows secret parents. Turn it off before you show the tree to someone.": {
+    "Shows secret parents and secret bonds. Turn it off before you show the tree to someone.": {
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
@@ -1254,8 +1306,16 @@
       "comment": "Used in WorldSwitcher.swift",
       "extractionState": "manual"
     },
+    "Sworn siblings": {
+      "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
     "Synopsis": {
       "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "TIED BY BONDS ONLY": {
+      "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
     "Take": {
@@ -1359,7 +1419,7 @@
       "extractionState": "manual"
     },
     "Until": {
-      "comment": "Used in FamiliesView.swift",
+      "comment": "Used in FamiliesView.swift, FamilyCard.swift",
       "extractionState": "manual"
     },
     "Update": {
@@ -1486,6 +1546,10 @@
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
+    "children together, not married": {
+      "comment": "Used in FamilyCard.swift",
+      "extractionState": "manual"
+    },
     "from (date)": {
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
@@ -1496,6 +1560,10 @@
     },
     "leave empty if it still holds": {
       "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "married ": {
+      "comment": "Used in FamilyCard.swift",
       "extractionState": "manual"
     },
     "miles apart": {
@@ -1520,6 +1588,10 @@
     },
     "until (date)": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "until (empty: still)": {
+      "comment": "Used in FamilyCard.swift",
       "extractionState": "manual"
     },
     "value": {

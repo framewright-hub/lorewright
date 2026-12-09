@@ -12,6 +12,8 @@ public enum RelationKind: String, CaseIterable, Sendable, Identifiable {
     case partOf
     // between people
     case ally, enemy, mentor, loyal, rival
+    // bonds outside blood (shown as lines in Families)
+    case lover, sworn, betrothed, guardian, foster
     public var id: String { rawValue }
     public var title: String {
         switch self {
@@ -26,11 +28,31 @@ public enum RelationKind: String, CaseIterable, Sendable, Identifiable {
         case .mentor: return "Mentor of"
         case .loyal: return "Loyal to"
         case .rival: return "Rival"
+        case .lover: return "Lover"
+        case .sworn: return "Sworn sibling"
+        case .betrothed: return "Betrothed"
+        case .guardian: return "Guardian of"
+        case .foster: return "Foster parent of"
         }
     }
+    /// How a directed relation reads from the other side ("Apprentice of" for "Mentor of").
+    public var reverseTitle: String? {
+        switch self {
+        case .mentor: return "Apprentice of"
+        case .guardian: return "Ward of"
+        case .foster: return "Foster child of"
+        case .vassal: return "Overlord of"
+        case .partOf: return "Holds"
+        default: return nil
+        }
+    }
+    /// Bonds outside blood that Families draws between people.
+    public var isBond: Bool { [.lover, .sworn, .mentor, .betrothed, .guardian, .foster].contains(self) }
+    /// Kinds offered in the Bonds menu of a person, in that order.
+    public static let bonds: [RelationKind] = [.lover, .betrothed, .sworn, .mentor, .guardian, .foster]
     public var diplomatic: Bool { [.alliance, .peace, .tension, .war, .vassal, .partOf].contains(self) }
     /// Directed relations read "a is <title> b"; the others go both ways.
-    public var directed: Bool { [.vassal, .partOf, .mentor, .loyal].contains(self) }
+    public var directed: Bool { [.vassal, .partOf, .mentor, .loyal, .guardian, .foster].contains(self) }
     /// Kinds that place "a" under "b" in the realm tree.
     public var hierarchical: Bool { self == .vassal || self == .partOf }
 }

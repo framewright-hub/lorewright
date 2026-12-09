@@ -148,15 +148,17 @@ struct EntryDetail: View {
                                 if entity.kind == "person" {
                                     dateField("Born", "born"); dateField("Died", "died")
                                     HStack {
-                                        Text("Parents").font(.caption).foregroundStyle(LW.text3).frame(width: 90, alignment: .leading)
-                                        Text(entity.list("parents").map(model.name).joined(separator: ", ").ifEmpty("none")).font(.callout)
+                                        Text("Sex").font(.caption).foregroundStyle(LW.text3).frame(width: 90, alignment: .leading)
+                                        Picker("", selection: Binding(get: { entity["sex"] ?? "" }, set: { v in model.updateEntity(entity.id) { $0["sex"] = v.isEmpty ? nil : v } })) {
+                                            Text("Not set").tag(""); Text("Female").tag("F"); Text("Male").tag("M")
+                                        }.labelsHidden().fixedSize()
                                     }
-                                    let kids = model.world.entities.filter { $0.list("parents").contains(entity.id) }
-                                    if !kids.isEmpty {
-                                        HStack {
-                                            Text("Children").font(.caption).foregroundStyle(LW.text3).frame(width: 90, alignment: .leading)
-                                            Text(kids.map(\.name).joined(separator: ", ")).font(.callout)
-                                        }
+                                    HStack {
+                                        Text("House").font(.caption).foregroundStyle(LW.text3).frame(width: 90, alignment: .leading)
+                                        Picker("", selection: Binding(get: { entity["family"] ?? "" }, set: { v in model.updateEntity(entity.id) { $0["family"] = v.isEmpty ? nil : v } })) {
+                                            Text("None").tag("")
+                                            ForEach(model.world.entities.filter { $0.kind == "family" }.sorted { $0.name < $1.name }) { Text($0.name).tag($0.id) }
+                                        }.labelsHidden().fixedSize()
                                     }
                                 }
                                 if entity.kind == "group" { dateField("Founded", "founded"); dateField("Ended", "ended") }
@@ -168,6 +170,20 @@ struct EntryDetail: View {
                                 HStack(alignment: .top) {
                                     Text("Note").font(.caption).foregroundStyle(LW.text3).frame(width: 90, alignment: .leading)
                                     TextField("", text: Binding(get: { entity["note"] ?? "" }, set: { v in model.updateEntity(entity.id) { $0["note"] = v.isEmpty ? nil : v } }), axis: .vertical).lineLimit(1...5)
+                                }
+                            }
+                        }
+                        if entity.kind == "person" {
+                            Card {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    HStack {
+                                        Text("Family and Bonds").font(.headline)
+                                        Spacer()
+                                        Button("Show in Families") { model.familiesFocus = entity.id; model.section = .families }.controlSize(.small)
+                                    }
+                                    Text("Parents, spouses and children here are the tree in Families: change either, both follow. Bonds outside blood have dates.")
+                                        .font(.caption).foregroundStyle(LW.text3).fixedSize(horizontal: false, vertical: true)
+                                    FamilyCard(id: entity.id, open: { model.show(entity: $0) })
                                 }
                             }
                         }

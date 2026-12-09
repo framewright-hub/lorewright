@@ -182,6 +182,7 @@ struct RootView: View {
             if let n = arg("--create-world") { model.createWorld(name: n, calendar: .standard, startYear: 1) }
             if let s = arg("--section"), let sec = Section.allCases.first(where: { $0.rawValue.lowercased().hasPrefix(s.lowercased()) }) { model.section = sec }
             if let e = arg("--entity") { model.selectedEntityID = e; model.inspectedEntityID = e }
+            if let p = arg("--families-person") { model.familiesFocus = p; model.section = .families }
             if let sc = arg("--scene") { model.select(scene: sc) }
             if let mv = arg("--move-scene") { let p = mv.split(separator: ">").map(String.init); if p.count == 2, let t = model.scenes.first(where: { $0.id == p[1] }) { model.moveScene(p[0], before: t.id, book: t.book, chapter: t.chapter) } }
             if let t = arg("--tour"), let i = Int(t) { model.tourGo(i - 1) }

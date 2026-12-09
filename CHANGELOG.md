@@ -2,6 +2,26 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.13.0 (2026-12-09)
+
+### Family from the person card
+- A person's entry in the Codex has a Family and Bonds card: father, mother, other parents, spouses and children can be set there. It is the same data the Families tree draws, so a change on either side shows on both.
+- Choose or create: type a name, pick someone, or create them on the spot as a Draft person. Adding a father who already has a tree puts the person on that tree; adding someone new starts one.
+- Each parent keeps the kind of link (by birth, adopted, out of wedlock, uncertain, secret). A parent without a recorded sex gets it from the role.
+- Refused with a reason: being one's own parent or ancestor, a woman as father, a second father or mother by birth (an adoptive one is fine).
+- Sex and House can be set in the entry. Show in Families opens the tree on that person.
+
+### Bonds outside blood
+- New bonds between people: Lover, Betrothed, Sworn sibling, Mentor and Apprentice, Guardian and Ward, Foster parent and Foster child. Each has dates and can be secret (author view only).
+- Families draws them as coloured lines on the world date, with a toggle per kind and a legend. People tied to a tree only by a bond get a row of their own, Tied by bonds only.
+- In The Saltmarch Cycle: Corin and Ilvane are secret lovers (607 to 609), Hesk and Captain Rhess are sworn, Bren was betrothed to Maelis until his death.
+
+### Guardian
+- New rule, Family dates do not fit: a parent born after the child, a mother who died before the birth (a father long before it), a bond that starts after a death or before a birth.
+
+### Fixes
+- Families remembers Everyone with a family instead of jumping back to the first house.
+
 ## 0.12.0 (2026-12-09)
 
 ### Realm hierarchy

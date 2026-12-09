@@ -494,6 +494,58 @@ do {
     ok = realmOK && ok
 }
 
+// Family from the person card (0.13): father, mother and children set from either side, refusals, bonds on dates.
+do {
+    var fails: [String] = []
+    guard var w = try? ProjectStore(url: URL(fileURLWithPath: path)).loadWorld() else { fatalError("world") }
+    let cal = w.calendar
+    func expectRefusal(_ what: String, _ f: () throws -> Void) { do { try f(); fails.append("\(what) allowed") } catch {} }
+    // Edric (609) is the son of Teodor and Lysa
+    if FamilyEdit.parent(.father, of: "edric-morrow", in: w) != "teodor-morrow" || FamilyEdit.parent(.mother, of: "edric-morrow", in: w) != "lysa-corwen" { fails.append("read father/mother") }
+    // a new daughter typed into Teodor's card: created as Draft, placed on the tree from the parent's side
+    let ada = FamilyEdit.createPerson("Ada Morrow", sex: "F", family: "house-morrow", in: &w)
+    try FamilyEdit.addChild(ada, to: "teodor-morrow", in: &w)
+    try FamilyEdit.setParent(.mother, of: ada, to: "lysa-corwen", in: &w)
+    if Set(w.children(of: "teodor-morrow").map(\.id)) != ["edric-morrow", ada] { fails.append("children \(w.children(of: "teodor-morrow").map(\.id))") }
+    if w.entity(ada)?.status != "draft" || FamilyEdit.parent(.mother, of: ada, in: w) != "lysa-corwen" { fails.append("new child") }
+    // a parent with no sex gets it from the role; changing the father replaces the old one
+    let tam = FamilyEdit.createPerson("Tam", in: &w)
+    try FamilyEdit.setParent(.father, of: ada, to: tam, link: .uncertain, in: &w)
+    if w.entity(tam)?["sex"] != "M" || FamilyEdit.parent(.father, of: ada, in: w) != tam || w.entity(ada)!.list("parents").contains("teodor-morrow") { fails.append("replace father") }
+    if w.parentLink(child: ada, parent: tam) != .uncertain { fails.append("link") }
+    // refusals: a cycle, oneself, a woman as father, a second father by birth
+    expectRefusal("cycle") { try FamilyEdit.setParent(.father, of: "aldric-morrow", to: "edric-morrow", in: &w) }
+    expectRefusal("own parent") { try FamilyEdit.addParent(ada, to: ada, link: .adopted, in: &w) }
+    expectRefusal("mother as father") { try FamilyEdit.setParent(.father, of: ada, to: "ilvane-morrow", in: &w) }
+    expectRefusal("second father") { try FamilyEdit.addChild("edric-morrow", to: "corin-dask", in: &w) }
+    // ...but an adoptive second father is fine
+    try FamilyEdit.addChild("edric-morrow", to: "corin-dask", link: .adopted, in: &w)
+    if !FamilyEdit.otherParents(of: "edric-morrow", in: w).contains("corin-dask") { fails.append("adoptive parent") }
+    // problems: a parent born after the child is reported (and Guardian reports it as "family")
+    let late = FamilyEdit.createPerson("Late Father", sex: "M", in: &w)
+    if let i = w.entities.firstIndex(where: { $0.id == late }) { w.entities[i]["born"] = "1 Thaw 611"; w.entities[i]["status"] = "canon" }
+    FamilyEdit.removeParent("harrow-dask", of: "corin-dask", in: &w); try FamilyEdit.setParent(.father, of: "corin-dask", to: late, link: .birth, in: &w)
+    if FamilyEdit.problems(of: "corin-dask", in: w).isEmpty { fails.append("late father not reported") }
+    if !Guardian.run(world: w, scenes: []).contains(where: { $0.rule == "family" && $0.entity == "corin-dask" }) { fails.append("guardian family") }
+    // marriage and bonds, with dates; secret bonds only when asked
+    try FamilyEdit.marry("corin-dask", "maelis-dask", from: "1 Thaw 600", until: nil, in: &w)
+    if !w.partners(of: "corin-dask").contains("maelis-dask") { fails.append("marry") }
+    try FamilyEdit.addBond(.lover, "harrow-dask", "brother-amon", from: "3 Bloom 607", until: "1 Frost 609", secret: true, in: &w)
+    try FamilyEdit.addBond(.sworn, "teodor-morrow", "harrow-dask", from: "1 Thaw 605", until: nil, in: &w)
+    let d608 = cal.day("1 Thaw 608")!, d612 = cal.day("1 Thaw 612")!
+    if FamilyEdit.bonds(on: d608, involving: "harrow-dask", secret: true, in: w).count != 2 { fails.append("bonds 608") }
+    if FamilyEdit.bonds(on: d608, involving: "harrow-dask", secret: false, in: w).count != 1 { fails.append("secret shown") }
+    if FamilyEdit.bonds(on: d612, involving: "harrow-dask", secret: true, in: w).count != 1 { fails.append("ended bond shown") }
+    if RelationKind.mentor.reverseTitle != "Apprentice of" || !RelationKind.guardian.isBond || RelationKind.rival.isBond { fails.append("kinds") }
+    expectRefusal("bond with self") { try FamilyEdit.addBond(.lover, "hesk", "hesk", from: nil, until: nil, in: &w) }
+    // a bond that starts after a death is reported
+    try FamilyEdit.addBond(.betrothed, "aldric-morrow", "hesk", from: "1 Thaw 605", until: nil, in: &w)
+    if !FamilyEdit.problems(of: "aldric-morrow", in: w).contains(where: { $0.contains("died") }) { fails.append("bond after death") }
+    let famOK = fails.isEmpty
+    print("Family editing: \(famOK ? "ok" : "WRONG") (father and mother from either side, new person as Draft, cycle and second father refused, adoptive parent, late parent reported, bonds on dates, secret bonds hidden)" + fails.map { "; " + $0 }.joined())
+    ok = famOK && ok
+} catch { print("Family editing: WRONG (\(error))"); ok = false }
+
 // Audit 0.12: an export folder with links in it is read without following them; a restore swaps files whole.
 do {
     var fails: [String] = []

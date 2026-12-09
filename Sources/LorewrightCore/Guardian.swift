@@ -21,6 +21,7 @@ public struct Issue: Identifiable, Equatable, Sendable {
         case "relation": return "Family relation does not match"
         case "attribute": return "Fact has changed"
         case "cause-order": return "Event before its cause"
+        case "family": return "Family dates do not fit"
         case "ai": return "AI: worth a look"
         default: return rule
         }
@@ -51,7 +52,7 @@ public struct Guardian {
 
     public static func run(world: World, scenes: [Scene]) -> [Issue] {
         var g = Guardian(world: world, scenes: scenes)
-        g.ruleAlive(); g.ruleTwoPlaces(); g.ruleTravel(); g.ruleAge(); g.ruleRelation(); g.ruleAttribute(); g.ruleCauseOrder(); g.aiNotes()
+        g.ruleAlive(); g.ruleTwoPlaces(); g.ruleTravel(); g.ruleAge(); g.ruleRelation(); g.ruleAttribute(); g.ruleCauseOrder(); g.ruleFamily(); g.aiNotes()
         return g.issues
     }
 
@@ -74,6 +75,13 @@ public struct Guardian {
         if scanners["*"] == nil { scanners["*"] = MentionIndex(entities: world.entities, language: language) }
         let ns = body as NSString
         return scanners["*"]!.scan(ns).first { $0.entity == entity }.map { ns.substring(with: $0.range) }
+    }
+
+    // R8: dates in a family or a bond that cannot be right (canon entries only, no scene needed)
+    mutating func ruleFamily() {
+        for e in world.entities where e.kind == "person" && e.isCanon {
+            for m in FamilyEdit.problems(of: e.id, in: world) { add("family", nil, e.id, m, attribute: String(m.prefix(40))) }
+        }
     }
 
     // R1

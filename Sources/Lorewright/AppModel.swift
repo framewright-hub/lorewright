@@ -37,6 +37,8 @@ final class AppModel: ObservableObject {
     @Published var selectedSceneID: String?
     @Published var selectedEntityID: String?
     @Published var inspectedEntityID: String?
+    /// A person to select when Families opens (from "Show in Families" in the Codex).
+    @Published var familiesFocus: String?
     @Published var worldDay: Int = 0
     @Published var pinned = false
     @Published var proposals: [Proposal] = []
