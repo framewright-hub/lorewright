@@ -46,6 +46,17 @@ extension AppModel {
         case .entry:
             let id = addEntry(name: f.name, kind: f.entityKind, status: status, source: f.source)
             record(f) { $0.createdEntities.append(id) }
+            if !f.details.isEmpty, let i = world.entities.firstIndex(where: { $0.id == id }) {
+                let d = f.details
+                var note = d["note"] ?? ""
+                for k in ["born", "died"] {
+                    // a date the world calendar reads becomes the field; any other stays in the note
+                    if let v = d[k] { if calendar.day(v) != nil { world.entities[i][k] = v } else { note += (note.isEmpty ? "" : "\n") + "\(k.capitalized): \(v)" } }
+                }
+                if d["private"] != nil { note += (note.isEmpty ? "" : "\n") + "(Private in \(f.source.replacingOccurrences(of: " export", with: "")).)" }
+                if !note.isEmpty { world.entities[i]["note"] = note }
+                if let a = d["aliases"] { world.entities[i].raw["aliases"] = .array(a.components(separatedBy: "\u{1F}").map { .string($0) }) }
+            }
         case .fact:
             guard let e = f.entity, let a = f.attribute, let v = f.value else { break }
             rememberEntry(e)

@@ -27,6 +27,8 @@ enum Section: String, CaseIterable, Identifiable {
 typealias Proposal = Finding
 
 final class AppModel: ObservableObject {
+    /// The window's model, for Shortcuts actions that run inside the app.
+    static weak var current: AppModel?
     @Published var store: ProjectStore?
     @Published var world = World.empty(name: "Untitled World", calendar: .standard)
     @Published var scenes: [Scene] = []

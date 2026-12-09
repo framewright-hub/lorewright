@@ -1,0 +1,3 @@
+{"project":"Saltmarch","modules":{"characters":[{"name":"Hesk","panels":[{"title":"Role","text":"Steward of Heron Hall"}],"aliases":["the steward","Old Hesk"]},
+ {"name":"Tamsin Reed","panels":[{"title":"Role","text":"Archivist in Port Calder"},{"title":"Born","text":"Year of the long dark"}]}],
+ "locations":[{"name":"Reed Archive","panels":[{"title":"Description","text":"Three floors of damp paper."}]}]}}

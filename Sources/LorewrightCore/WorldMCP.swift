@@ -11,7 +11,11 @@ public final class WorldMCP {
     let version: String
 
     /// `worlds`: the world packages to offer, most recent first (the first is the default).
-    public init(version: String, worlds: @escaping () -> [URL]) { self.version = version; self.worlds = worlds }
+    /// Shortcuts on this Mac may read a confidential world; other apps (MCP) may not.
+    let allowConfidential: Bool
+    public init(version: String, allowConfidential: Bool = false, worlds: @escaping () -> [URL]) {
+        self.version = version; self.allowConfidential = allowConfidential; self.worlds = worlds
+    }
 
     static func log(_ s: String) { FileHandle.standardError.write(Data(("lorewright-mcp: " + s + "\n").utf8)) }
 
@@ -94,7 +98,7 @@ public final class WorldMCP {
         }
         let store = ProjectStore(url: url)
         let world = try store.loadWorld()
-        if world.raw["confidential"]?.bool == true {
+        if world.raw["confidential"]?.bool == true && !allowConfidential {
             throw RPCError(code: -32000, message: "“\(world.name)” is marked confidential in Lorewright, so it is not shared with other apps.")
         }
         return (world, (try? store.loadScenes()) ?? [])

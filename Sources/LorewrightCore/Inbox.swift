@@ -30,6 +30,8 @@ public struct Finding: Identifiable, Equatable, Sendable {
     public var example: String
     /// The import this came from, so the whole import can be undone.
     public var batch: String?
+    /// What a migrated entry brings along (note, aliases joined by U+001F, born, died, file, private).
+    public var details: [String: String] = [:]
 
     public init(kind: Kind, name: String, source: String, example: String) {
         self.kind = kind; self.name = name; self.source = source; self.example = example

@@ -2,6 +2,13 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.10.0 (2026-12-09)
+
+### Publishing and integrations, stage 4 part 2
+- Shortcuts and Siri: Look Up in Lorewright (an entry as the canon has it, with age and state on a world date), World on a Date, Add Note to Entry and Open Entry. They read the world you have open, or the one opened last, and nothing leaves your Mac.
+- Import from World Anvil, Campfire or Kanka (File menu): choose the export zip, its folder or a JSON file. Entries arrive in the Import Inbox with their kind, aliases, birth and death and the text as a note, without HTML or BBCode; names the Codex already knows become other names or stay out. Nothing enters the Codex until you accept it, and the whole import can be undone.
+- Print templates for Export Book: paperbacks of 6 × 9, 5.5 × 8.5 and 5 × 8 in, A5, large print at 16 pt, manuscripts on Letter and A4, and the Polish standard page (A4, Courier, 30 lines of 60 characters, 1800 characters a page).
+
 ## 0.9.0 (2026-12-09)
 
 ### Publishing and integrations, stage 4 part 1

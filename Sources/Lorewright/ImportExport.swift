@@ -213,6 +213,49 @@ enum Importer {
         }
     }
 
+    /// A World Anvil, Campfire or Kanka export (a folder or a zip) into the Inbox, as one import that can be undone.
+    static func importFromTool(_ model: AppModel) {
+        let p = NSOpenPanel()
+        p.canChooseDirectories = true; p.canChooseFiles = true
+        p.allowedContentTypes = [.folder, .zip, .json]
+        p.message = "Choose an export from World Anvil, Campfire or Kanka: the zip, its unpacked folder, or a JSON file."
+        guard p.runModal() == .OK, let u = p.url else { return }
+        importFromTool(model, url: u)
+    }
+
+    static func importFromTool(_ model: AppModel, url u: URL) {
+        model.busy = "Reading \(u.lastPathComponent)…"
+        DispatchQueue.global(qos: .userInitiated).async {
+            var folder = u, temp: URL?
+            if u.pathExtension.lowercased() == "zip" {
+                let t = FileManager.default.temporaryDirectory.appendingPathComponent("lw-migrate-\(UUID().uuidString)")
+                let pr = Process(); pr.executableURL = URL(fileURLWithPath: "/usr/bin/ditto"); pr.arguments = ["-x", "-k", u.path, t.path]
+                try? pr.run(); pr.waitUntilExit()
+                folder = t; temp = t
+            } else if u.pathExtension.lowercased() == "json" {
+                let t = FileManager.default.temporaryDirectory.appendingPathComponent("lw-migrate-\(UUID().uuidString)")
+                try? FileManager.default.createDirectory(at: t, withIntermediateDirectories: true)
+                try? FileManager.default.copyItem(at: u, to: t.appendingPathComponent(u.lastPathComponent))
+                folder = t; temp = t
+            }
+            let r = Migration.read(folder: folder)
+            if let temp { try? FileManager.default.removeItem(at: temp) }
+            DispatchQueue.main.async {
+                model.busy = nil
+                model.section = .inbox
+                guard !r.entries.isEmpty else { model.message = "No entries found in \(u.lastPathComponent). Lorewright reads the JSON exports of World Anvil, Campfire and Kanka."; return }
+                let b = model.startImport(file: "\(r.tool.rawValue): \(u.lastPathComponent)")
+                var new = 0
+                for var f in Migration.findings(r, world: model.world) {
+                    if model.proposals.contains(where: { $0.key == f.key }) { continue }
+                    f.batch = b; model.proposals.append(f)
+                    if f.kind != .known { new += 1 }
+                }
+                model.message = "Read \(r.entries.count) entries from the \(r.tool.rawValue) export; \(new) wait in the Inbox. Nothing is in the Codex until you accept it."
+            }
+        }
+    }
+
     static func scanManuscript(_ model: AppModel, onlyBook: Int? = nil, quiet: Bool = false) {
         var added = 0
         let batch = model.startImport(file: onlyBook.map { "Manuscript, \(model.bookTitle($0))" } ?? "Manuscript")

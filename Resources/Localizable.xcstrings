@@ -550,6 +550,10 @@
       "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
+    "Import from World Anvil, Campfire or Kanka…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
     "In the manuscript": {
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"

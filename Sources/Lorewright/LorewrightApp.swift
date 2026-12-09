@@ -20,6 +20,7 @@ struct LorewrightApp: App {
         WindowGroup("Lorewright") {
             RootView()
                 .environmentObject(model)
+                .onAppear { AppModel.current = model }
                 .frame(minWidth: 1100, minHeight: 680)
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in model.flushSaves() }
                 .task { if !CommandLine.arguments.contains("--shot") { Updater.shared.checkAutomaticallyIfDue() } }
@@ -43,6 +44,7 @@ struct LorewrightApp: App {
                 Divider()
                 Button("Import Manuscript…") { Importer.importManuscript(model) }.keyboardShortcut("i", modifiers: [.command, .shift]).disabled(model.store == nil)
                 Button("Import Notes into Inbox…") { Importer.importNotes(model) }.disabled(model.store == nil)
+                Button("Import from World Anvil, Campfire or Kanka…") { Importer.importFromTool(model) }.disabled(model.store == nil)
                 Divider()
                 Button("Close World") { model.close() }.keyboardShortcut("w", modifiers: [.command, .shift]).disabled(model.store == nil)
             }
@@ -193,6 +195,28 @@ struct RootView: View {
                     else { model.decide(item, st); model.select(scene: "b2-c06-s1"); model.section = .manuscript }
                 }
             }
+            if let f = arg("--intent-test") {
+                // Runs the Shortcuts actions in the app, the way the system would, and writes what they return.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    Task { @MainActor in
+                        var out = ""
+                        do {
+                            guard let e = model.world.entity("ilvane-morrow") else { throw IntentProblem.message("no Ilvane") }
+                            var look = LookUpEntryIntent(); look.entry = EntryEntity(e); look.date = "14 Thaw 612"
+                            out += "lookup: " + ((try await look.perform()).value ?? "") + "\n"
+                            var day = WorldOnDateIntent(); day.date = "1 Rains 602"
+                            out += "state: " + ((try await day.perform()).value ?? "") + "\n"
+                            var note = AddEntryNoteIntent(); note.entry = EntryEntity(e); note.text = "Test note from Shortcuts"
+                            out += "note: " + ((try await note.perform()).value ?? "") + "\n"
+                            out += "saved note: " + (model.world.entity("ilvane-morrow")?["note"] ?? "") + "\n"
+                            let found = try await EntryQuery().entities(matching: "heron")
+                            out += "query heron: " + found.map(\.name).joined(separator: ", ") + "\n"
+                        } catch { out += "error: \(error)\n" }
+                        try? out.write(toFile: f, atomically: true, encoding: .utf8)
+                    }
+                }
+            }
+            if let f = arg("--migrate") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { Importer.importFromTool(model, url: URL(fileURLWithPath: f)) } }
             if let f = arg("--publish") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { model.publishFormat = f } }
             if a.contains("--worlds") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { model.showWorlds = true } }
             if let w = arg("--switch-world") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { model.switchWorld(to: URL(fileURLWithPath: w)) } }

@@ -1,4 +1,5 @@
 import Foundation
+import PDFKit
 import LorewrightCore
 import CoreGraphics
 import ImageIO
@@ -374,6 +375,61 @@ do {
     let pubOK = fails.isEmpty
     print("Publish: \(pubOK ? "ok" : "WRONG") (bible \(bibleAll.chapters.count) sections, \(pdf.pages) PDF pages, spoilers hidden before 600; wiki \(wiki.count) files; game JSON \(ents.count) entries; MCP 5 tools, bad input and confidential refused)" + fails.map { "; " + $0 }.joined())
     ok = pubOK && ok
+}
+
+// Print templates: every format lays out the whole manuscript; the Polish standard page holds about 1800 characters.
+do {
+    let b = Book.from(world: world, scenes: scenes, book: nil, author: "Test")
+    var fails: [String] = [], pages: [String] = []
+    var plChars = 0.0, plLines = 0, plWidth = 0
+    for f in PrintFormat.allCases {
+        let u = FileManager.default.temporaryDirectory.appendingPathComponent("lw-print-\(f.rawValue).pdf")
+        let r = try Workshop.pdf(b, format: f, to: u)
+        pages.append("\(f.rawValue) \(r.pages)")
+        guard let doc = PDFDocument(url: u), doc.pageCount == r.pages else { fails.append("\(f.rawValue) unreadable"); continue }
+        let text = (0..<doc.pageCount).compactMap { doc.page(at: $0)?.string }.joined()
+        if text.filter({ !$0.isWhitespace }).count < b.wordCount * 3 { fails.append("\(f.rawValue) lost text") }
+        if f == .standardPL {
+            // full body pages only: not the title page, not a chapter opening, not a chapter's last page
+            let full = (0..<doc.pageCount).filter { i in !r.chapterPages.contains(i + 1) && !r.chapterPages.contains(i + 2) && i > 1 && i < doc.pageCount - 1 }
+            let counts = full.compactMap { doc.page(at: $0)?.string?.count }
+            plChars = counts.isEmpty ? 0 : Double(counts.reduce(0, +)) / Double(counts.count)
+            // the grid of the standard page: 30 lines of at most 60 characters (dialogue makes pages hold fewer than 1800)
+            if ProcessInfo.processInfo.environment["LW_PL_DEBUG"] != nil { for i in 0..<doc.pageCount { let t = doc.page(at: i)?.string ?? ""; print("  page", i + 1, t.components(separatedBy: "\n").count, t.prefix(40).replacingOccurrences(of: "\n", with: "|")) } }
+            let grids = full.compactMap { doc.page(at: $0)?.string?.components(separatedBy: "\n") }
+            plLines = (grids.map(\.count).max() ?? 1) - 1   // without the running head
+            plWidth = grids.flatMap { $0 }.map(\.count).max() ?? 0
+            if plLines != 30 || plWidth < 55 || plWidth > 61 { fails.append("Polish page grid \(plLines) lines × \(plWidth) characters") }
+        }
+        try? FileManager.default.removeItem(at: u)
+    }
+    let printOK = fails.isEmpty
+    print("Print templates: \(printOK ? "ok" : "WRONG") (\(pages.joined(separator: ", ")) pages; Polish standard page \(plLines) lines × \(plWidth) characters, \(Int(plChars)) characters on an average full page)" + fails.map { "; " + $0 }.joined())
+    ok = printOK && ok
+}
+
+// Moving in from other tools: three small exports, each read on its own.
+do {
+    let base = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("Fixtures/migration")
+    var fails: [String] = []
+    let wa = Migration.read(folder: base.appendingPathComponent("worldanvil"))
+    let ka = Migration.read(folder: base.appendingPathComponent("kanka"))
+    let cf = Migration.read(folder: base.appendingPathComponent("campfire"))
+    if wa.tool != .worldAnvil || ka.tool != .kanka || cf.tool != .campfire { fails.append("tools \(wa.tool) \(ka.tool) \(cf.tool)") }
+    func kind(_ r: (tool: Migration.Tool, entries: [ImportedEntry]), _ n: String) -> String? { r.entries.first { $0.name == n }?.kind }
+    let kinds = [kind(wa, "Maren Holt"), kind(wa, "The Drowned Bell"), kind(ka, "Odo Fenn"), kind(ka, "House Fenn"), kind(ka, "The Salt Steps"), kind(cf, "Tamsin Reed"), kind(cf, "Reed Archive")]
+    if kinds != ["person", "item", "person", "family", "place", "person", "place"] { fails.append("kinds \(kinds)") }
+    let maren = wa.entries.first { $0.name == "Maren Holt" }
+    if maren?.note.contains("[b]") != false || maren?.note.contains("Heron Hall") != true || maren?.aliases != ["the ferrywoman", "Old Maren"] || maren?.born != "4 Sowing 579" { fails.append("World Anvil text, aliases or birth: \(String(describing: maren))") }
+    if ka.entries.first(where: { $0.name == "Odo Fenn" })?.isPrivate != true || ka.entries.contains(where: { $0.note.contains("<") || $0.note.contains("&amp;") }) { fails.append("Kanka private flag or HTML left") }
+    if cf.entries.first(where: { $0.name == "Tamsin Reed" })?.note.contains("Role: Archivist") != true { fails.append("Campfire panels") }
+    let fw = Migration.findings(wa, world: world), fc = Migration.findings(cf, world: world)
+    let newWA = fw.filter { $0.kind == .entry }.map(\.name).sorted()
+    if newWA != ["Maren Holt", "The Drowned Bell"] || !fw.contains(where: { $0.kind == .alias && $0.value == "Vane" && $0.entity == "ilvane-morrow" }) { fails.append("World Anvil findings \(newWA)") }
+    if !fc.contains(where: { $0.kind == .known && $0.entity == "hesk" }) || !fc.contains(where: { $0.kind == .alias && $0.value == "Old Hesk" }) { fails.append("Campfire findings for Hesk") }
+    let migOK = fails.isEmpty
+    print("Migration: \(migOK ? "ok" : "WRONG") (World Anvil \(wa.entries.count), Kanka \(ka.entries.count), Campfire \(cf.entries.count) entries; kinds, notes without markup, aliases, private flag; known names become aliases or stay out)" + fails.map { "; " + $0 }.joined())
+    ok = migOK && ok
 }
 
 // Optional: run the AI questions from key.json against a real local model.

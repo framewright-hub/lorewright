@@ -119,24 +119,52 @@ public enum Workshop {
 // MARK: - PDF (Core Text, real pages)
 
 public enum PrintFormat: String, CaseIterable, Sendable, Identifiable {
-    case trade, a5, manuscript
+    case trade, digest, pocket, a5, largePrint, manuscript, manuscriptA4, standardPL
     public var id: String { rawValue }
     public var title: String {
-        switch self { case .trade: return "Paperback, 6 × 9 in"; case .a5: return "A5"; case .manuscript: return "Manuscript, Letter, double spaced" }
+        switch self {
+        case .trade: return "Paperback, 6 × 9 in"
+        case .digest: return "Paperback, 5.5 × 8.5 in"
+        case .pocket: return "Paperback, 5 × 8 in"
+        case .a5: return "A5"
+        case .largePrint: return "Large print, 6 × 9 in, 16 pt"
+        case .manuscript: return "Manuscript, Letter, double spaced"
+        case .manuscriptA4: return "Manuscript, A4, double spaced"
+        case .standardPL: return "Polish standard page, A4, 1800 characters"
+        }
     }
-    var size: CGSize { switch self { case .trade: return CGSize(width: 432, height: 648); case .a5: return CGSize(width: 419.53, height: 595.28); case .manuscript: return CGSize(width: 612, height: 792) } }
+    /// For agents, editors and publishers: one column, left aligned, no hyphenation, page header with name and title.
+    public var isManuscript: Bool { self == .manuscript || self == .manuscriptA4 || self == .standardPL }
+    var size: CGSize {
+        switch self {
+        case .trade, .largePrint: return CGSize(width: 432, height: 648)
+        case .digest: return CGSize(width: 396, height: 612)
+        case .pocket: return CGSize(width: 360, height: 576)
+        case .a5: return CGSize(width: 419.53, height: 595.28)
+        case .manuscript: return CGSize(width: 612, height: 792)
+        case .manuscriptA4, .standardPL: return CGSize(width: 595.28, height: 841.89)
+        }
+    }
     var margins: (top: CGFloat, bottom: CGFloat, inner: CGFloat, outer: CGFloat) {
-        switch self { case .manuscript: return (72, 72, 72, 72); default: return (54, 58, 54, 44) }
+        switch self {
+        case .manuscript, .manuscriptA4: return (72, 72, 72, 72)
+        // 60 characters of 12 pt Courier (432 pt) and 30 lines of 24 pt (720 pt) on A4
+        case .standardPL: return (62, 40, 81.6, 81.6)   // Core Text needs a little slack below the 30th line
+        case .pocket: return (48, 52, 48, 38)
+        default: return (54, 58, 54, 44)
+        }
     }
-    var bodySize: CGFloat { self == .manuscript ? 12 : 10.5 }
-    var leading: CGFloat { self == .manuscript ? 2.0 : 1.28 }
+    var bodySize: CGFloat { isManuscript ? 12 : self == .largePrint ? 16 : self == .pocket ? 10 : 10.5 }
+    var leading: CGFloat { isManuscript ? 2.0 : self == .largePrint ? 1.3 : 1.28 }
+    /// A fixed line height, for the Polish standard page (30 lines a page).
+    var lineHeight: CGFloat? { self == .standardPL ? 24 : nil }
+    var family: String { self == .standardPL ? "Courier New" : isManuscript ? "Times New Roman" : "Iowan Old Style" }
 }
 
 public struct PDFResult: Sendable { public var pages: Int; public var chapterPages: [Int] }
 
 public extension Workshop {
-    static func font(_ size: CGFloat, bold: Bool = false, italic: Bool = false, manuscript: Bool = false) -> NSFont {
-        let family = manuscript ? "Times New Roman" : "Iowan Old Style"
+    static func font(_ size: CGFloat, bold: Bool = false, italic: Bool = false, family: String = "Iowan Old Style") -> NSFont {
         var f = NSFont(name: family, size: size) ?? NSFont(name: "Times New Roman", size: size) ?? .systemFont(ofSize: size)
         var traits: NSFontTraitMask = []
         if bold { traits.insert(.boldFontMask) }
@@ -145,25 +173,25 @@ public extension Workshop {
         return f
     }
 
-    static func attributed(_ runs: [Run], size: CGFloat, para: NSParagraphStyle, manuscript: Bool, italicAll: Bool = false) -> NSAttributedString {
+    static func attributed(_ runs: [Run], size: CGFloat, para: NSParagraphStyle, family: String, italicAll: Bool = false) -> NSAttributedString {
         let out = NSMutableAttributedString()
         for r in runs {
             let italic = italicAll ? !r.italic : r.italic
-            let f = font(size, bold: r.bold, italic: italic, manuscript: manuscript)
+            let f = font(size, bold: r.bold, italic: italic, family: family)
             out.append(NSAttributedString(string: r.text, attributes: [.font: f, .paragraphStyle: para, .foregroundColor: NSColor.black]))
         }
-        out.append(NSAttributedString(string: "\n", attributes: [.font: font(size, manuscript: manuscript), .paragraphStyle: para]))
+        out.append(NSAttributedString(string: "\n", attributes: [.font: font(size, family: family), .paragraphStyle: para]))
         return out
     }
 
     /// One chapter as text: the opening sinks a third of the page, scenes are divided by a centred mark,
     /// the first paragraph after a heading or a break has no indent.
     static func chapterText(_ ch: Book.Chapter, format f: PrintFormat) -> NSAttributedString {
-        let ms = f == .manuscript, size = f.bodySize
+        let ms = f.isManuscript, size = f.bodySize
         let out = NSMutableAttributedString()
         func para(_ build: (NSMutableParagraphStyle) -> Void) -> NSParagraphStyle {
             let p = NSMutableParagraphStyle()
-            p.lineHeightMultiple = f.leading
+            if let h = f.lineHeight { p.minimumLineHeight = h; p.maximumLineHeight = h } else { p.lineHeightMultiple = f.leading }
             p.alignment = ms ? .left : .justified
             p.hyphenationFactor = ms ? 0 : 0.85
             build(p); return p
@@ -171,10 +199,10 @@ public extension Workshop {
         let centre = para { $0.alignment = .center; $0.hyphenationFactor = 0 }
         let sink: CGFloat = 0   // the opening page is lowered by the frame itself (Core Text ignores space before the first line)
         if let part = ch.part {
-            out.append(NSAttributedString(string: part.uppercased() + "\n", attributes: [.font: font(size * 0.85, manuscript: ms), .kern: 1.6, .foregroundColor: NSColor.darkGray,
+            out.append(NSAttributedString(string: part.uppercased() + "\n", attributes: [.font: font(size * 0.85, family: f.family), .kern: 1.6, .foregroundColor: NSColor.darkGray,
                                                                                     .paragraphStyle: para { $0.alignment = .center; $0.paragraphSpacingBefore = sink; $0.paragraphSpacing = 6 }]))
         }
-        out.append(NSAttributedString(string: ch.title + "\n", attributes: [.font: font(size * 1.7, manuscript: ms), .foregroundColor: NSColor.black,
+        out.append(NSAttributedString(string: ch.title + "\n", attributes: [.font: font(size * 1.7, family: f.family), .foregroundColor: NSColor.black,
                                                                        .paragraphStyle: para { $0.alignment = .center; $0.hyphenationFactor = 0; $0.paragraphSpacingBefore = ch.part == nil ? sink : 0; $0.paragraphSpacing = size * 3 }]))
         let first = para { $0.firstLineHeadIndent = 0 }
         let indented = para { $0.firstLineHeadIndent = size * 1.6 }
@@ -183,16 +211,16 @@ public extension Workshop {
         let heading = para { $0.alignment = .center; $0.hyphenationFactor = 0; $0.paragraphSpacingBefore = size; $0.paragraphSpacing = size * 0.5 }
         for (i, sc) in ch.scenes.enumerated() {
             if i > 0 {
-                out.append(NSAttributedString(string: "*  *  *\n", attributes: [.font: font(size, manuscript: ms), .foregroundColor: NSColor.black,
+                out.append(NSAttributedString(string: "*  *  *\n", attributes: [.font: font(size, family: f.family), .foregroundColor: NSColor.black,
                                                                               .paragraphStyle: para { $0.alignment = .center; $0.paragraphSpacingBefore = size * 0.8; $0.paragraphSpacing = size * 0.8 }]))
             }
             var fresh = true
             for b in blocks(sc) {
                 switch b {
-                case .paragraph(let s): out.append(attributed(runs(s), size: size, para: fresh ? first : indented, manuscript: ms)); fresh = false
-                case .heading(let s): out.append(attributed(runs(s), size: size * 1.15, para: heading, manuscript: ms)); fresh = true
-                case .quote(let s): out.append(attributed(runs(s), size: size, para: quote, manuscript: ms, italicAll: true)); fresh = true
-                case .item(let s): out.append(attributed([Run(text: "•  ", bold: false, italic: false)] + runs(s), size: size, para: item, manuscript: ms)); fresh = true
+                case .paragraph(let s): out.append(attributed(runs(s), size: size, para: fresh ? first : indented, family: f.family)); fresh = false
+                case .heading(let s): out.append(attributed(runs(s), size: size * 1.15, para: heading, family: f.family)); fresh = true
+                case .quote(let s): out.append(attributed(runs(s), size: size, para: quote, family: f.family, italicAll: true)); fresh = true
+                case .item(let s): out.append(attributed([Run(text: "•  ", bold: false, italic: false)] + runs(s), size: size, para: item, family: f.family)); fresh = true
                 }
             }
         }
@@ -207,7 +235,7 @@ public extension Workshop {
         var box = CGRect(origin: .zero, size: f.size)
         let info: [CFString: Any] = [kCGPDFContextTitle: book.title, kCGPDFContextAuthor: book.author, kCGPDFContextCreator: "Lorewright"]
         guard let ctx = CGContext(url as CFURL, mediaBox: &box, info as CFDictionary) else { throw CocoaError(.fileWriteUnknown) }
-        let ms = f == .manuscript
+        let ms = f.isManuscript
         var page = 0
         var chapterPages: [Int] = []
 
@@ -218,16 +246,16 @@ public extension Workshop {
         }
         func small(_ t: String, italic: Bool = false) -> NSAttributedString {
             let p = NSMutableParagraphStyle(); p.alignment = .center
-            return NSAttributedString(string: t, attributes: [.font: font(f.bodySize * 0.8, italic: italic, manuscript: ms), .foregroundColor: NSColor.darkGray, .paragraphStyle: p])
+            return NSAttributedString(string: t, attributes: [.font: font(f.bodySize * 0.8, italic: italic, family: f.family), .foregroundColor: NSColor.darkGray, .paragraphStyle: p])
         }
 
         // title page
         ctx.beginPDFPage(nil); page += 1
         let tp = NSMutableParagraphStyle(); tp.alignment = .center; tp.paragraphSpacing = 14
-        let title = NSMutableAttributedString(string: book.title + "\n", attributes: [.font: font(f.bodySize * 2.6, manuscript: ms), .paragraphStyle: tp, .foregroundColor: NSColor.black])
-        if let s = book.subtitle { title.append(NSAttributedString(string: s + "\n", attributes: [.font: font(f.bodySize * 1.2, italic: true, manuscript: ms), .paragraphStyle: tp, .foregroundColor: NSColor.darkGray])) }
-        title.append(NSAttributedString(string: "\n" + book.author + "\n", attributes: [.font: font(f.bodySize * 1.3, manuscript: ms), .paragraphStyle: tp, .foregroundColor: NSColor.black]))
-        if ms { title.append(NSAttributedString(string: "\nabout \((book.wordCount + 50) / 100 * 100) words\n", attributes: [.font: font(f.bodySize, manuscript: ms), .paragraphStyle: tp])) }
+        let title = NSMutableAttributedString(string: book.title + "\n", attributes: [.font: font(f.bodySize * 2.6, family: f.family), .paragraphStyle: tp, .foregroundColor: NSColor.black])
+        if let s = book.subtitle { title.append(NSAttributedString(string: s + "\n", attributes: [.font: font(f.bodySize * 1.2, italic: true, family: f.family), .paragraphStyle: tp, .foregroundColor: NSColor.darkGray])) }
+        title.append(NSAttributedString(string: "\n" + book.author + "\n", attributes: [.font: font(f.bodySize * 1.3, family: f.family), .paragraphStyle: tp, .foregroundColor: NSColor.black]))
+        if ms { title.append(NSAttributedString(string: "\nabout \((book.wordCount + 50) / 100 * 100) words\n", attributes: [.font: font(f.bodySize, family: f.family), .paragraphStyle: tp])) }
         draw(title, in: CGRect(x: 54, y: 0, width: f.size.width - 108, height: f.size.height * 0.68))
         ctx.endPDFPage()
         if !ms { ctx.beginPDFPage(nil); page += 1; ctx.endPDFPage() }   // blank verso: chapter one opens on a right page

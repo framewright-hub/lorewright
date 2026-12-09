@@ -407,7 +407,7 @@ struct BookExportSheet: View {
             Text("\(b.chapters.count) chapters, \(b.wordCount) words. Author notes (%%), comments and synopses stay out; [[links]] print as plain names.")
                 .font(.caption).foregroundStyle(LW.text2)
             if format == "epub" { Text("EPUB 3 with a table of contents, for Apple Books, Kobo and most stores' upload forms.").font(.caption).foregroundStyle(LW.text3) }
-            else { Text(print == .manuscript ? "Standard manuscript for agents and editors: Times 12, double spaced, name, title and page in the header." : "Book pages with mirrored margins, running heads and page numbers; chapter one opens on a right-hand page.").font(.caption).foregroundStyle(LW.text3) }
+            else { Text(print.isManuscript ? "Standard manuscript for agents and editors: Times 12, double spaced, name, title and page in the header." : "Book pages with mirrored margins, running heads and page numbers; chapter one opens on a right-hand page.").font(.caption).foregroundStyle(LW.text3) }
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)

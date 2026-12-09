@@ -2,7 +2,7 @@
 # Builds dist/Lorewright.app (release, ad hoc signed, Hardened Runtime) with the sample world inside.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.9.0}"
+VERSION="${VERSION:-0.10.0}"
 swift build -c release --product Lorewright
 swift build -c release --product lw-check
 swift build -c release --product lorewright-mcp
@@ -18,6 +18,26 @@ for s in 16 32 128 256 512; do
   sips -z $((s*2)) $((s*2)) Assets/AppIcon.png --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
 done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+
+# Shortcuts and Siri actions (Sources/Lorewright/Intents.swift): the system reads them from Metadata.appintents,
+# which only Xcode's appintentsmetadataprocessor makes. Without Xcode the app builds as before, without the actions.
+INTENTS_TOOL="$(xcrun --find appintentsmetadataprocessor 2>/dev/null || true)"
+CONSTS=$(find .build/out/Intermediates.noindex -path "*/Release/Lorewright-p.build/*" -name "*.swiftconstvalues" 2>/dev/null || true)
+if [[ -n $INTENTS_TOOL && -n $CONSTS ]]; then
+  LISTS="$(mktemp -d)"
+  ls "$PWD"/Sources/LorewrightCore/*.swift "$PWD"/Sources/Lorewright/*.swift > "$LISTS/sources"
+  printf "%s\n" "$CONSTS" | while read -r c; do realpath "$c"; done > "$LISTS/consts"
+  XCODE_BUILD="$(xcodebuild -version 2>/dev/null | awk '/Build version/ { print $3 }')"
+  "$INTENTS_TOOL" --output "$APP/Contents/Resources" --toolchain-dir "$(dirname "$(dirname "$(dirname "$INTENTS_TOOL")")")" \
+    --module-name Lorewright --sdk-root "$(xcrun --show-sdk-path)" --xcode-version "${XCODE_BUILD:-unknown}" \
+    --platform-family macOS --deployment-target 14.0 --target-triple arm64-apple-macos14.0 \
+    --source-file-list "$LISTS/sources" --swift-const-vals-list "$LISTS/consts" --quiet-warnings 2>&1 \
+    | grep -iE "error|warning" || true
+  [[ -d "$APP/Contents/Resources/Metadata.appintents" ]] && echo "Shortcuts actions: Metadata.appintents added" \
+    || echo "Shortcuts actions: metadata not made, the app works without them" >&2
+else
+  echo "Shortcuts actions skipped: needs Xcode (appintentsmetadataprocessor)" >&2
+fi
 
 # sample world (without the answer key and the test oracle)
 mkdir -p "$APP/Contents/Resources/SampleWorld"
