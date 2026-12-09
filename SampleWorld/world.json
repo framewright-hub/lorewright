@@ -883,11 +883,11 @@
    "versions": [
     {
      "added": "2026-12-09T09:07:23Z",
-     "bytes": 8934837,
-     "file": "maps/saltmarch-map/v1-The Saltmarch.png",
+     "bytes": 1596176,
+     "file": "maps/saltmarch-map/v1-The Saltmarch.jpg",
      "height": 3072,
      "note": "First version",
-     "sha256": "94882daf591f0622004d2695dad2c33a606a3ada9ed5a85e0d9020a3485f68f3",
+     "sha256": "5cdcc9a6b1f1c7664957523e8a383a34dc605f2fb8f3edda3b1946cba4c718a7",
      "version": 1,
      "width": 2048
     }

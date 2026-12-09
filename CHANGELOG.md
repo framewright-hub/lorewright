@@ -2,6 +2,10 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.7.2 (2026-12-09)
+
+- The sample world's map is a JPEG instead of a PNG: the download is about 7 MB smaller and the map looks the same.
+
 ## 0.7.1 (2026-12-09)
 
 - Worlds in the sidebar: the open world sits above Write; click it to switch to another world in a popover, without going back to the start screen. The section you were in stays open.
