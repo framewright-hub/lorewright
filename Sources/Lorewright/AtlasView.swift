@@ -455,6 +455,14 @@ struct AtlasView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear {
+            // test hook: draws a region and opens the naming dialog, as clicks on the map would
+            guard CommandLine.arguments.contains("--draw-test"), let m = map else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                mode = .draw(.region); sketch = [CGPoint(x: 600, y: 1200), CGPoint(x: 1100, y: 1150), CGPoint(x: 1000, y: 1500)]
+                finishSketch(m)
+            }
+        }
     }
 
     // MARK: empty state
@@ -911,12 +919,28 @@ struct AtlasView: View {
     func askFeature(_ kind: MapFeature.Kind, name: String = "", from: String = "", until: String = "") -> (String, String?, String?)? {
         let a = NSAlert()
         a.messageText = kind == .region ? "Name the region" : kind == .line ? "Name the line" : "The name on the map"
-        a.informativeText = "World dates are optional: it shows from the first date and is gone on the second, as the world date moves."
-        func field(_ v: String, _ ph: String) -> NSTextField { let f = NSTextField(frame: NSRect(x: 0, y: 0, width: 300, height: 24)); f.stringValue = v; f.placeholderString = ph; return f }
-        let n = field(name, "Name"), f = field(from, "From, e.g. 1 Harvest 608"), u = field(until, "Until, e.g. 2 Frost 611")
-        let stack = NSStackView(views: [n, f, u]); stack.orientation = .vertical; stack.spacing = 8
-        stack.frame = NSRect(x: 0, y: 0, width: 300, height: 88)
-        a.accessoryView = stack
+        a.informativeText = "With world dates it appears on the first and is gone from the second, as the world date moves. Leave them empty to show it always."
+        // fixed frames: an NSStackView in an alert accessory collapses its fields to nothing
+        let width: CGFloat = 300, row: CGFloat = 46
+        let box = NSView(frame: NSRect(x: 0, y: 0, width: width, height: row * 3))
+        func field(_ title: String, _ v: String, _ ph: String, row i: Int) -> NSTextField {
+            let top = row * CGFloat(2 - i)
+            let l = NSTextField(labelWithString: title)
+            l.font = .systemFont(ofSize: NSFont.smallSystemFontSize, weight: .medium)
+            l.textColor = .secondaryLabelColor
+            l.frame = NSRect(x: 0, y: top + 26, width: width, height: 16)
+            let f = NSTextField(frame: NSRect(x: 0, y: top + 2, width: width, height: 22))
+            f.stringValue = v; f.placeholderString = ph
+            f.bezelStyle = .roundedBezel; f.isEditable = true; f.isSelectable = true
+            box.addSubview(l); box.addSubview(f)
+            return f
+        }
+        let n = field("Name", name, kind == .region ? "e.g. Free Council of Calder" : kind == .line ? "e.g. North road" : "e.g. Ruins of Dask Tower", row: 0)
+        let f = field("From (world date, optional)", from, "e.g. 1 Harvest 608", row: 1)
+        let u = field("Until (world date, optional)", until, "e.g. 2 Frost 611", row: 2)
+        n.nextKeyView = f; f.nextKeyView = u; u.nextKeyView = n
+        a.accessoryView = box
+        a.layout()
         a.addButton(withTitle: "OK"); a.addButton(withTitle: "Cancel")
         a.window.initialFirstResponder = n
         guard a.runModal() == .alertFirstButtonReturn else { return nil }

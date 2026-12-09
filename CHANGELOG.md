@@ -2,6 +2,10 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.11.1 (2026-12-09)
+
+- The dialog for a drawn region, line or name shows its three fields (name, from, until) at full width with labels; before, they collapsed to slivers.
+
 ## 0.11.0 (2026-12-09)
 
 ### Atlas in time
