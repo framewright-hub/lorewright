@@ -80,7 +80,7 @@ struct CodexView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack {
                         chip("All", nil)
-                        ForEach(["person", "family", "place", "group", "item", "concept"], id: \.self) { chip($0.kindTitle, $0) }
+                        ForEach(["person", "family", "place", "state", "group", "item", "concept"], id: \.self) { chip($0.kindTitle, $0) }
                     }
                 }
                 TextField("Search names and aliases", text: $search).textFieldStyle(.roundedBorder)
@@ -170,6 +170,15 @@ struct EntryDetail: View {
                                 HStack(alignment: .top) {
                                     Text("Note").font(.caption).foregroundStyle(LW.text3).frame(width: 90, alignment: .leading)
                                     TextField("", text: Binding(get: { entity["note"] ?? "" }, set: { v in model.updateEntity(entity.id) { $0["note"] = v.isEmpty ? nil : v } }), axis: .vertical).lineLimit(1...5)
+                                }
+                            }
+                        }
+                        if Geography.kinds.contains(entity.kind) {
+                            Card {
+                                HStack {
+                                    Text("Type, terrain, borders, rulers and relations are in World setup › Geography.").font(.callout).foregroundStyle(LW.text2)
+                                    Spacer()
+                                    Button("Open in Geography") { model.geographyFocus = entity.id; model.section = .geography }.controlSize(.small)
                                 }
                             }
                         }

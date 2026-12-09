@@ -105,6 +105,9 @@ extension String {
         case "item": return "Item"
         case "concept": return "Concept"
         case "note": return "Note"
+        case "continent": return "Continent"
+        case "sea": return "Sea"
+        case "state": return "State"
         default: return capitalized
         }
     }
@@ -117,6 +120,9 @@ extension String {
         case "event": return "sparkles"
         case "item": return "shippingbox"
         case "concept": return "lightbulb"
+        case "continent": return "globe.europe.africa"
+        case "sea": return "water.waves"
+        case "state": return "building.columns"
         default: return "note.text"
         }
     }

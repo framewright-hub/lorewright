@@ -4,7 +4,7 @@ import LorewrightCore
 
 enum Section: String, CaseIterable, Identifiable {
     case search = "Search"
-    case calendar = "Time & Calendar"
+    case calendar = "Time & Calendar", geography = "Geography"
     case manuscript = "Manuscript", codex = "Codex", timeline = "Timeline", atlas = "Atlas", families = "Families", factions = "Factions", guardian = "Guardian", inbox = "Import Inbox"
     case settings = "Settings"
     var id: String { rawValue }
@@ -15,6 +15,7 @@ enum Section: String, CaseIterable, Identifiable {
         case .codex: return "square.grid.2x2"
         case .timeline: return "chart.bar.xaxis"
         case .calendar: return "calendar"
+        case .geography: return "globe.europe.africa"
         case .atlas: return "map"
         case .families: return "person.2"
         case .factions: return "flag"
@@ -41,6 +42,8 @@ final class AppModel: ObservableObject {
     @Published var inspectedEntityID: String?
     /// A person to select when Families opens (from "Show in Families" in the Codex).
     @Published var familiesFocus: String?
+    /// A continent, sea or state to open when Geography appears.
+    @Published var geographyFocus: String?
     @Published var worldDay: Int = 0
     @Published var pinned = false
     @Published var proposals: [Proposal] = []

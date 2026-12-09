@@ -467,17 +467,17 @@ do {
     func d(_ t: String) -> Int { cal.day(t)! }
     func parent(_ id: String, _ day: String, _ w: World = world) -> String? { Realms.links(w, on: d(day)).links[id]?.parent }
     if parent("port-calder", "1 Thaw 600") != "free-council" || parent("port-calder", "14 Thaw 612") != "calder-guild" { fails.append("ruledBy over time") }
-    if parent("heron-hall", "14 Thaw 612") != "house-morrow" || parent("ashen-company", "1 Thaw 600") != "house-dask" { fails.append("part of, vassal of") }
+    if parent("heron-hall", "14 Thaw 612") != "salt-march" || parent("salt-march", "14 Thaw 612") != "house-morrow" || parent("ashen-company", "1 Thaw 600") != "house-dask" { fails.append("part of, vassal of") }
     let (nodes, problems) = Realms.tree(world, on: d("14 Thaw 612"))
-    if let m = nodes.firstIndex(where: { $0.id == "house-morrow" }), let h = nodes.firstIndex(where: { $0.id == "heron-hall" }) {
-        if !(h > m && nodes[h].depth == nodes[m].depth + 1) { fails.append("tree order") }
+    if let m = nodes.firstIndex(where: { $0.id == "house-morrow" }), let st = nodes.firstIndex(where: { $0.id == "salt-march" }), let h = nodes.firstIndex(where: { $0.id == "heron-hall" }) {
+        if !(st > m && h > st && nodes[st].depth == nodes[m].depth + 1 && nodes[h].depth == nodes[st].depth + 1) { fails.append("tree order") }
     } else { fails.append("tree members") }
     if !problems.isEmpty { fails.append("sample has problems: \(problems.map(\.text))") }
     // moving a realm ends its old link on the date and starts a new one; the past stays as it was
     var w2 = world
     Realms.move("grey-reach", under: "calder-guild", from: "1 Thaw 610", in: &w2)
-    if parent("grey-reach", "1 Thaw 609", w2) != "house-morrow" || parent("grey-reach", "1 Thaw 611", w2) != "calder-guild" { fails.append("move") }
-    if Realms.overlords(of: "heron-hall", in: world, on: d("14 Thaw 612")) != ["house-morrow"] { fails.append("overlords") }
+    if parent("grey-reach", "1 Thaw 609", w2) != "salt-march" || parent("grey-reach", "1 Thaw 611", w2) != "calder-guild" { fails.append("move") }
+    if Realms.overlords(of: "heron-hall", in: world, on: d("14 Thaw 612")) != ["salt-march", "house-morrow"] { fails.append("overlords") }
     // a circle is reported and cut, not followed for ever
     var w3 = world
     Realms.move("house-morrow", under: "heron-hall", from: "1 Thaw 611", in: &w3)
@@ -602,6 +602,46 @@ do {
     if !calOK14 { ok = false }
     print("World setup calendar: \(calOK14 ? "ok" : "WRONG") (real, lunar and Norse leap years, two eras without year 0, round trips, \(items.count) sample dates converted by day count, range in Guardian: \(rangeIssues.count))" + fails.map { "; " + $0 }.joined())
 } catch { print("World setup calendar: WRONG (\(error))"); ok = false }
+
+// 0.15 Geography: continents, seas and states as entries, symmetric borders, rulers over time, terrain on dates.
+do {
+    var fails: [String] = []
+    func check(_ c: Bool, _ what: String) { if !c { fails.append(what) } }
+    var w = try store.loadWorld()
+    let sc = try store.loadScenes()
+    let cal = w.calendar
+    func d(_ t: String) -> Int { cal.day(t)! }
+    check(Geography.entries("continent", in: w).count == 2 && Geography.entries("sea", in: w).count == 2 && Geography.entries("state", in: w).count == 3, "sample geography")
+    check(Geography.borders(of: "salt-march", in: w).count == 3 && Geography.borders(of: "lands-of-dask", in: w).map { Geography.other($0, than: "lands-of-dask") } == ["salt-march"], "borders on both sides")
+    check(Geography.ruler(of: "free-city-calder", on: d("1 Thaw 600"), in: w)?["value"] == "free-council" && Geography.ruler(of: "free-city-calder", on: d("14 Thaw 612"), in: w)?["value"] == "calder-guild", "rulers over time")
+    check(Set(Geography.contents(of: "salt-march", on: d("14 Thaw 612"), in: w)) == ["heron-hall", "saltmarch", "grey-reach"], "contents of a state")
+    check(Geography.on(continent: "westmarch", in: w).filter { $0.kind == "state" }.count == 3, "states on a continent")
+    func refused(_ f: () throws -> Void) -> Bool { do { try f(); return false } catch { return true } }
+    check(refused { try Geography.addBorder("salt-march", "salt-march", kind: .land, in: &w) }, "border with itself refused")
+    check(refused { try Geography.addBorder("lands-of-dask", "salt-march", kind: .land, in: &w) }, "second open border refused")
+    check(refused { try Geography.addBorder("salt-march", "teodor-morrow", kind: .land, in: &w) }, "border with a person refused")
+    check(refused { try Geography.addBorder("salt-march", "grey-ocean", kind: .coast, from: "32 Thaw 600", in: &w) }, "bad date refused")
+    let nb = try Geography.addBorder("lands-of-dask", "free-city-calder", kind: .mountains, from: "1 Thaw 590", until: "1 Thaw 610", in: &w)
+    check(Geography.borders(of: "free-city-calder", on: d("1 Thaw 600"), in: w).contains { $0.id == nb } && !Geography.borders(of: "free-city-calder", on: d("14 Thaw 612"), in: w).contains { $0.id == nb }, "dated border")
+    check(CalendarChange.plan(world: w, scenes: sc, to: WorldCalendar.preset(.real)).contains { $0.group == "borders" && $0.owner == nb }, "border dates convert with the calendar")
+    // a new ruler from a date ends the old one there
+    try Geography.setRuler("lands-of-dask", to: "house-morrow", from: "1 Thaw 611", in: &w)
+    check(Geography.ruler(of: "lands-of-dask", on: d("1 Thaw 610"), in: w)?["value"] == "house-dask" && Geography.ruler(of: "lands-of-dask", on: d("14 Thaw 612"), in: w)?["value"] == "house-morrow", "new ruler")
+    check(Realms.overlords(of: "dask-tower", in: w, on: d("14 Thaw 612")) == ["lands-of-dask", "house-morrow"], "realm tree follows the ruler")
+    // terrain: a dated fact wins from its date
+    w.facts.append(Record(["id": .string("f-drained"), "entity": .string("salt-march"), "attribute": .string("terrain"), "value": .string("coast, moors, farmland"), "from": .string("1 Thaw 610"), "status": .string("canon")]))
+    check(Geography.terrain(of: "salt-march", on: d("1 Thaw 600"), in: w).contains("wetlands") && Geography.terrain(of: "salt-march", on: d("14 Thaw 612"), in: w) == ["coast", "moors", "farmland"], "terrain on dates")
+    // Guardian: a border that outlives a state; the sample has none
+    check(!Guardian.run(world: try store.loadWorld(), scenes: sc).contains { $0.rule == "geography" }, "sample has no geography findings")
+    if let i = w.entities.firstIndex(where: { $0.id == "free-city-calder" }) { w.entities[i]["ended"] = "1 Thaw 605" }
+    let geoIssues = Guardian.run(world: w, scenes: sc).filter { $0.rule == "geography" }
+    check(geoIssues.count == 3, "a state that ended still has borders: \(geoIssues.count) findings")
+    Geography.removeBorder(nb, in: &w)
+    check(Geography.borders(of: "lands-of-dask", in: w).count == 1, "remove border")
+    let geoOK = fails.isEmpty
+    if !geoOK { ok = false }
+    print("Geography: \(geoOK ? "ok" : "WRONG") (continents, seas, states, borders on both sides, refusals, rulers over time, terrain on dates, \(geoIssues.count) findings for a state that ended)" + fails.map { "; " + $0 }.joined())
+} catch { print("Geography: WRONG (\(error))"); ok = false }
 
 // Audit 0.12: an export folder with links in it is read without following them; a restore swaps files whole.
 do {

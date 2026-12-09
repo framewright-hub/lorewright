@@ -19,6 +19,7 @@ struct MainView: View {
                 case .atlas: AtlasView()
                 case .families: FamiliesView()
                 case .calendar: CalendarSetupView()
+                case .geography: GeographyView()
                 case .factions: FactionsView()
                 case .guardian: GuardianView()
                 case .inbox: InboxView()
@@ -58,7 +59,8 @@ struct Sidebar: View {
                 }
                 SwiftUI.Section("World setup") {
                     row(.calendar, badge: nil)
-                    ForEach([("Geography", "globe.europe.africa", "0.15"), ("History", "scroll", "0.16"), ("Cartographer", "map.circle", "0.17"), ("Globe", "globe", "0.18")], id: \.0) { n, sym, v in
+                    row(.geography, badge: model.world.entities.filter { Geography.kinds.contains($0.kind) }.count)
+                    ForEach([("History", "scroll", "0.16"), ("Cartographer", "map.circle", "0.17"), ("Globe", "globe", "0.18")], id: \.0) { n, sym, v in
                         Label(n, systemImage: sym).opacity(0.45).badge(Text("soon")).selectionDisabled()
                             .help("\(n) comes in Lorewright \(v), as in the plan for World setup.")
                     }

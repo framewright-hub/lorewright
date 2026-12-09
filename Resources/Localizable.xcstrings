@@ -10,6 +10,10 @@
       "comment": "Used in MainView.swift, PublishViews.swift",
       "extractionState": "manual"
     },
+    "A border shows on both sides. Coast and sea borders are with seas and oceans.": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "A fact holds from a date until a date. The card on the right shows what is true on the world date.": {
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
@@ -47,15 +51,23 @@
       "extractionState": "manual"
     },
     "Add": {
-      "comment": "Used in CodexView.swift, FamiliesView.swift, FamilyCard.swift, MainView.swift, Stage1.swift",
+      "comment": "Used in CodexView.swift, FamiliesView.swift, FamilyCard.swift, GeographyView.swift, MainView.swift, Stage1.swift",
       "extractionState": "manual"
     },
     "Add Bond": {
       "comment": "Used in FamilyCard.swift",
       "extractionState": "manual"
     },
+    "Add Border": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "Add Comment…": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Add Continent": {
+      "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
     },
     "Add Day": {
@@ -74,12 +86,24 @@
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
     },
+    "Add Relation": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "Add Relation…": {
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
+    "Add Sea or Ocean": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "Add Source": {
       "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Add State": {
+      "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
     },
     "Add a fact": {
@@ -234,6 +258,10 @@
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
+    "Borders": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "Calendar": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
@@ -243,11 +271,11 @@
       "extractionState": "manual"
     },
     "Cancel": {
-      "comment": "Used in AIHelper.swift, AtlasView.swift, CalendarSetupView.swift, FamiliesView.swift, FamilyCard.swift, Features.swift, PublishViews.swift, WelcomeView.swift, WorkshopViews.swift",
+      "comment": "Used in AIHelper.swift, AtlasView.swift, CalendarSetupView.swift, FamiliesView.swift, FamilyCard.swift, Features.swift, GeographyView.swift, PublishViews.swift, WelcomeView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Canon": {
-      "comment": "Used in CodexView.swift, FamiliesView.swift, WelcomeView.swift",
+      "comment": "Used in CodexView.swift, FamiliesView.swift, GeographyView.swift, WelcomeView.swift",
       "extractionState": "manual"
     },
     "Change Months and Week…": {
@@ -374,6 +402,14 @@
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
     },
+    "Continent": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
+    "Continents, seas and oceans, and states. A state is its own object: a house can rule it, but a house is not a state. Each one is also an entry in the Codex.": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "Continue": {
       "comment": "Used in Onboarding.swift",
       "extractionState": "manual"
@@ -442,6 +478,10 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
+    "Delete…": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "Discard Changes": {
       "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
@@ -463,7 +503,7 @@
       "extractionState": "manual"
     },
     "Draft": {
-      "comment": "Used in CodexView.swift, FamiliesView.swift, MainView.swift, WelcomeView.swift, WorkshopViews.swift",
+      "comment": "Used in CodexView.swift, FamiliesView.swift, GeographyView.swift, MainView.swift, WelcomeView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Drag to reorder, also into another chapter. Double-click to write.": {
@@ -604,6 +644,10 @@
     },
     "General": {
       "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
+    "Geography": {
+      "comment": "Used in GeographyView.swift, LorewrightApp.swift",
       "extractionState": "manual"
     },
     "Give people their parents in the Codex (or import a GEDCOM file), and the tree draws itself. Marriages are Spouse facts with dates.": {
@@ -883,7 +927,7 @@
       "extractionState": "manual"
     },
     "Name": {
-      "comment": "Used in CodexView.swift, FamilyCard.swift, InboxView.swift, WelcomeView.swift",
+      "comment": "Used in CodexView.swift, FamilyCard.swift, GeographyView.swift, InboxView.swift, WelcomeView.swift",
       "extractionState": "manual"
     },
     "Name and dates": {
@@ -990,8 +1034,12 @@
       "comment": "Used in CodexView.swift, Stage1.swift",
       "extractionState": "manual"
     },
+    "None yet": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "None yet.": {
-      "comment": "Used in Features.swift",
+      "comment": "Used in Features.swift, GeographyView.swift",
       "extractionState": "manual"
     },
     "None yet: allies, rivals, loyalties and enemies, each with dates.": {
@@ -1015,7 +1063,7 @@
       "extractionState": "manual"
     },
     "Not set": {
-      "comment": "Used in CodexView.swift",
+      "comment": "Used in CodexView.swift, GeographyView.swift",
       "extractionState": "manual"
     },
     "Not set. Click two points and type the miles between them, or put two places that already have coordinates where they lie.": {
@@ -1023,11 +1071,19 @@
       "extractionState": "manual"
     },
     "Note": {
-      "comment": "Used in CodexView.swift, FamiliesView.swift",
+      "comment": "Used in CodexView.swift, FamiliesView.swift, GeographyView.swift",
       "extractionState": "manual"
     },
     "Nothing recorded for this date.": {
       "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "Nothing yet: add places, or provinces that are states of their own.": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
+    "Nothing yet: set the continent in the card of a state, a sea or a place.": {
+      "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
     },
     "OK": {
@@ -1067,7 +1123,11 @@
       "extractionState": "manual"
     },
     "Open in Codex": {
-      "comment": "Used in AtlasView.swift, CodexView.swift, FamiliesView.swift",
+      "comment": "Used in AtlasView.swift, CodexView.swift, FamiliesView.swift, GeographyView.swift",
+      "extractionState": "manual"
+    },
+    "Open in Geography": {
+      "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
     "Open in Write": {
@@ -1162,6 +1222,10 @@
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
     },
+    "Relations": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "Release Page": {
       "comment": "Used in Updater.swift",
       "extractionState": "manual"
@@ -1180,6 +1244,10 @@
     },
     "Remove this bond": {
       "comment": "Used in FamilyCard.swift",
+      "extractionState": "manual"
+    },
+    "Remove this border on both sides": {
+      "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
     },
     "Remove this marriage": {
@@ -1278,6 +1346,10 @@
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
+    "Sea or Ocean": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "Search": {
       "comment": "Used in Features.swift",
       "extractionState": "manual"
@@ -1331,7 +1403,7 @@
       "extractionState": "manual"
     },
     "Set": {
-      "comment": "Used in AtlasView.swift",
+      "comment": "Used in AtlasView.swift, GeographyView.swift",
       "extractionState": "manual"
     },
     "Settings": {
@@ -1402,6 +1474,10 @@
       "comment": "Used in WorldSwitcher.swift",
       "extractionState": "manual"
     },
+    "State": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "Status": {
       "comment": "Used in FamiliesView.swift, WelcomeView.swift, WorkshopViews.swift",
       "extractionState": "manual"
@@ -1466,12 +1542,20 @@
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
+    "The land and its powers": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "The model is wrong here. Remembered, so the sentence is not raised again.": {
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
     "The model was wrong here.": {
       "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "The same records as in Factions: alliances, wars, vassals.": {
+      "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
     },
     "The sun and moon button next to the world date switches between light and dark.": {
@@ -1511,7 +1595,7 @@
       "extractionState": "manual"
     },
     "To Decide": {
-      "comment": "Used in CodexView.swift, FamiliesView.swift, WelcomeView.swift",
+      "comment": "Used in CodexView.swift, FamiliesView.swift, GeographyView.swift, WelcomeView.swift",
       "extractionState": "manual"
     },
     "Turn Off": {
@@ -1520,6 +1604,10 @@
     },
     "Turns this calendar into a Custom one with the same months, which you can then rename and resize": {
       "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
+    "Type, terrain, borders, rulers and relations are in World setup › Geography.": {
+      "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
     "Typewriter Mode": {
@@ -1572,6 +1660,10 @@
     },
     "Week": {
       "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
+    "What it is like, in a sentence or two": {
+      "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
     },
     "What the model will read": {
@@ -1690,8 +1782,20 @@
       "comment": "Used in FamilyCard.swift",
       "extractionState": "manual"
     },
+    "date (empty: always)": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
+    "from": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "from (date)": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "from (optional)": {
+      "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
     },
     "https://example.com/v1": {
@@ -1714,12 +1818,20 @@
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
+    "not a date in this calendar": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "not in existence": {
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
     "on purpose": {
       "comment": "Used in GuardianMargin.swift",
+      "extractionState": "manual"
+    },
+    "or your own": {
+      "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
     },
     "placed": {
@@ -1742,8 +1854,16 @@
       "comment": "Used in FamilyCard.swift",
       "extractionState": "manual"
     },
+    "until (optional)": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "value": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "your own": {
+      "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
     },
     "♀": {

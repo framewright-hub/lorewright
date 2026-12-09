@@ -400,7 +400,8 @@
    "coords": [
     70,
     20
-   ]
+   ],
+   "continent": "westmarch"
   },
   {
    "id": "heron-hall",
@@ -413,7 +414,8 @@
    "coords": [
     0,
     0
-   ]
+   ],
+   "continent": "westmarch"
   },
   {
    "id": "port-calder",
@@ -426,7 +428,8 @@
    "coords": [
     140,
     0
-   ]
+   ],
+   "continent": "westmarch"
   },
   {
    "id": "dask-tower",
@@ -439,7 +442,8 @@
    "coords": [
     40,
     -55
-   ]
+   ],
+   "continent": "westmarch"
   },
   {
    "id": "hallowmere",
@@ -450,7 +454,8 @@
    "coords": [
     150,
     212
-   ]
+   ],
+   "continent": "westmarch"
   },
   {
    "id": "grey-reach",
@@ -468,7 +473,8 @@
     "from": "15 Frost",
     "until": "30 Thaw",
     "note": "the passes are snowed in; nobody crosses in winter"
-   }
+   },
+   "continent": "westmarch"
   },
   {
    "id": "ford-of-ashes",
@@ -481,7 +487,8 @@
    "coords": [
     148,
     160
-   ]
+   ],
+   "continent": "westmarch"
   },
   {
    "id": "river-sall",
@@ -495,7 +502,8 @@
    "coords": [
     130,
     60
-   ]
+   ],
+   "continent": "westmarch"
   },
   {
    "id": "calder-guild",
@@ -560,6 +568,118 @@
     "the heron seal"
    ],
    "note": "Seal of House Morrow. Colour of the wax: see House Morrow, seal."
+  },
+  {
+   "id": "westmarch",
+   "name": "Westmarch",
+   "kind": "continent",
+   "terrain": [
+    "coast",
+    "moors",
+    "hills",
+    "wetlands"
+   ],
+   "climate": "cold oceanic",
+   "area": "about 900,000 square miles",
+   "note": "The land of the books: salt flats in the west, moors and hills inland, the Grey Reach on its eastern edge.",
+   "status": "canon",
+   "aliases": [],
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "ashen-reach",
+   "name": "The Ashen Reach",
+   "kind": "continent",
+   "terrain": [
+    "mountains",
+    "volcanic",
+    "tundra"
+   ],
+   "climate": "subarctic",
+   "note": "Across the Grey Ocean; known from sailors' tales.",
+   "status": "canon",
+   "aliases": [],
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "salt-sea",
+   "name": "Salt Sea",
+   "kind": "sea",
+   "waterType": "Sea",
+   "continent": "westmarch",
+   "depth": "shallow, sandbanks off the March",
+   "currents": "slow, running north along the coast",
+   "note": "Grey water and salt flats; every road of the March ends at it.",
+   "status": "canon",
+   "aliases": [],
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "grey-ocean",
+   "name": "Grey Ocean",
+   "kind": "sea",
+   "waterType": "Ocean",
+   "note": "Between Westmarch and the Ashen Reach.",
+   "status": "canon",
+   "aliases": [],
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "salt-march",
+   "name": "The Salt March",
+   "kind": "state",
+   "rank": "March",
+   "continent": "westmarch",
+   "capital": "heron-hall",
+   "founded": "1 Thaw 548",
+   "terrain": [
+    "wetlands",
+    "coast",
+    "moors"
+   ],
+   "climate": "cold oceanic",
+   "population": "about 38,000 (612)",
+   "note": "The march House Morrow holds against the moors and the sea.",
+   "status": "canon",
+   "aliases": [],
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "lands-of-dask",
+   "name": "Lands of Dask",
+   "kind": "state",
+   "rank": "Lands of…",
+   "continent": "westmarch",
+   "capital": "dask-tower",
+   "founded": "1 Thaw 560",
+   "terrain": [
+    "hills",
+    "forest"
+   ],
+   "climate": "cold oceanic",
+   "population": "about 9,000 (612)",
+   "note": "Hill country around Dask Tower.",
+   "status": "canon",
+   "aliases": [],
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "free-city-calder",
+   "name": "Free City of Calder",
+   "kind": "state",
+   "rank": "Free city",
+   "continent": "westmarch",
+   "capital": "port-calder",
+   "founded": "1 Thaw 520",
+   "terrain": [
+    "coast"
+   ],
+   "climate": "cold oceanic",
+   "population": "about 14,000 (612)",
+   "note": "The port at the mouth of the Sall; its masters change in 608.",
+   "status": "canon",
+   "aliases": [],
+   "source": "World setup, 0.15"
   }
  ],
  "facts": [
@@ -705,6 +825,46 @@
    "until": null,
    "status": "decide",
    "source": "Notes, 3 Dec"
+  },
+  {
+   "id": "f-rule-salt-march",
+   "entity": "salt-march",
+   "attribute": "ruledBy",
+   "value": "house-morrow",
+   "from": "1 Thaw 548",
+   "until": null,
+   "status": "canon",
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "f-rule-lands-of-dask",
+   "entity": "lands-of-dask",
+   "attribute": "ruledBy",
+   "value": "house-dask",
+   "from": "1 Thaw 560",
+   "until": null,
+   "status": "canon",
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "f-rule-calder-state-1",
+   "entity": "free-city-calder",
+   "attribute": "ruledBy",
+   "value": "free-council",
+   "from": "1 Thaw 520",
+   "until": "1 Harvest 608",
+   "status": "canon",
+   "source": "Book 1, ch. 2"
+  },
+  {
+   "id": "f-rule-calder-state-2",
+   "entity": "free-city-calder",
+   "attribute": "ruledBy",
+   "value": "calder-guild",
+   "from": "1 Harvest 608",
+   "until": null,
+   "status": "canon",
+   "source": "Book 2, ch. 6"
   }
  ],
  "events": [
@@ -881,7 +1041,7 @@
   {
    "id": "r-heron-hall-house-morrow-partOf",
    "a": "heron-hall",
-   "b": "house-morrow",
+   "b": "salt-march",
    "kind": "partOf",
    "from": null,
    "until": null,
@@ -892,7 +1052,7 @@
   {
    "id": "r-saltmarch-house-morrow-partOf",
    "a": "saltmarch",
-   "b": "house-morrow",
+   "b": "salt-march",
    "kind": "partOf",
    "from": null,
    "until": null,
@@ -902,7 +1062,7 @@
   {
    "id": "r-grey-reach-house-morrow-partOf",
    "a": "grey-reach",
-   "b": "house-morrow",
+   "b": "salt-march",
    "kind": "partOf",
    "from": null,
    "until": null,
@@ -912,7 +1072,7 @@
   {
    "id": "r-dask-tower-house-dask-partOf",
    "a": "dask-tower",
-   "b": "house-dask",
+   "b": "lands-of-dask",
    "kind": "partOf",
    "from": null,
    "until": null,
@@ -1144,6 +1304,38 @@
      ]
     }
    ]
+  }
+ ],
+ "borders": [
+  {
+   "id": "b-salt-march-lands-of-dask",
+   "a": "salt-march",
+   "b": "lands-of-dask",
+   "kind": "land",
+   "status": "canon",
+   "note": "the moor road"
+  },
+  {
+   "id": "b-salt-march-free-city-calder",
+   "a": "salt-march",
+   "b": "free-city-calder",
+   "kind": "river",
+   "status": "canon",
+   "note": "the River Sall"
+  },
+  {
+   "id": "b-salt-march-salt-sea",
+   "a": "salt-march",
+   "b": "salt-sea",
+   "kind": "coast",
+   "status": "canon"
+  },
+  {
+   "id": "b-free-city-calder-salt-sea",
+   "a": "free-city-calder",
+   "b": "salt-sea",
+   "kind": "coast",
+   "status": "canon"
   }
  ]
 }

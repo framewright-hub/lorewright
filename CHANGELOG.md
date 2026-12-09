@@ -2,6 +2,19 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.15.0 (2026-12-09)
+
+### Geography (World setup)
+- Continents, seas and oceans, and states, each an entry in the Codex of its own kind, so search, Guardian, export and MCP see them. Geography lists them and opens a card for each; the Codex links to it.
+- A state is its own object, not a house. Its type is Kingdom, Country, Empire, Lands of…, Principality, Duchy, March, Barony, County, Republic, Free city, Confederation, Tribal lands, or your own. It has founding and end dates, a capital, a continent, terrain, climate, area and population.
+- Ruled by: a house, a group or a person rules a state from a date; a new ruler ends the old one on that day, and the list of rulers stays. The realm tree in Factions follows.
+- Terrain from a list (mountains, hills, wetlands, coast and more) or your own words; a dated Terrain fact in the Codex changes it from its date, such as a marsh drained in 640. Climate from a list.
+- Borders: land, river, mountains, coast or sea, with dates. A border is kept once and shows on both sides. Refused with a reason: a border with itself, a second open border of the same kind, a person as a side, a date the calendar cannot read.
+- Relations of a state are the Factions records (alliance, peace, tension, war, vassal of, part of), added from its card. Contains lists what lies inside it on the world date; a place can be added there.
+- Guardian, Geography does not fit: a border that begins before a state was founded or outlives it, a capital that is not a place.
+- Borders convert with the calendar like every other date.
+- In The Saltmarch Cycle: the continents Westmarch and the Ashen Reach, the Salt Sea and the Grey Ocean, and three states. The Salt March is ruled by House Morrow, the Lands of Dask by House Dask, and the Free City of Calder passes from the Free Council to the Calder Guild in 608. Heron Hall, Saltmarch and the Grey Reach now lie in the Salt March, and Dask Tower in the Lands of Dask.
+
 ## 0.14.0 (2026-12-09)
 
 ### World setup

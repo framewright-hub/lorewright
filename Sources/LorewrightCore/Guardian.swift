@@ -23,6 +23,7 @@ public struct Issue: Identifiable, Equatable, Sendable {
         case "cause-order": return "Event before its cause"
         case "family": return "Family dates do not fit"
         case "range": return "Date outside the world's range"
+        case "geography": return "Geography does not fit"
         case "ai": return "AI: worth a look"
         default: return rule
         }
@@ -53,7 +54,7 @@ public struct Guardian {
 
     public static func run(world: World, scenes: [Scene]) -> [Issue] {
         var g = Guardian(world: world, scenes: scenes)
-        g.ruleAlive(); g.ruleTwoPlaces(); g.ruleTravel(); g.ruleAge(); g.ruleRelation(); g.ruleAttribute(); g.ruleCauseOrder(); g.ruleFamily(); g.ruleRange(); g.aiNotes()
+        g.ruleAlive(); g.ruleTwoPlaces(); g.ruleTravel(); g.ruleAge(); g.ruleRelation(); g.ruleAttribute(); g.ruleCauseOrder(); g.ruleFamily(); g.ruleRange(); g.ruleGeography(); g.aiNotes()
         return g.issues
     }
 
@@ -79,6 +80,14 @@ public struct Guardian {
     }
 
     // R8: dates in a family or a bond that cannot be right (canon entries only, no scene needed)
+    /// Borders while a side did not exist, capitals that are not places (Geography, 0.15).
+    mutating func ruleGeography() {
+        var seen = Set<String>()   // a border is checked from both sides; report it once
+        for e in world.entities where e.isCanon && (Geography.kinds.contains(e.kind) || !Geography.borders(of: e.id, in: world).isEmpty) {
+            for m in Geography.problems(of: e.id, in: world) where seen.insert(m).inserted { add("geography", nil, e.id, m, attribute: String(m.prefix(40))) }
+        }
+    }
+
     /// Dates before the earliest or after the latest year set in World setup.
     mutating func ruleRange() {
         let c = world.calendar
