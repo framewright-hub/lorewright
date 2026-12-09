@@ -42,6 +42,10 @@
       "comment": "Used in CodexView.swift, FamiliesView.swift, MainView.swift, Stage1.swift",
       "extractionState": "manual"
     },
+    "Add Comment…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
     "Add Entry": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
@@ -66,6 +70,10 @@
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
+    "Add a synopsis": {
+      "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
     "Add at least two houses or groups to the Codex (kind Family or Group) to see how they stand.": {
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
@@ -76,6 +84,10 @@
     },
     "Aliases": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "All books": {
+      "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
     "All relations": {
@@ -104,6 +116,10 @@
     },
     "Atlas": {
       "comment": "Used in AtlasView.swift, LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Author": {
+      "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Author Note": {
@@ -146,6 +162,18 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Book": {
+      "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Book as EPUB…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Book as PDF…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
     "Book order": {
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
@@ -155,7 +183,7 @@
       "extractionState": "manual"
     },
     "Cancel": {
-      "comment": "Used in AIHelper.swift, AtlasView.swift, FamiliesView.swift, Features.swift, WelcomeView.swift",
+      "comment": "Used in AIHelper.swift, AtlasView.swift, FamiliesView.swift, Features.swift, WelcomeView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Canon": {
@@ -238,6 +266,14 @@
       "comment": "Used in CodexView.swift, LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Comment on the selected words (⌥⌘M)": {
+      "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Comments": {
+      "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
     "Compare": {
       "comment": "Used in Features.swift",
       "extractionState": "manual"
@@ -260,6 +296,10 @@
     },
     "Copy Sign-in Command": {
       "comment": "Used in AISettingsUI.swift",
+      "extractionState": "manual"
+    },
+    "Cork Board": {
+      "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
     "Create World": {
@@ -286,6 +326,10 @@
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
+    "Delete comment": {
+      "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
     "Delete this relation": {
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
@@ -307,7 +351,23 @@
       "extractionState": "manual"
     },
     "Draft": {
-      "comment": "Used in CodexView.swift, FamiliesView.swift, MainView.swift, WelcomeView.swift",
+      "comment": "Used in CodexView.swift, FamiliesView.swift, MainView.swift, WelcomeView.swift, WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Drag to reorder, also into another chapter. Double-click to write.": {
+      "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Drop here to put a scene\nat the end of the chapter": {
+      "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "EPUB 3 with a table of contents, for Apple Books, Kobo and most stores' upload forms.": {
+      "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Edit Synopsis…": {
+      "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
     "End the tour": {
@@ -334,8 +394,16 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Export Book…": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
     "Export GEDCOM…": {
       "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "Export…": {
+      "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Factions": {
@@ -355,7 +423,7 @@
       "extractionState": "manual"
     },
     "Final": {
-      "comment": "Used in MainView.swift",
+      "comment": "Used in MainView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Fit": {
@@ -611,7 +679,7 @@
       "extractionState": "manual"
     },
     "New Scene After": {
-      "comment": "Used in MainView.swift",
+      "comment": "Used in MainView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "New Version…": {
@@ -698,6 +766,10 @@
       "comment": "Used in Updater.swift",
       "extractionState": "manual"
     },
+    "One or two sentences: what happens and what changes. It shows on the card and in the outline, never in an export.": {
+      "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
     "Open Guardian": {
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
@@ -714,12 +786,28 @@
       "comment": "Used in AtlasView.swift, CodexView.swift, FamiliesView.swift",
       "extractionState": "manual"
     },
+    "Open in Write": {
+      "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
     "Optional. The helper answers questions about the scene you are in and checks a scene against the Codex. It reads only that scene and the Codex entries it names. Choose how it runs:": {
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
     "Other channels": {
       "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Outline": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "POV": {
+      "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Page": {
+      "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Parents": {
@@ -731,7 +819,7 @@
       "extractionState": "manual"
     },
     "Place": {
-      "comment": "Used in AtlasView.swift",
+      "comment": "Used in AtlasView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Places": {
@@ -811,7 +899,7 @@
       "extractionState": "manual"
     },
     "Revised": {
-      "comment": "Used in MainView.swift",
+      "comment": "Used in MainView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Runs": {
@@ -823,7 +911,7 @@
       "extractionState": "manual"
     },
     "Save": {
-      "comment": "Used in AISettingsUI.swift, Stage1.swift",
+      "comment": "Used in AISettingsUI.swift, Stage1.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Save Now": {
@@ -851,7 +939,7 @@
       "extractionState": "manual"
     },
     "Scene": {
-      "comment": "Used in MainView.swift",
+      "comment": "Used in MainView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Scene title": {
@@ -872,6 +960,10 @@
     },
     "Search…": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Select words and press ⌥⌘M to leave yourself a note on them. Comments never go into an export.": {
+      "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Send": {
@@ -947,11 +1039,15 @@
       "extractionState": "manual"
     },
     "Status": {
-      "comment": "Used in FamiliesView.swift, WelcomeView.swift",
+      "comment": "Used in FamiliesView.swift, WelcomeView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Story starts in year": {
       "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Synopsis": {
+      "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Take": {
@@ -972,6 +1068,10 @@
     },
     "The answer names no Codex entry, so check it against the Codex yourself.": {
       "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "The commented words were changed or removed.": {
+      "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
     "The entry and its facts go back to that version. The current version is kept in the history.": {
@@ -1016,6 +1116,10 @@
     },
     "Turn Off": {
       "comment": "Used in AISettingsUI.swift",
+      "extractionState": "manual"
+    },
+    "Typewriter Mode": {
+      "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
     "Undo Import": {
@@ -1063,7 +1167,7 @@
       "extractionState": "manual"
     },
     "Words": {
-      "comment": "Used in Features.swift",
+      "comment": "Used in Features.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Words finds every word you type. Meaning finds passages about the same thing in other words.": {
@@ -1079,7 +1183,7 @@
       "extractionState": "manual"
     },
     "World date": {
-      "comment": "Used in MainView.swift",
+      "comment": "Used in MainView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "World order": {
@@ -1091,7 +1195,11 @@
       "extractionState": "manual"
     },
     "Write": {
-      "comment": "Used in MainView.swift",
+      "comment": "Used in LorewrightApp.swift, MainView.swift, WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Write one scene, see the whole book as index cards, or read it as an outline.": {
+      "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Write your book inside the world it happens in.": {
@@ -1104,6 +1212,10 @@
     },
     "Writing goals": {
       "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
+    "Your name as it goes on the title page": {
+      "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Your own fields: rank, colours, motto, anything. Fields that change over time belong in Facts in time.": {

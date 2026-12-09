@@ -242,6 +242,17 @@ let dipOK = world.diplomacy("house-dask", "house-morrow", on: d600)?["kind"] == 
 print("Families: GEDCOM round trip \(ged.ok ? "same" : "DIFFERENT") (\(ged.detail)), tree \(treeOK ? "ok" : "WRONG") (\(tree.count) people), diplomacy on dates \(dipOK ? "ok" : "WRONG")")
 ok = ged.ok && treeOK && dipOK && ok
 
+// Writer's workshop: book PDF, EPUB, comments anchored to a quote.
+let shop = Workshop.selftest(world: world, scenes: scenes)
+print("Workshop: \(shop.ok ? "ok" : "FAILED") (\(shop.detail))\(shop.failures.map { "; FAILED " + $0 }.joined())")
+ok = shop.ok && ok
+if let i = CommandLine.arguments.firstIndex(of: "--book-out"), i + 1 < CommandLine.arguments.count {
+    let dir = URL(fileURLWithPath: CommandLine.arguments[i + 1], isDirectory: true)
+    let b = Book.from(world: world, scenes: scenes, book: 1, author: "Lorewright Sample")
+    for f in PrintFormat.allCases { let r = try Workshop.pdf(b, format: f, to: dir.appendingPathComponent("book-\(f.rawValue).pdf")); print("  \(f.rawValue): \(r.pages) pages, chapters at \(r.chapterPages)") }
+    try Workshop.epub(b).write(to: dir.appendingPathComponent("book.epub"))
+}
+
 // Optional: run the AI questions from key.json against a real local model.
 // lw-check SampleWorld --ai ollama:llama3.2:3b   (or apple, or lmstudio:<model>)
 if let i = CommandLine.arguments.firstIndex(of: "--ai"), i + 1 < CommandLine.arguments.count {

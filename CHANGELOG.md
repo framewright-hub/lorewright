@@ -2,6 +2,18 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.7.0 (2026-12-09)
+
+### Writer's workshop
+- The Manuscript has three modes: Write, Cork Board and Outline (View menu, ⌃⌘1 to ⌃⌘3).
+- Cork Board: every scene as an index card with its synopsis (or its opening lines), status, POV, world date, word count and open comments. Drag a card to reorder it, also into another chapter or book; double-click to write.
+- Outline: the whole book as a table of scenes; type synopses straight into it.
+- Comments: select words and press ⌥⌘M (or right-click, Add Comment). The words get a brass wash in the text; the Comments card lists them, finds them again after edits, says when the words are gone, and keeps resolved ones apart. Comments are stored in comments.json and never go into an export.
+- Typewriter Mode (⌥⌘T): the line you are writing stays in the middle of the view.
+- Export Book as PDF: title page, chapters on new pages, running heads and page numbers, mirrored margins, hyphenated justified text; paperback 6 × 9 in, A5, or a standard manuscript (Times 12, double spaced).
+- Export Book as EPUB 3, with a table of contents and a title page, for Apple Books, Kobo and store upload forms.
+- Exports leave out author notes, comments and synopses, and print [[links]] as plain names; *italic* and **bold** are kept.
+
 ## 0.6.0 (2026-12-09)
 
 ### Families

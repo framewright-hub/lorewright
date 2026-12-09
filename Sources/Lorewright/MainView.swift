@@ -128,8 +128,28 @@ struct WorldDateBar: View {
 
 struct ManuscriptView: View {
     @EnvironmentObject var model: AppModel
+    @AppStorage("manuscriptMode") private var mode = ManuscriptMode.write.rawValue
 
     var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                ManuscriptModeBar(mode: $mode)
+                Spacer()
+                if mode != ManuscriptMode.write.rawValue {
+                    Text("\(model.scenes.count) scenes · \(model.totalWords) words").font(.caption).foregroundStyle(LW.text3)
+                    Button("Export Book…") { model.bookExport = "pdf" }.controlSize(.small).disabled(model.scenes.isEmpty)
+                }
+            }
+            .padding(.horizontal, 16).padding(.top, 10)
+            switch ManuscriptMode(rawValue: mode) ?? .write {
+            case .write: writer
+            case .board: CorkBoard().clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous)).padding(12)
+            case .outline: OutlineView().clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous)).padding(12)
+            }
+        }
+    }
+
+    var writer: some View {
         HStack(spacing: 12) {
             Binder().frame(width: 250)
             if let sc = model.selectedScene {
@@ -281,6 +301,7 @@ struct SceneInspector: View {
                         }
                     }
                 }
+                CommentsCard(scene: scene)
                 AIHelperCard()
                 SnapshotsCard(scene: scene)
                 let sceneIssues = model.issues.filter { $0.scene == scene.id && !$0.onPurpose }

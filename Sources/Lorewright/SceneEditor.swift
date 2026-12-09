@@ -65,9 +65,17 @@ final class LoreTextView: NSTextView {
         if let id = mentionAt?(i) ?? mentionAt?(max(0, i - 1)) { onMentionClick?(id) }
     }
 
+    var onComment: (() -> Void)?
+
     override func menu(for event: NSEvent) -> NSMenu? {
         let m = super.menu(for: event) ?? NSMenu()
         let sel = (string as NSString).substring(with: selectedRange()).trimmingCharacters(in: .whitespacesAndNewlines)
+        if !sel.isEmpty, onComment != nil {
+            let c = NSMenuItem(title: "Add Comment…", action: #selector(addComment(_:)), keyEquivalent: "")
+            c.target = self
+            m.insertItem(c, at: 0)
+            m.insertItem(.separator(), at: 1)
+        }
         if !sel.isEmpty && sel.count < 60 && !sel.contains("\n") {
             let item = NSMenuItem(title: "Add “\(sel)” to Codex as Draft", action: #selector(addDraft(_:)), keyEquivalent: "")
             item.target = self
@@ -77,6 +85,8 @@ final class LoreTextView: NSTextView {
         }
         return m
     }
+
+    @objc func addComment(_ sender: NSMenuItem) { onComment?() }
 
     @objc func addDraft(_ sender: NSMenuItem) {
         if let s = sender.representedObject as? String { onAddDraft?(s) }
@@ -196,6 +206,7 @@ struct SceneEditor: NSViewRepresentable {
             model.inspectedEntityID = id
             context.coordinator.highlightAll()
         }
+        tv.onComment = { [weak model] in model?.promptComment() }
         tv.mentionAt = { [weak coordinator = context.coordinator] i in coordinator?.mention(at: i) }
         tv.hoverCard = { [weak model] id in
             guard let model, let e = model.entity(id) else { return nil }
@@ -213,7 +224,14 @@ struct SceneEditor: NSViewRepresentable {
     func updateNSView(_ scroll: NSScrollView, context: Context) {
         let c = context.coordinator
         if c.sceneID != sceneID || c.reloadToken != model.reloadToken { c.reloadToken = model.reloadToken; c.load(sceneID) }
-        else if c.mentionVersion != model.world.entities.count { c.highlightAll() }
+        else if c.mentionVersion != model.world.entities.count || c.commentVersion != c.commentKey { c.highlightAll() }
+        let tw = UserDefaults.standard.bool(forKey: "typewriter")
+        if c.typewriter != tw {
+            c.typewriter = tw
+            scroll.automaticallyAdjustsContentInsets = false
+            scroll.contentInsets = NSEdgeInsets(top: 0, left: 0, bottom: tw ? max(200, scroll.bounds.height / 2) : 0, right: 0)
+            if tw { DispatchQueue.main.async { c.centreCaret(animated: false) } }
+        }
         if let r = model.editorScroll, let tv = c.textView, NSMaxRange(r) <= (tv.string as NSString).length {
             DispatchQueue.main.async {
                 tv.setSelectedRange(r)
@@ -231,7 +249,35 @@ struct SceneEditor: NSViewRepresentable {
         var hits: [MentionIndex.Hit] = []
         var mentionVersion = -1
         var reloadToken = 0
+        var commentVersion = 0
+        var typewriter = false
         private var pending: DispatchWorkItem?
+
+        var commentKey: Int {
+            var h = Hasher()
+            for c in model.comments where c.scene == sceneID { h.combine(c.id); h.combine(c.resolved); h.combine(c.quote) }
+            h.combine(model.commentFocus)
+            return h.finalize()
+        }
+
+        /// Typewriter mode: the line being written stays in the middle of the view.
+        func centreCaret(animated: Bool = true) {
+            guard typewriter, let tv = textView, let tlm = tv.textLayoutManager, let cs = tlm.textContentManager,
+                  let clip = tv.enclosingScrollView?.contentView else { return }
+            let caret = tv.selectedRange().location
+            guard let loc = cs.location(cs.documentRange.location, offsetBy: caret) else { return }
+            tlm.ensureLayout(for: NSTextRange(location: loc))
+            guard let frag = tlm.textLayoutFragment(for: loc) else { return }
+            let inPara = cs.offset(from: frag.rangeInElement.location, to: loc)
+            let line = frag.textLineFragments.first { NSLocationInRange(inPara, $0.characterRange) } ?? frag.textLineFragments.last
+            let y = frag.layoutFragmentFrame.minY + (line?.typographicBounds.midY ?? frag.layoutFragmentFrame.height / 2) + tv.textContainerInset.height
+            let target = max(0, y - clip.bounds.height / 2)
+            if abs(clip.bounds.origin.y - target) < 1 { return }
+            if animated {
+                NSAnimationContext.runAnimationGroup { ctx in ctx.duration = 0.12; clip.animator().setBoundsOrigin(NSPoint(x: 0, y: target)) }
+            } else { clip.setBoundsOrigin(NSPoint(x: 0, y: target)) }
+            tv.enclosingScrollView?.reflectScrolledClipView(clip)
+        }
 
         static let bodyFont: NSFont = {
             let base = NSFont.systemFont(ofSize: 17)
@@ -281,6 +327,13 @@ struct SceneEditor: NSViewRepresentable {
             tlm.removeRenderingAttribute(.backgroundColor, for: doc)
             tlm.removeRenderingAttribute(.underlineStyle, for: doc)
             tlm.removeRenderingAttribute(.underlineColor, for: doc)
+            // comments: a brass wash under the words, stronger for the one in focus
+            commentVersion = commentKey
+            for c in model.comments where c.scene == sceneID && !c.resolved {
+                guard let cr = c.range(in: s as String), let a = cs.location(doc.location, offsetBy: cr.location),
+                      let b = cs.location(a, offsetBy: cr.length), let r = NSTextRange(location: a, end: b) else { continue }
+                tlm.addRenderingAttribute(.backgroundColor, value: LW.lampNS.withAlphaComponent(model.commentFocus == c.id ? 0.5 : 0.24), for: r)
+            }
             for h in hits {
                 guard let a = cs.location(doc.location, offsetBy: h.range.location),
                       let b = cs.location(a, offsetBy: h.range.length),
@@ -303,6 +356,7 @@ struct SceneEditor: NSViewRepresentable {
 
         func textViewDidChangeSelection(_ notification: Notification) {
             if let tv = textView { model.cursorLocation = tv.selectedRange().location }
+            if typewriter && textView?.selectedRange().length == 0 { centreCaret() }
         }
 
         func textView(_ textView: NSTextView, shouldSetSpellingState value: Int, range: NSRange) -> Int {

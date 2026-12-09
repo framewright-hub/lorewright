@@ -55,6 +55,9 @@ final class AppModel: ObservableObject {
     @Published var newEntryName = ""
     @Published var editorScroll: NSRange?
     @Published var reloadToken = 0
+    @Published var comments: [SceneComment] = []
+    @Published var commentFocus: String?
+    @Published var bookExport: String?
     @Published var searchText = ""
     @Published var showBackups = false
     @Published var compareSnapshot: URL?
@@ -87,6 +90,7 @@ final class AppModel: ObservableObject {
             selectedEntityID = world.entities.first?.id
             section = scenes.isEmpty ? .manuscript : section
             importBatches = s.importBatches()
+            comments = s.loadComments()
             autoBackup(reason: "on open", minAge: 3600)
             backupTimer?.invalidate()
             backupTimer = Timer.scheduledTimer(withTimeInterval: 20 * 60, repeats: true) { [weak self] _ in
@@ -595,7 +599,7 @@ extension AppModel {
 
     // MARK: scene order (MVP A1)
 
-    private func renumber(book: Int, chapter: Int, ids: [String]) {
+    func renumber(book: Int, chapter: Int, ids: [String]) {
         for (n, id) in ids.enumerated() {
             guard let i = scenes.firstIndex(where: { $0.id == id }) else { continue }
             scenes[i].order = n + 1

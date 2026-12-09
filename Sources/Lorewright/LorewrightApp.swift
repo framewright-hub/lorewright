@@ -52,6 +52,9 @@ struct LorewrightApp: App {
                     Button("Manuscript as Word (.docx)…") { Exporter.manuscript(model, format: .docx) }
                     Button("Manuscript as Markdown…") { Exporter.manuscript(model, format: .markdown) }
                     Button("Whole Project (Markdown and JSON)…") { Exporter.project(model) }
+                    Divider()
+                    Button("Book as PDF…") { model.bookExport = "pdf" }.disabled(model.scenes.isEmpty)
+                    Button("Book as EPUB…") { model.bookExport = "epub" }.disabled(model.scenes.isEmpty)
                 }.disabled(model.store == nil)
                 Divider()
                 Button("Back Up Now") { model.backupNow() }.disabled(model.store == nil)
@@ -66,6 +69,8 @@ struct LorewrightApp: App {
                 Button("List") { LoreTextView.format(.list) }.keyboardShortcut("3", modifiers: [.command, .option])
                 Button("Author Note") { LoreTextView.format(.note) }.keyboardShortcut("4", modifiers: [.command, .option])
                 Divider()
+                Button("Add Comment…") { model.promptComment() }.keyboardShortcut("m", modifiers: [.command, .option]).disabled(model.selectedScene == nil)
+                Divider()
                 Button("Split Scene at Cursor") { model.splitSelectedScene() }.keyboardShortcut("k", modifiers: [.command, .option]).disabled(model.selectedScene == nil)
                 Button("Merge with Next Scene") { if let id = model.selectedSceneID { model.mergeWithNext(id) } }.disabled(model.selectedScene == nil)
                 Button("Move Scene Up") { if let id = model.selectedSceneID { model.move(scene: id, by: -1) } }.keyboardShortcut(.upArrow, modifiers: [.command, .option]).disabled(model.selectedScene == nil)
@@ -73,6 +78,11 @@ struct LorewrightApp: App {
             }
             CommandGroup(after: .sidebar) {
                 Toggle("Show All Sections", isOn: Binding(get: { model.showAllSections }, set: { model.showAllSections = $0 }))
+                Divider()
+                Button("Write") { model.section = .manuscript; UserDefaults.standard.set(ManuscriptMode.write.rawValue, forKey: "manuscriptMode") }.keyboardShortcut("1", modifiers: [.command, .control])
+                Button("Cork Board") { model.section = .manuscript; UserDefaults.standard.set(ManuscriptMode.board.rawValue, forKey: "manuscriptMode") }.keyboardShortcut("2", modifiers: [.command, .control])
+                Button("Outline") { model.section = .manuscript; UserDefaults.standard.set(ManuscriptMode.outline.rawValue, forKey: "manuscriptMode") }.keyboardShortcut("3", modifiers: [.command, .control])
+                Toggle("Typewriter Mode", isOn: Binding(get: { UserDefaults.standard.bool(forKey: "typewriter") }, set: { UserDefaults.standard.set($0, forKey: "typewriter"); model.objectWillChange.send() })).keyboardShortcut("t", modifiers: [.command, .option])
             }
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates…") { SettingsNav.open(.general); Updater.shared.check(manual: true) }
@@ -159,6 +169,7 @@ struct RootView: View {
             if let s = arg("--section"), let sec = Section.allCases.first(where: { $0.rawValue.lowercased().hasPrefix(s.lowercased()) }) { model.section = sec }
             if let e = arg("--entity") { model.selectedEntityID = e; model.inspectedEntityID = e }
             if let sc = arg("--scene") { model.select(scene: sc) }
+            if let mv = arg("--move-scene") { let p = mv.split(separator: ">").map(String.init); if p.count == 2, let t = model.scenes.first(where: { $0.id == p[1] }) { model.moveScene(p[0], before: t.id, book: t.book, chapter: t.chapter) } }
             if let t = arg("--tour"), let i = Int(t) { model.tourGo(i - 1) }
             if let q = arg("--search") { model.section = .search; model.searchText = q }
             if a.contains("--backups") { model.showBackups = true }
@@ -235,6 +246,7 @@ struct RootView: View {
         .sheet(isPresented: $model.showNewWorld) { NewWorldSheet() }
         .sheet(isPresented: $model.showNewEntry) { NewEntrySheet() }
         .sheet(isPresented: $model.showBackups) { BackupsSheet() }
+        .sheet(item: Binding(get: { model.bookExport.map(CorkBoard.Ident.init) }, set: { model.bookExport = $0?.id })) { BookExportSheet(format: $0.id) }
         .sheet(item: Binding(get: { model.aiPreview.map { IdentifiedRequest(r: $0) } }, set: { if $0 == nil { model.aiPreview = nil } })) { AIPreviewSheet(r: $0.r) }
         .sheet(item: $model.aiResult) { AIAnswerSheet(r: $0) }
         .sheet(item: $model.aiFlags) { FlagsSheet(r: $0) }
