@@ -2,6 +2,13 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.7.1 (2026-12-09)
+
+- Worlds in the sidebar: the open world sits above Write; click it to switch to another world in a popover, without going back to the start screen. The section you were in stays open.
+- The sample world has a drawn map of the Saltmarch in the Atlas, with every place pinned and to scale.
+- The sample world shows the workshop: every scene has a synopsis for the Cork Board and the Outline, and three comments (one resolved) sit in the text.
+- A sample world copied by an earlier version gains the map and the comments the next time you open it.
+
 ## 0.7.0 (2026-12-09)
 
 ### Writer's workshop

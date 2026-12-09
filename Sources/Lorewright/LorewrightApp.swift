@@ -172,6 +172,8 @@ struct RootView: View {
             if let mv = arg("--move-scene") { let p = mv.split(separator: ">").map(String.init); if p.count == 2, let t = model.scenes.first(where: { $0.id == p[1] }) { model.moveScene(p[0], before: t.id, book: t.book, chapter: t.chapter) } }
             if let t = arg("--tour"), let i = Int(t) { model.tourGo(i - 1) }
             if let q = arg("--search") { model.section = .search; model.searchText = q }
+            if a.contains("--worlds") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { model.showWorlds = true } }
+            if let w = arg("--switch-world") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { model.switchWorld(to: URL(fileURLWithPath: w)) } }
             if a.contains("--backups") { model.showBackups = true }
             if let f = arg("--edit-test") {
                 // Edits the selected scene the way typing would (snapshot first), then opens the comparison.

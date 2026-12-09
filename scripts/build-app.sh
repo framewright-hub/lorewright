@@ -2,7 +2,7 @@
 # Builds dist/Lorewright.app (release, ad hoc signed, Hardened Runtime) with the sample world inside.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.7.0}"
+VERSION="${VERSION:-0.7.1}"
 swift build -c release --product Lorewright
 swift build -c release --product lw-check
 APP=dist/Lorewright.app
@@ -19,7 +19,7 @@ iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 
 # sample world (without the answer key and the test oracle)
 mkdir -p "$APP/Contents/Resources/SampleWorld"
-cp -R SampleWorld/world.json SampleWorld/manuscript SampleWorld/notes-import.md SampleWorld/README.md "$APP/Contents/Resources/SampleWorld/"
+cp -R SampleWorld/world.json SampleWorld/manuscript SampleWorld/comments.json SampleWorld/maps SampleWorld/notes-import.md SampleWorld/README.md "$APP/Contents/Resources/SampleWorld/"
 
 # String Catalog (English source, ready for translations) and licence
 xcrun xcstringstool compile Resources/Localizable.xcstrings --output-directory "$APP/Contents/Resources" >/dev/null

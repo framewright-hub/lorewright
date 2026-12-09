@@ -1,0 +1,29 @@
+[
+  {
+    "created": "2026-12-09T09:00:00Z",
+    "id": "sample-c1",
+    "location": 137,
+    "quote": "painted a grey heron standing in grey water",
+    "resolved": false,
+    "scene": "b1-c01-s1",
+    "text": "Echo this image in the last chapter of Book 2."
+  },
+  {
+    "created": "2026-12-09T09:05:00Z",
+    "id": "sample-c2",
+    "location": 409,
+    "quote": "with two men and four horses",
+    "resolved": false,
+    "scene": "b2-c06-s1",
+    "text": "Is the Grey Reach passable in the week of the long dark? Ask the Guardian."
+  },
+  {
+    "created": "2026-12-09T09:10:00Z",
+    "id": "sample-c3",
+    "location": 172,
+    "quote": "the habit had outlived him by eleven years",
+    "resolved": true,
+    "scene": "b2-c07-s2",
+    "text": "Aldric died in 601; in Thaw 612 that is eleven years. Checked."
+  }
+]

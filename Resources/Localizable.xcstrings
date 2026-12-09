@@ -782,6 +782,10 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Open a World…": {
+      "comment": "Used in WorldSwitcher.swift",
+      "extractionState": "manual"
+    },
     "Open in Codex": {
       "comment": "Used in AtlasView.swift, CodexView.swift, FamiliesView.swift",
       "extractionState": "manual"
@@ -1038,12 +1042,20 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Start a New World…": {
+      "comment": "Used in WorldSwitcher.swift",
+      "extractionState": "manual"
+    },
     "Status": {
       "comment": "Used in FamiliesView.swift, WelcomeView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Story starts in year": {
       "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Switch to another world": {
+      "comment": "Used in WorldSwitcher.swift",
       "extractionState": "manual"
     },
     "Synopsis": {
@@ -1188,6 +1200,10 @@
     },
     "World order": {
       "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Worlds": {
+      "comment": "Used in WorldSwitcher.swift",
       "extractionState": "manual"
     },
     "Worlds you open appear here.": {

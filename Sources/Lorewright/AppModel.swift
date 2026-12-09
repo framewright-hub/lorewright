@@ -57,6 +57,7 @@ final class AppModel: ObservableObject {
     @Published var reloadToken = 0
     @Published var comments: [SceneComment] = []
     @Published var commentFocus: String?
+    @Published var showWorlds = false
     @Published var bookExport: String?
     @Published var searchText = ""
     @Published var showBackups = false
@@ -141,6 +142,13 @@ final class AppModel: ObservableObject {
             if var mine = try? a.loadWorld(), let theirs = try? b.loadWorld() {
                 var changed = false
                 for k in ["relations"] where mine.raw[k] == nil && theirs.raw[k] != nil { mine.raw[k] = theirs.raw[k]; changed = true }
+                // The map came in 0.7.1: copy its files along with the entry.
+                if mine.maps.isEmpty, !theirs.maps.isEmpty, (try? fm.copyItem(at: src.appendingPathComponent("maps"), to: dst.appendingPathComponent("maps"))) != nil {
+                    mine.maps = theirs.maps; changed = true
+                }
+                // Comments came in 0.7.0 with the workshop; the sample shows three.
+                let c = dst.appendingPathComponent("comments.json")
+                if !fm.fileExists(atPath: c.path) { try? fm.copyItem(at: src.appendingPathComponent("comments.json"), to: c) }
                 if changed { try? a.save(world: mine) }
             }
         }

@@ -48,6 +48,8 @@ struct Sidebar: View {
                 }
             }.padding(.horizontal, 14).padding(.top, 8).padding(.bottom, 12)
 
+            WorldsSection()
+
             List(selection: Binding(get: { model.section }, set: { if let s = $0 { model.section = s } })) {
                 SwiftUI.Section("Write") {
                     if model.isVisible(.manuscript) { row(.manuscript, badge: model.scenes.count) }
