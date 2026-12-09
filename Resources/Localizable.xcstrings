@@ -7,7 +7,7 @@
       "extractionState": "manual"
     },
     "14 Thaw 612": {
-      "comment": "Used in MainView.swift",
+      "comment": "Used in MainView.swift, PublishViews.swift",
       "extractionState": "manual"
     },
     "A fact holds from a date until a date. The card on the right shows what is true on the world date.": {
@@ -118,6 +118,10 @@
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
+    "Ask about your world in the chat you already use. Claude Desktop, the ChatGPT app and Codex can call Lorewright as a tool (MCP): search the world, read an entry, see who is alive and what is true on a world date, read the timeline. The tools only read; nothing in the world changes. Only what a tool returns goes to that app, and a world marked confidential answers nothing.": {
+      "comment": "Used in PublishViews.swift",
+      "extractionState": "manual"
+    },
     "Asks the model about each sentence that names a Codex entry, with only those entries. Findings wait for your decision.": {
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
@@ -127,7 +131,7 @@
       "extractionState": "manual"
     },
     "Author": {
-      "comment": "Used in WorkshopViews.swift",
+      "comment": "Used in PublishViews.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Author Note": {
@@ -191,11 +195,15 @@
       "extractionState": "manual"
     },
     "Cancel": {
-      "comment": "Used in AIHelper.swift, AtlasView.swift, FamiliesView.swift, Features.swift, WelcomeView.swift, WorkshopViews.swift",
+      "comment": "Used in AIHelper.swift, AtlasView.swift, FamiliesView.swift, Features.swift, PublishViews.swift, WelcomeView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Canon": {
       "comment": "Used in CodexView.swift, FamiliesView.swift, WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "ChatGPT app and Codex, in ~/.codex/config.toml:": {
+      "comment": "Used in PublishViews.swift",
       "extractionState": "manual"
     },
     "Check": {
@@ -252,6 +260,18 @@
     },
     "Choose…": {
       "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "Claude & ChatGPT": {
+      "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
+    "Claude Desktop, inside \"mcpServers\" in claude_desktop_config.json:": {
+      "comment": "Used in PublishViews.swift",
+      "extractionState": "manual"
+    },
+    "Claude and ChatGPT": {
+      "comment": "Used in PublishViews.swift",
       "extractionState": "manual"
     },
     "Clear": {
@@ -451,7 +471,7 @@
       "extractionState": "manual"
     },
     "Format": {
-      "comment": "Used in LorewrightApp.swift",
+      "comment": "Used in LorewrightApp.swift, PublishViews.swift",
       "extractionState": "manual"
     },
     "From": {
@@ -460,6 +480,14 @@
     },
     "Full copies of the Codex and the manuscript, kept inside the world folder. Lorewright makes one when you open a world, every 20 minutes while you write and when you close it. It keeps the 10 newest, one a day for two weeks and one a week for two months.": {
       "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Game Engine JSON…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Game engine, JSON": {
+      "comment": "Used in PublishViews.swift",
       "extractionState": "manual"
     },
     "General": {
@@ -524,6 +552,10 @@
     },
     "In the manuscript": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Include drafts and entries to decide": {
+      "comment": "Used in PublishViews.swift",
       "extractionState": "manual"
     },
     "It Is on Purpose": {
@@ -640,6 +672,10 @@
     },
     "Move Down": {
       "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Move Lorewright to the Applications folder first, so the connection keeps working after updates.": {
+      "comment": "Used in PublishViews.swift",
       "extractionState": "manual"
     },
     "Move Pin": {
@@ -766,6 +802,10 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
+    "Not a date of this world.": {
+      "comment": "Used in PublishViews.swift",
+      "extractionState": "manual"
+    },
     "Not mentioned yet.": {
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
@@ -800,6 +840,10 @@
     },
     "One or two sentences: what happens and what changes. It shows on the card and in the outline, never in an export.": {
       "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Only what the reader knows by a world date": {
+      "comment": "Used in PublishViews.swift",
       "extractionState": "manual"
     },
     "Open Guardian": {
@@ -876,6 +920,14 @@
     },
     "Privacy Center": {
       "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Publish World": {
+      "comment": "Used in LorewrightApp.swift, PublishViews.swift",
+      "extractionState": "manual"
+    },
+    "Publish…": {
+      "comment": "Used in PublishViews.swift",
       "extractionState": "manual"
     },
     "Quote": {
@@ -1016,6 +1068,22 @@
     },
     "Sent out": {
       "comment": "Used in AISettingsUI.swift",
+      "extractionState": "manual"
+    },
+    "Series Bible as EPUB…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Series Bible as PDF…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Series Bible, EPUB": {
+      "comment": "Used in PublishViews.swift",
+      "extractionState": "manual"
+    },
+    "Series Bible, PDF": {
+      "comment": "Used in PublishViews.swift",
       "extractionState": "manual"
     },
     "Server address": {
@@ -1218,12 +1286,24 @@
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
+    "Which world": {
+      "comment": "Used in PublishViews.swift",
+      "extractionState": "manual"
+    },
     "Who is present in this scene. The Guardian checks them against the world date.": {
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
     "Whole Project (Markdown and JSON)…": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Wiki (Web Pages)…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Wiki, a folder of web pages": {
+      "comment": "Used in PublishViews.swift",
       "extractionState": "manual"
     },
     "With": {
@@ -1247,7 +1327,7 @@
       "extractionState": "manual"
     },
     "World date": {
-      "comment": "Used in MainView.swift, WorkshopViews.swift",
+      "comment": "Used in MainView.swift, PublishViews.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "World order": {
@@ -1283,7 +1363,7 @@
       "extractionState": "manual"
     },
     "Your name as it goes on the title page": {
-      "comment": "Used in WorkshopViews.swift",
+      "comment": "Used in PublishViews.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Your own fields: rank, colours, motto, anything. Fields that change over time belong in Facts in time.": {

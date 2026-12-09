@@ -42,7 +42,7 @@ struct AppearanceToggle: View {
 
 // MARK: - Settings window (Lorewright › Settings…, ⌘,)
 
-enum SettingsTab: String { case general, ai, privacy }
+enum SettingsTab: String { case general, ai, connect, privacy }
 
 /// Settings live in the main window, opened from the bottom of the sidebar (as in Passage) or with Command-comma.
 struct SettingsPage: View {
@@ -53,13 +53,15 @@ struct SettingsPage: View {
             Picker("", selection: $tab) {
                 Text("General").tag(SettingsTab.general.rawValue)
                 Text("AI Helper").tag(SettingsTab.ai.rawValue)
+                Text("Claude & ChatGPT").tag(SettingsTab.connect.rawValue)
                 Text("Privacy").tag(SettingsTab.privacy.rawValue)
             }
-            .pickerStyle(.segmented).labelsHidden().frame(width: 360)
+            .pickerStyle(.segmented).labelsHidden().frame(width: 480)
             .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 4)
             switch SettingsTab(rawValue: tab) ?? .general {
             case .general: GeneralSettings()
             case .ai: AIHelperSettings()
+            case .connect: IntegrationsSettings()
             case .privacy: PrivacyView()
             }
         }

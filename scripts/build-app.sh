@@ -2,12 +2,14 @@
 # Builds dist/Lorewright.app (release, ad hoc signed, Hardened Runtime) with the sample world inside.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.8.0}"
+VERSION="${VERSION:-0.9.0}"
 swift build -c release --product Lorewright
 swift build -c release --product lw-check
+swift build -c release --product lorewright-mcp
 APP=dist/Lorewright.app
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/release/Lorewright "$APP/Contents/MacOS/Lorewright"
+cp .build/release/lorewright-mcp "$APP/Contents/MacOS/lorewright-mcp"   # read-only MCP helper for Claude and ChatGPT
 
 # icon
 ICONSET=$(mktemp -d)/AppIcon.iconset; mkdir -p "$ICONSET"
@@ -46,6 +48,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 
+codesign --force --options runtime --timestamp=none -s - "$APP/Contents/MacOS/lorewright-mcp"
 codesign --force --options runtime --timestamp=none -s - "$APP"
 codesign --verify --strict "$APP" && echo "Built $APP ($VERSION)"
 

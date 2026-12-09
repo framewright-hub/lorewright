@@ -61,6 +61,7 @@ final class AppModel: ObservableObject {
     @Published var commentFocus: String?
     @Published var showWorlds = false
     @Published var bookExport: String?
+    @Published var publishFormat: String?
     @Published var searchText = ""
     @Published var showBackups = false
     @Published var compareSnapshot: URL?

@@ -1,12 +1,12 @@
-# Lorewright 0.8.0
+# Lorewright 0.9.0
 
 A macOS app for writers of long fiction: the manuscript and the world it happens in, in one place. Everything stays on this Mac. The only requests that can leave it are the update check and the AI Helper when you choose your ChatGPT or Claude plan or an API key; both are off until you turn them on, and a confidential project never leaves this Mac.
 
 ## Run it
 
 1. **Installed copy:** `~/Applications/Lorewright.app` (open it from Finder or Spotlight).
-2. **Disk image:** `dist/Lorewright-0.8.0.dmg`, drag the app to Applications.
-3. **Zip:** `dist/Lorewright-0.8.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
+2. **Disk image:** `dist/Lorewright-0.9.0.dmg`, drag the app to Applications.
+3. **Zip:** `dist/Lorewright-0.9.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
 4. **From source:** `scripts/build-app.sh` builds `dist/Lorewright.app` (release, ad hoc signature, Hardened Runtime).
 
 The app is not notarized. If macOS refuses to open a downloaded copy, right click the app and choose Open.
@@ -24,6 +24,7 @@ Requires macOS 14 or later (built for the host architecture).
 - **Factions:** a matrix of houses and groups (alliance, peace, tension, war, vassal) that follows the world date, the history of each pair, and the state of the world on that date: who rules what and who no longer exists.
 - **Writer's workshop:** the manuscript as a cork board of index cards (drag to reorder, also between chapters) or as an outline with synopses, POV, world date, place and status; comments anchored to the words they are about; typewriter mode; book export as a print PDF (6 × 9 in, A5, or standard manuscript) and as EPUB 3.
 - **Guardian:** seven continuity rules (alive, two places, travel, age, relation, changed facts, cause before effect) in the editor's margin while you write, reports per chapter, book or manuscript, “It Is on Purpose” remembered, an AI check of a scene or chapter on request, names found in English and in inflected Polish.
+- **Publishing:** a series bible as PDF or EPUB, a static wiki and JSON for game engines, each stopping at a world date if you like; a read-only MCP server so Claude Desktop, the ChatGPT app and Codex can answer questions about your world.
 - **Import:** Scrivener projects (.scriv), Word, RTF, Markdown and text as a new book. Notes (Markdown, text, Word, PDF) feed the Import Inbox, which proposes names found with Apple's on-device language tools.
 - **Export:** manuscript as Word or Markdown, whole project as plain files.
 - **Parts, goals and custom fields:** parts inside books, words a day and per scene, your own fields on Codex entries.

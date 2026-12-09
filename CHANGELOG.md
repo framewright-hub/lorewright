@@ -2,6 +2,15 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.9.0 (2026-12-09)
+
+### Publishing and integrations, stage 4 part 1
+- Publish World (File › Publish World): a series bible as PDF or EPUB for an editor, a translator or a co-writer, with every entry, its facts, dates and sources, the timeline, the relations between houses, and where each entry first appears in the manuscript.
+- A static wiki: a folder of plain web pages, one per entry, with a timeline. No script and nothing loaded from elsewhere; it opens from disk or any web host, and Lorewright uploads nothing.
+- Game engine JSON: entries, facts as states with start and end days, events, relations and the calendar, with days as whole numbers.
+- Every export can stop at a world date, so a reader of Book 1 does not learn what happens in Book 2, and can leave drafts out.
+- Claude and ChatGPT (Settings › Claude & ChatGPT): add Lorewright to Claude Desktop, the ChatGPT app or Codex and ask about your world in the chat you already use. Five read-only tools: list worlds, search the world, read an entry (with age and state on a date), the world on a date, and the timeline. A world marked confidential answers nothing.
+
 ## 0.8.0 (2026-12-09)
 
 ### Guardian, stage 3

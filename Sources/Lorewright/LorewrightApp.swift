@@ -56,6 +56,12 @@ struct LorewrightApp: App {
                     Button("Book as PDF…") { model.bookExport = "pdf" }.disabled(model.scenes.isEmpty)
                     Button("Book as EPUB…") { model.bookExport = "epub" }.disabled(model.scenes.isEmpty)
                 }.disabled(model.store == nil)
+                Menu("Publish World") {
+                    Button("Series Bible as PDF…") { model.publishFormat = "bible-pdf" }
+                    Button("Series Bible as EPUB…") { model.publishFormat = "bible-epub" }
+                    Button("Wiki (Web Pages)…") { model.publishFormat = "wiki" }
+                    Button("Game Engine JSON…") { model.publishFormat = "game" }
+                }.disabled(model.store == nil)
                 Divider()
                 Button("Back Up Now") { model.backupNow() }.disabled(model.store == nil)
                 Button("Backups…") { model.showBackups = true }.disabled(model.store == nil)
@@ -187,6 +193,7 @@ struct RootView: View {
                     else { model.decide(item, st); model.select(scene: "b2-c06-s1"); model.section = .manuscript }
                 }
             }
+            if let f = arg("--publish") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { model.publishFormat = f } }
             if a.contains("--worlds") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { model.showWorlds = true } }
             if let w = arg("--switch-world") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { model.switchWorld(to: URL(fileURLWithPath: w)) } }
             if a.contains("--backups") { model.showBackups = true }
@@ -264,6 +271,7 @@ struct RootView: View {
         .sheet(isPresented: $model.showNewEntry) { NewEntrySheet() }
         .sheet(isPresented: $model.showBackups) { BackupsSheet() }
         .sheet(item: Binding(get: { model.bookExport.map(CorkBoard.Ident.init) }, set: { model.bookExport = $0?.id })) { BookExportSheet(format: $0.id) }
+        .sheet(item: Binding(get: { model.publishFormat.map(CorkBoard.Ident.init) }, set: { model.publishFormat = $0?.id })) { PublishSheet(format: $0.id) }
         .sheet(item: Binding(get: { model.aiPreview.map { IdentifiedRequest(r: $0) } }, set: { if $0 == nil { model.aiPreview = nil } })) { AIPreviewSheet(r: $0.r) }
         .sheet(item: $model.aiResult) { AIAnswerSheet(r: $0) }
         .sheet(item: $model.aiFlags) { FlagsSheet(r: $0) }

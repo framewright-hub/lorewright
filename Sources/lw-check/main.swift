@@ -315,6 +315,67 @@ print(String(format: "Mentions corpus: %@ (English precision %.2f recall %.2f; P
              mentionsOK ? "ok" : "BELOW THRESHOLD", en.p, en.r, pl.p, pl.r, plAsEN.r, langOK ? "right" : "WRONG") + (en.misses + pl.misses).map { "; " + $0 }.joined())
 ok = mentionsOK && ok
 
+// Stage 4: series bible, static wiki, game JSON and the MCP tools, all from one spoiler-aware view.
+do {
+    var fails: [String] = []
+    let all = WorldView(world: world, scenes: scenes)
+    let early = WorldView(world: world, scenes: scenes, options: PublishOptions(asOf: world.calendar.day("1 Rains 600")))
+    let bibleAll = SeriesBible.book(all, author: "Test")
+    let bibleEarly = SeriesBible.book(early, author: "Test")
+    let textAll = bibleAll.chapters.flatMap(\.scenes).joined(), textEarly = bibleEarly.chapters.flatMap(\.scenes).joined()
+    if !textAll.contains("died 3 Bloom 601") { fails.append("bible misses Bren's death") }
+    if textEarly.contains("died 3 Bloom 601") || textEarly.contains("Bren Morrow drowns") { fails.append("bible before 600 shows Bren's death") }
+    if textEarly.contains("betrothed") { fails.append("bible before 600 shows the betrothal of 607") }
+    if textAll.contains("heron-hall") { fails.append("fact values show ids instead of names") }
+    let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("lw-publish-\(getpid())")
+    try? FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+    let pdf = try Workshop.pdf(bibleAll, format: .trade, to: tmp.appendingPathComponent("bible.pdf"))
+    let epub = StoredZip.read(Workshop.epub(bibleAll))
+    if pdf.pages < 4 || epub.isEmpty { fails.append("bible PDF \(pdf.pages) pages, EPUB \(epub.count) files") }
+    let wiki = StaticWiki.files(all)
+    let pages = wiki.filter { $0.path.hasPrefix("e/") }.count
+    let html = wiki.map { String(decoding: $0.data, as: UTF8.self) }.joined()
+    if pages != all.entries.count { fails.append("wiki has \(pages) entry pages for \(all.entries.count) entries") }
+    if html.contains("<script") || html.contains("http://") || html.contains("https://") { fails.append("wiki loads something from elsewhere") }
+    let links = html.components(separatedBy: "href=\"").dropFirst().map { String($0.prefix { $0 != "\"" }) }
+    let paths = Set(wiki.map(\.path))
+    let broken = links.filter { l in !paths.contains(l.replacingOccurrences(of: "../", with: "")) && !paths.contains("e/" + l) }
+    if !broken.isEmpty { fails.append("wiki broken links: \(Set(broken).prefix(3))") }
+    let game = try JSONSerialization.jsonObject(with: GameExport.json(all)) as? [String: Any] ?? [:]
+    let ents = game["entities"] as? [[String: Any]] ?? []
+    let bren = ents.first { $0["id"] as? String == "bren-morrow" }
+    if ents.count != all.entries.count || ((bren?["died"] as? [String: Any])?["day"] as? Int) != world.calendar.day("3 Bloom 601") { fails.append("game JSON entities or days wrong") }
+    // MCP tools on this world, then on a confidential copy
+    let mcp = WorldMCP(version: "test", worlds: { [store.url] })
+    let entry = try mcp.call("get_entry", ["entry": "the Heron", "date": "14 Thaw 612"])
+    if !entry.contains("Ilvane Morrow") || !entry.contains("24 on 14 Thaw 612") || !entry.contains("Heron Hall") { fails.append("MCP get_entry: \(entry.prefix(80))") }
+    let state = try mcp.call("world_state_at", ["date": "1 Rains 602", "kind": "person"])
+    if state.contains("- Bren Morrow") || !state.contains("Dead by then: ") { fails.append("MCP world_state_at lists Bren alive in 602") }
+    if !(try mcp.call("search_world", ["query": "grey wax"])).contains("scene b1-c01-s1") { fails.append("MCP search misses the grey wax") }
+    for bad in [("run_shell", [String: Any]()), ("get_entry", ["entry": "Ilvane", "date": "32 Nowhere"])] {
+        do { _ = try mcp.call(bad.0, bad.1); fails.append("MCP accepted \(bad.0)") } catch let e as WorldMCP.RPCError where e.code == -32602 {} catch { fails.append("MCP \(bad.0): \(error)") }
+    }
+    let conf = tmp.appendingPathComponent("Secret.lorewright")
+    try? FileManager.default.createDirectory(at: conf, withIntermediateDirectories: true)
+    var cw = world; cw.raw["confidential"] = .bool(true)
+    try cw.encoded().write(to: conf.appendingPathComponent("world.json"))
+    do { _ = try WorldMCP(version: "test", worlds: { [conf] }).call("search_world", ["query": "Ilvane"]); fails.append("MCP read a confidential world") } catch {}
+    if let i = CommandLine.arguments.firstIndex(of: "--publish-out"), i + 1 < CommandLine.arguments.count {
+        let out = URL(fileURLWithPath: CommandLine.arguments[i + 1])
+        for f in wiki {
+            let u = out.appendingPathComponent("wiki").appendingPathComponent(f.path)
+            try? FileManager.default.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try f.data.write(to: u)
+        }
+        try FileManager.default.copyItem(at: tmp.appendingPathComponent("bible.pdf"), to: out.appendingPathComponent("bible.pdf"))
+        try GameExport.json(all).write(to: out.appendingPathComponent("world-game.json"))
+    }
+    try? FileManager.default.removeItem(at: tmp)
+    let pubOK = fails.isEmpty
+    print("Publish: \(pubOK ? "ok" : "WRONG") (bible \(bibleAll.chapters.count) sections, \(pdf.pages) PDF pages, spoilers hidden before 600; wiki \(wiki.count) files; game JSON \(ents.count) entries; MCP 5 tools, bad input and confidential refused)" + fails.map { "; " + $0 }.joined())
+    ok = pubOK && ok
+}
+
 // Optional: run the AI questions from key.json against a real local model.
 // lw-check SampleWorld --ai ollama:llama3.2:3b   (or apple, or lmstudio:<model>)
 if let i = CommandLine.arguments.firstIndex(of: "--ai"), i + 1 < CommandLine.arguments.count {
