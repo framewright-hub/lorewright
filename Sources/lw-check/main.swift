@@ -611,11 +611,11 @@ do {
     let sc = try store.loadScenes()
     let cal = w.calendar
     func d(_ t: String) -> Int { cal.day(t)! }
-    check(Geography.entries("continent", in: w).count == 2 && Geography.entries("sea", in: w).count == 2 && Geography.entries("state", in: w).count == 3, "sample geography")
+    check(Geography.entries("continent", in: w).count == 2 && Geography.entries("sea", in: w).count == 2 && Geography.entries("state", in: w).count == 4, "sample geography")
     check(Geography.borders(of: "salt-march", in: w).count == 3 && Geography.borders(of: "lands-of-dask", in: w).map { Geography.other($0, than: "lands-of-dask") } == ["salt-march"], "borders on both sides")
     check(Geography.ruler(of: "free-city-calder", on: d("1 Thaw 600"), in: w)?["value"] == "free-council" && Geography.ruler(of: "free-city-calder", on: d("14 Thaw 612"), in: w)?["value"] == "calder-guild", "rulers over time")
     check(Set(Geography.contents(of: "salt-march", on: d("14 Thaw 612"), in: w)) == ["heron-hall", "saltmarch", "grey-reach"], "contents of a state")
-    check(Geography.on(continent: "westmarch", in: w).filter { $0.kind == "state" }.count == 3, "states on a continent")
+    check(Geography.on(continent: "westmarch", in: w).filter { $0.kind == "state" }.count == 4, "states on a continent")
     func refused(_ f: () throws -> Void) -> Bool { do { try f(); return false } catch { return true } }
     check(refused { try Geography.addBorder("salt-march", "salt-march", kind: .land, in: &w) }, "border with itself refused")
     check(refused { try Geography.addBorder("lands-of-dask", "salt-march", kind: .land, in: &w) }, "second open border refused")
@@ -642,6 +642,65 @@ do {
     if !geoOK { ok = false }
     print("Geography: \(geoOK ? "ok" : "WRONG") (continents, seas, states, borders on both sides, refusals, rulers over time, terrain on dates, \(geoIssues.count) findings for a state that ended)" + fails.map { "; " + $0 }.joined())
 } catch { print("Geography: WRONG (\(error))"); ok = false }
+
+// 0.16 History: chronicles, filters by kind and object, changes of realm that write relations and can be undone.
+do {
+    var fails: [String] = []
+    func check(_ c: Bool, _ what: String) { if !c { fails.append(what) } }
+    var w = try store.loadWorld()
+    let sc = try store.loadScenes()
+    let cal = w.calendar
+    func d(_ t: String) -> Int { cal.day(t)! }
+    func refused(_ f: () throws -> Void) -> Bool { do { try f(); return false } catch { return true } }
+    // sample: the split of Tolle and the renaming of Calder are in the chronicles of every side
+    let tolle = History.chronicle(of: "kingdom-of-tolle", in: w)
+    check(tolle.contains { $0.kind == .change && $0.source == "e-split-kingdom-of-tolle" } && !tolle.contains { $0.kind == .ending }, "split in the chronicle, end not twice")
+    check(History.chronicle(of: "lands-of-dask", in: w).contains { $0.source == "e-split-kingdom-of-tolle" && $0.detail.hasPrefix("Split from") }, "split seen from a part")
+    check(History.chronicle(of: "free-city-calder", in: w).contains { $0.source == "e-renamed-free-city-calder" }, "rename in the chronicle")
+    check(History.chronicle(of: "lands-of-dask", in: w).contains { $0.source == "e-fire" }, "event at a place inside the state")
+    check(History.chronicle(of: "free-city-calder", in: w).filter { $0.kind == .rule }.count == 3, "rulers in the chronicle")
+    // filters: by kind, by type of state, by object
+    let fs = History.kindFilters(w)
+    check(fs.contains { $0.id == "state" } && fs.contains { $0.id == "rank:Kingdom" } && fs.contains { $0.id == "continent" }, "kind filters")
+    if let k = fs.first(where: { $0.id == "rank:Kingdom" }) { check(History.entries(k, in: w).map(\.id) == ["kingdom-of-tolle"], "filter by type") }
+    let lin = History.lineage(w)
+    check(lin.spans.contains { $0.id == "kingdom-of-tolle" } && lin.links.filter { $0.from == "kingdom-of-tolle" }.count == 2, "lineage with successions")
+    let both = History.chronicle(of: ["kingdom-of-tolle", "salt-march"], in: w)
+    check(both.filter { $0.source == "e-split-kingdom-of-tolle" }.count == 1, "a shared change once in a combined chronicle")
+    // conquest: Lands of Dask under the Salt March from 1 Thaw 611, and back again on undo
+    let before = w
+    let ev = try History.record(.conquered, subjects: ["lands-of-dask"], by: "salt-march", asVassal: true, date: "1 Thaw 611", in: &w)
+    check(Realms.overlords(of: "dask-tower", in: w, on: d("14 Thaw 612")).starts(with: ["lands-of-dask", "salt-march"]), "conquest in the realm tree")
+    check(Realms.overlords(of: "dask-tower", in: w, on: d("1 Thaw 610")) == ["lands-of-dask", "house-dask"], "the past stays")
+    History.undo(ev, in: &w)
+    check(w.relations.count == before.relations.count && w.events.count == before.events.count, "undo of a conquest")
+    // merger: two realms end, one begins, successions written
+    let m = try History.record(.merged, subjects: ["salt-march", "lands-of-dask"], results: ["free-city-calder"], date: "1 Thaw 612", in: &w)
+    check(w.entity("salt-march")?["ended"] == "1 Thaw 612" && w.entity("lands-of-dask")?["ended"] == "1 Thaw 612", "merger ends both")
+    check(Geography.ruler(of: "salt-march", on: d("14 Thaw 612"), in: w) == nil && Geography.ruler(of: "salt-march", on: d("1 Thaw 611"), in: w) != nil, "ruler ends with the realm")
+    History.undo(m, in: &w)
+    check(w.entity("salt-march")?["ended"] == nil && Geography.ruler(of: "salt-march", on: d("14 Thaw 612"), in: w) != nil, "undo of a merger")
+    // rename and undo
+    let r = try History.record(.renamed, subjects: ["lands-of-dask"], newName: "Daskmoor", date: "1 Thaw 610", in: &w)
+    check(w.entity("lands-of-dask")?.name == "Daskmoor" && w.entity("lands-of-dask")!.aliases.contains("Lands of Dask"), "rename")
+    History.undo(r, in: &w)
+    check(w.entity("lands-of-dask")?.name == "Lands of Dask" && !w.entity("lands-of-dask")!.aliases.contains("Lands of Dask"), "undo of a rename")
+    // refusals
+    check(refused { try History.record(.conquered, subjects: ["kingdom-of-tolle"], by: "salt-march", date: "1 Thaw 600", in: &w) }, "change after the end refused")
+    check(refused { try History.record(.split, subjects: ["salt-march"], results: ["salt-march", "lands-of-dask"], date: "1 Thaw 600", in: &w) }, "both sides refused")
+    check(refused { try History.record(.merged, subjects: ["salt-march"], results: ["lands-of-dask"], date: "1 Thaw 600", in: &w) }, "merger of one refused")
+    check(refused { try History.record(.renamed, subjects: ["salt-march"], newName: " ", date: "1 Thaw 600", in: &w) }, "empty name refused")
+    // calendar conversion carries change dates and Guardian sees a successor that ends first
+    check(CalendarChange.plan(world: w, scenes: sc, to: WorldCalendar.preset(.real)).contains { $0.group == "events" && $0.owner == "e-split-kingdom-of-tolle" }, "change dates convert")
+    check(!Guardian.run(world: before, scenes: sc).contains { $0.rule == "history" }, "sample has no history findings")
+    var bad = before
+    if let i = bad.entities.firstIndex(where: { $0.id == "lands-of-dask" }) { bad.entities[i]["ended"] = "1 Thaw 540" }
+    let histIssues = Guardian.run(world: bad, scenes: sc).filter { $0.rule == "history" }
+    check(histIssues.count >= 2, "a successor that ended before it began: \(histIssues.count) findings")
+    let histOK = fails.isEmpty
+    if !histOK { ok = false }
+    print("History: \(histOK ? "ok" : "WRONG") (chronicles, filters by kind and type, lineage, conquest, merger and rename with undo, refusals, \(histIssues.count) findings for a broken succession)" + fails.map { "; " + $0 }.joined())
+} catch { print("History: WRONG (\(error))"); ok = false }
 
 // Audit 0.12: an export folder with links in it is read without following them; a restore swaps files whole.
 do {

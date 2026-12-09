@@ -651,7 +651,7 @@
    "rank": "Lands of…",
    "continent": "westmarch",
    "capital": "dask-tower",
-   "founded": "1 Thaw 560",
+   "founded": "1 Thaw 548",
    "terrain": [
     "hills",
     "forest"
@@ -678,8 +678,29 @@
    "population": "about 14,000 (612)",
    "note": "The port at the mouth of the Sall; its masters change in 608.",
    "status": "canon",
-   "aliases": [],
+   "aliases": [
+    "Calder Free Port"
+   ],
    "source": "World setup, 0.15"
+  },
+  {
+   "id": "kingdom-of-tolle",
+   "name": "Kingdom of Tolle",
+   "kind": "state",
+   "rank": "Kingdom",
+   "continent": "westmarch",
+   "founded": "1 Thaw 500",
+   "terrain": [
+    "wetlands",
+    "moors",
+    "hills"
+   ],
+   "climate": "cold oceanic",
+   "status": "canon",
+   "aliases": [],
+   "source": "Book 1, appendix",
+   "note": "The old kingdom of the Weir folk's heirs; its last king died without a son.",
+   "ended": "1 Thaw 548"
   }
  ],
  "facts": [
@@ -865,6 +886,15 @@
    "until": null,
    "status": "canon",
    "source": "Book 2, ch. 6"
+  },
+  {
+   "id": "f-name-free-city-calder",
+   "entity": "free-city-calder",
+   "attribute": "formerName",
+   "value": "Calder Free Port",
+   "until": "1 Sowing 571",
+   "status": "canon",
+   "source": "Book 2, ch. 6"
   }
  ],
  "events": [
@@ -873,7 +903,11 @@
    "name": "The Reckoning",
    "date": "1 Thaw 590",
    "status": "canon",
-   "note": "End of the Salt War. House Morrow changes its seal from green to grey."
+   "note": "End of the Salt War. House Morrow changes its seal from green to grey.",
+   "subjects": [
+    "salt-march",
+    "lands-of-dask"
+   ]
   },
   {
    "id": "e-bren-drowns",
@@ -942,6 +976,50 @@
    "causedBy": [
     "e-teodor-north"
    ]
+  },
+  {
+   "id": "e-split-kingdom-of-tolle",
+   "name": "The Kingdom of Tolle splits into the Salt March and the Lands of Dask",
+   "date": "1 Thaw 548",
+   "status": "canon",
+   "change": "split",
+   "subjects": [
+    "kingdom-of-tolle"
+   ],
+   "results": [
+    "salt-march",
+    "lands-of-dask"
+   ],
+   "note": "The last king of Tolle dies without a son; the Morrows take the coast, the Dasks the hills.",
+   "source": "Book 1, appendix",
+   "made": [
+    "r-kingdom-of-tolle-salt-march-succeededBy",
+    "r-kingdom-of-tolle-lands-of-dask-succeededBy"
+   ],
+   "was": {
+    "kingdom-of-tolle|ended": null,
+    "lands-of-dask|founded": "1 Thaw 560"
+   }
+  },
+  {
+   "id": "e-renamed-free-city-calder",
+   "name": "Calder Free Port becomes the Free City of Calder",
+   "date": "1 Sowing 571",
+   "status": "canon",
+   "change": "renamed",
+   "subjects": [
+    "free-city-calder"
+   ],
+   "newName": "Free City of Calder",
+   "note": "The charter that founds the Guild also gives the port its new name.",
+   "source": "Book 2, ch. 6",
+   "made": [
+    "f-name-free-city-calder"
+   ],
+   "was": {
+    "free-city-calder|name": "Calder Free Port",
+    "free-city-calder|aliases": []
+   }
   }
  ],
  "onPurpose": [
@@ -1112,6 +1190,22 @@
    "status": "canon",
    "note": "Ended by Bren's death at the ford.",
    "source": "Book 1, ch. 9"
+  },
+  {
+   "id": "r-kingdom-of-tolle-salt-march-succeededBy",
+   "a": "kingdom-of-tolle",
+   "b": "salt-march",
+   "kind": "succeededBy",
+   "from": "1 Thaw 548",
+   "status": "canon"
+  },
+  {
+   "id": "r-kingdom-of-tolle-lands-of-dask-succeededBy",
+   "a": "kingdom-of-tolle",
+   "b": "lands-of-dask",
+   "kind": "succeededBy",
+   "from": "1 Thaw 548",
+   "status": "canon"
   }
  ],
  "maps": [

@@ -2,7 +2,7 @@
 # Builds dist/Lorewright.app (release, ad hoc signed, Hardened Runtime) with the sample world inside.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.15.0}"
+VERSION="${VERSION:-0.16.0}"
 # the version lands in file names, rm patterns and Info.plist: only digits and dots
 VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+$'   # in a variable: works the same under bash and zsh
 [[ "$VERSION" =~ $VERSION_RE ]] || { echo "VERSION must look like 1.2.3, not '$VERSION'" >&2; exit 1; }

@@ -24,6 +24,7 @@ public struct Issue: Identifiable, Equatable, Sendable {
         case "family": return "Family dates do not fit"
         case "range": return "Date outside the world's range"
         case "geography": return "Geography does not fit"
+        case "history": return "History does not fit"
         case "ai": return "AI: worth a look"
         default: return rule
         }
@@ -54,7 +55,7 @@ public struct Guardian {
 
     public static func run(world: World, scenes: [Scene]) -> [Issue] {
         var g = Guardian(world: world, scenes: scenes)
-        g.ruleAlive(); g.ruleTwoPlaces(); g.ruleTravel(); g.ruleAge(); g.ruleRelation(); g.ruleAttribute(); g.ruleCauseOrder(); g.ruleFamily(); g.ruleRange(); g.ruleGeography(); g.aiNotes()
+        g.ruleAlive(); g.ruleTwoPlaces(); g.ruleTravel(); g.ruleAge(); g.ruleRelation(); g.ruleAttribute(); g.ruleCauseOrder(); g.ruleFamily(); g.ruleRange(); g.ruleGeography(); g.ruleHistory(); g.aiNotes()
         return g.issues
     }
 
@@ -80,6 +81,11 @@ public struct Guardian {
     }
 
     // R8: dates in a family or a bond that cannot be right (canon entries only, no scene needed)
+    /// Changes of realm on days a side did not exist, successors that end first (History, 0.16).
+    mutating func ruleHistory() {
+        for p in History.problems(world) { add("history", nil, p.entity, p.text, attribute: String(p.text.prefix(40))) }
+    }
+
     /// Borders while a side did not exist, capitals that are not places (Geography, 0.15).
     mutating func ruleGeography() {
         var seen = Set<String>()   // a border is checked from both sides; report it once

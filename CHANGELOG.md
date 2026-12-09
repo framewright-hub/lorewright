@@ -2,6 +2,20 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.16.0 (2026-12-09)
+
+### History (World setup)
+- History shows the lineage of realms on a time axis (a bar from founding to end, dashed links where one realm follows another, the world date as a line) and a chronicle below it.
+- Filter by kind (continents, seas and oceans, states, houses, groups, places) or by type of state (Kingdom, March, Free city and every type in use), and by one object. A click on a bar opens its chronicle.
+- A chronicle gathers what is dated about an object: its founding and end, changes of realm, events at it or at places inside it, rulers and who it rules, relations, dated borders, terrain and former names. Rows after the world date are dimmed; a switch hides rulers, relations and borders.
+- Change of Realm records how the political map changes: Founded, Fell, Merged, Split, Conquered by, Renamed and Succeeded by. Each one is an event (so the Timeline shows it) and writes the relations and dates the realm tree and Atlas already read: Part of, Vassal of, a new kind Succeeded by, founding and end dates, the end of a ruler. A rename keeps the old name as an alias and a dated fact.
+- A change remembers what it wrote: removing it from the chronicle puts everything back, after a backup.
+- Refused with a reason: a change to a realm that had already ended or was not yet founded, the same realm on both sides, a merger of one, a split into one, an empty new name, a date the calendar cannot read.
+- Event adds a plain event about one or more objects, for their chronicles.
+- Guardian, History does not fit: a change on a day a side did not exist, a successor that ends before the realm it follows, a successor that starts while that realm still lasts.
+- Geography links to the chronicle of each continent, sea and state.
+- In The Saltmarch Cycle: the Kingdom of Tolle (500 to 548) splits into the Salt March and the Lands of Dask, and Calder Free Port becomes the Free City of Calder in 571.
+
 ## 0.15.0 (2026-12-09)
 
 ### Geography (World setup)

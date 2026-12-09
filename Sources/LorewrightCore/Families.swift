@@ -14,6 +14,8 @@ public enum RelationKind: String, CaseIterable, Sendable, Identifiable {
     case ally, enemy, mentor, loyal, rival
     // bonds outside blood (shown as lines in Families)
     case lover, sworn, betrothed, guardian, foster
+    // another realm on the same land from a date (History, 0.16)
+    case succeededBy
     public var id: String { rawValue }
     public var title: String {
         switch self {
@@ -33,6 +35,7 @@ public enum RelationKind: String, CaseIterable, Sendable, Identifiable {
         case .betrothed: return "Betrothed"
         case .guardian: return "Guardian of"
         case .foster: return "Foster parent of"
+        case .succeededBy: return "Succeeded by"
         }
     }
     /// How a directed relation reads from the other side ("Apprentice of" for "Mentor of").
@@ -43,6 +46,7 @@ public enum RelationKind: String, CaseIterable, Sendable, Identifiable {
         case .foster: return "Foster child of"
         case .vassal: return "Overlord of"
         case .partOf: return "Holds"
+        case .succeededBy: return "Successor of"
         default: return nil
         }
     }
@@ -52,7 +56,9 @@ public enum RelationKind: String, CaseIterable, Sendable, Identifiable {
     public static let bonds: [RelationKind] = [.lover, .betrothed, .sworn, .mentor, .guardian, .foster]
     public var diplomatic: Bool { [.alliance, .peace, .tension, .war, .vassal, .partOf].contains(self) }
     /// Directed relations read "a is <title> b"; the others go both ways.
-    public var directed: Bool { [.vassal, .partOf, .mentor, .loyal, .guardian, .foster].contains(self) }
+    public var directed: Bool { [.vassal, .partOf, .mentor, .loyal, .guardian, .foster, .succeededBy].contains(self) }
+    /// Relations between people (not realms, not succession).
+    public var personal: Bool { !diplomatic && self != .succeededBy }
     /// Kinds that place "a" under "b" in the realm tree.
     public var hierarchical: Bool { self == .vassal || self == .partOf }
 }

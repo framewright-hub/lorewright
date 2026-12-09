@@ -173,6 +173,7 @@ struct GeoCard: View {
                 let rule = Geography.ruler(of: id, on: day, in: w).flatMap { w.entity($0["value"])?.name }.map { " · ruled by \($0) on \(model.calendar.format(day))" } ?? ""
                 Text(kind + rule).foregroundStyle(LW.text2)
                 Spacer()
+                Button("Chronicle") { model.historyFocus = id; model.section = .history }.controlSize(.small)
                 Button("Open in Codex") { model.show(entity: id) }.controlSize(.small)
                 Button("Delete…", role: .destructive) { delete() }.controlSize(.small)
             }

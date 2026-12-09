@@ -78,6 +78,10 @@
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
     },
+    "Add Event": {
+      "comment": "Used in HistoryView.swift",
+      "extractionState": "manual"
+    },
     "Add Month": {
       "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
@@ -271,7 +275,7 @@
       "extractionState": "manual"
     },
     "Cancel": {
-      "comment": "Used in AIHelper.swift, AtlasView.swift, CalendarSetupView.swift, FamiliesView.swift, FamilyCard.swift, Features.swift, GeographyView.swift, PublishViews.swift, WelcomeView.swift, WorkshopViews.swift",
+      "comment": "Used in AIHelper.swift, AtlasView.swift, CalendarSetupView.swift, FamiliesView.swift, FamilyCard.swift, Features.swift, GeographyView.swift, HistoryView.swift, PublishViews.swift, WelcomeView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Canon": {
@@ -280,6 +284,18 @@
     },
     "Change Months and Week…": {
       "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
+    "Change of Realm": {
+      "comment": "Used in HistoryView.swift",
+      "extractionState": "manual"
+    },
+    "Change of Realm…": {
+      "comment": "Used in HistoryView.swift",
+      "extractionState": "manual"
+    },
+    "Changes": {
+      "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
     },
     "Changing the calendar": {
@@ -342,6 +358,10 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
+    "Chronicle": {
+      "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
     "Claude & ChatGPT": {
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
@@ -356,6 +376,10 @@
     },
     "Clear": {
       "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Click a bar for its chronicle": {
+      "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
     },
     "Click a cell in the matrix to add the first one.": {
@@ -427,7 +451,7 @@
       "extractionState": "manual"
     },
     "Date": {
-      "comment": "Used in InboxView.swift",
+      "comment": "Used in HistoryView.swift, InboxView.swift",
       "extractionState": "manual"
     },
     "Dates before and after": {
@@ -554,6 +578,10 @@
       "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
+    "Event": {
+      "comment": "Used in HistoryView.swift",
+      "extractionState": "manual"
+    },
     "Everyone with a family": {
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
@@ -675,7 +703,7 @@
       "extractionState": "manual"
     },
     "History": {
-      "comment": "Used in Features.swift",
+      "comment": "Used in Features.swift, HistoryView.swift, LorewrightApp.swift",
       "extractionState": "manual"
     },
     "House": {
@@ -759,7 +787,7 @@
       "extractionState": "manual"
     },
     "Kind": {
-      "comment": "Used in FamiliesView.swift, WelcomeView.swift",
+      "comment": "Used in FamiliesView.swift, HistoryView.swift, WelcomeView.swift",
       "extractionState": "manual"
     },
     "Later": {
@@ -772,6 +800,10 @@
     },
     "Leap years": {
       "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
+    "Lineage of realms": {
+      "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
     },
     "Lines for bonds outside blood, on the world date": {
@@ -927,7 +959,7 @@
       "extractionState": "manual"
     },
     "Name": {
-      "comment": "Used in CodexView.swift, FamilyCard.swift, GeographyView.swift, InboxView.swift, WelcomeView.swift",
+      "comment": "Used in CodexView.swift, FamilyCard.swift, GeographyView.swift, HistoryView.swift, InboxView.swift, WelcomeView.swift",
       "extractionState": "manual"
     },
     "Name and dates": {
@@ -966,6 +998,10 @@
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
+    "New Event": {
+      "comment": "Used in HistoryView.swift",
+      "extractionState": "manual"
+    },
     "New Layer…": {
       "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
@@ -996,6 +1032,10 @@
     },
     "New field name": {
       "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
+    "New name": {
+      "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
     },
     "No Rank": {
@@ -1071,7 +1111,11 @@
       "extractionState": "manual"
     },
     "Note": {
-      "comment": "Used in CodexView.swift, FamiliesView.swift, GeographyView.swift",
+      "comment": "Used in CodexView.swift, FamiliesView.swift, GeographyView.swift, HistoryView.swift",
+      "extractionState": "manual"
+    },
+    "Nothing dated yet. Add an event or a change of realm.": {
+      "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
     },
     "Nothing recorded for this date.": {
@@ -1088,6 +1132,10 @@
     },
     "OK": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Object": {
+      "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
     },
     "On stage": {
@@ -1123,11 +1171,11 @@
       "extractionState": "manual"
     },
     "Open in Codex": {
-      "comment": "Used in AtlasView.swift, CodexView.swift, FamiliesView.swift, GeographyView.swift",
+      "comment": "Used in AtlasView.swift, CodexView.swift, FamiliesView.swift, GeographyView.swift, HistoryView.swift",
       "extractionState": "manual"
     },
     "Open in Geography": {
-      "comment": "Used in CodexView.swift",
+      "comment": "Used in CodexView.swift, HistoryView.swift",
       "extractionState": "manual"
     },
     "Open in Write": {
@@ -1222,6 +1270,10 @@
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
     },
+    "Record Change": {
+      "comment": "Used in HistoryView.swift",
+      "extractionState": "manual"
+    },
     "Relations": {
       "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
@@ -1248,6 +1300,10 @@
     },
     "Remove this border on both sides": {
       "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
+    "Remove this change and what it wrote": {
+      "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
     },
     "Remove this marriage": {
@@ -1300,6 +1356,10 @@
     },
     "Revised": {
       "comment": "Used in MainView.swift, WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Rulers, relations, borders": {
+      "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
     },
     "Runs": {
@@ -1466,6 +1526,10 @@
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
+    "Source": {
+      "comment": "Used in HistoryView.swift",
+      "extractionState": "manual"
+    },
     "Split Scene at Cursor": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
@@ -1592,6 +1656,10 @@
     },
     "Timeline": {
       "comment": "Used in LorewrightApp.swift, OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Title": {
+      "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
     },
     "To Decide": {
@@ -1770,6 +1838,10 @@
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
     },
+    "as a vassal": {
+      "comment": "Used in HistoryView.swift",
+      "extractionState": "manual"
+    },
     "attribute (eyes, ruledBy…)": {
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
@@ -1786,6 +1858,14 @@
       "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
     },
+    "draft": {
+      "comment": "Used in HistoryView.swift",
+      "extractionState": "manual"
+    },
+    "e.g. Book 2, ch. 6": {
+      "comment": "Used in HistoryView.swift",
+      "extractionState": "manual"
+    },
     "from": {
       "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
@@ -1800,6 +1880,10 @@
     },
     "https://example.com/v1": {
       "comment": "Used in AISettingsUI.swift",
+      "extractionState": "manual"
+    },
+    "leave empty for a title from the change": {
+      "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
     },
     "leave empty if it still holds": {
@@ -1819,7 +1903,7 @@
       "extractionState": "manual"
     },
     "not a date in this calendar": {
-      "comment": "Used in GeographyView.swift",
+      "comment": "Used in GeographyView.swift, HistoryView.swift",
       "extractionState": "manual"
     },
     "not in existence": {
@@ -1860,6 +1944,10 @@
     },
     "value": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "what happened": {
+      "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
     },
     "your own": {

@@ -18,7 +18,7 @@ extension AppModel {
     func isVisible(_ s: Section) -> Bool {
         if showAllSections || tourStep != nil || section == s { return true }
         switch s {
-        case .manuscript, .codex, .timeline, .calendar, .geography: return true
+        case .manuscript, .codex, .timeline, .calendar, .geography, .history: return true
         case .atlas: return !world.maps.isEmpty || world.entities.contains { $0.kind == "place" }
         case .families: return world.entities.contains { !$0.list("parents").isEmpty }
         case .factions: return !world.relations.isEmpty || world.entities.filter { FactionsView.partyKinds.contains($0.kind) }.count >= 2

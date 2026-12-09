@@ -461,7 +461,7 @@ struct RelationEditor: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("New relation for \(model.world.entity(a)?.name ?? a)").font(.headline)
             Form {
-                Picker("Kind", selection: $kind) { ForEach(RelationKind.allCases.filter { $0.diplomatic == diplomatic }) { Text($0.title).tag($0) } }
+                Picker("Kind", selection: $kind) { ForEach(RelationKind.allCases.filter { diplomatic ? $0.diplomatic : $0.personal }) { Text($0.title).tag($0) } }
                 Picker("With", selection: $other) {
                     Text("Choose…").tag("")
                     ForEach(candidates) { Text($0.name).tag($0.id) }
@@ -516,6 +516,7 @@ struct FactionsView: View {
         case .tension, .rival: return LW.lamp
         case .war, .enemy: return LW.danger
         case .vassal, .partOf: return Color(nsColor: .lw(0x6B4FA0, 0xB9A3E8))
+        case .succeededBy: return LW.text2
         case nil: return LW.line
         }
     }
