@@ -216,6 +216,15 @@ struct SceneEditor: NSViewRepresentable {
             return v
         }
         scroll.documentView = tv
+        let margin = GuardianMarginView(frame: NSRect(x: 0, y: 0, width: 50, height: 10))
+        tv.addSubview(margin)
+        context.coordinator.margin = margin
+        margin.onOpen = { [weak coordinator = context.coordinator] issue, view in coordinator?.openIssue(issue, from: view) }
+        tv.postsFrameChangedNotifications = true
+        NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Coordinator.frameChanged), name: NSView.frameDidChangeNotification, object: tv)
+        NotificationCenter.default.addObserver(forName: .lwOpenIssue, object: nil, queue: .main) { [weak margin] n in
+            if let r = n.object as? String { MainActor.assumeIsolated { margin?.open(rule: r) } }
+        }
         context.coordinator.textView = tv
         context.coordinator.load(sceneID)
         return scroll
@@ -224,7 +233,7 @@ struct SceneEditor: NSViewRepresentable {
     func updateNSView(_ scroll: NSScrollView, context: Context) {
         let c = context.coordinator
         if c.sceneID != sceneID || c.reloadToken != model.reloadToken { c.reloadToken = model.reloadToken; c.load(sceneID) }
-        else if c.mentionVersion != model.world.entities.count || c.commentVersion != c.commentKey { c.highlightAll() }
+        else if c.mentionVersion != model.world.entities.count || c.commentVersion != c.commentKey || c.guardianVersion != c.guardianKey { c.highlightAll() }
         let tw = UserDefaults.standard.bool(forKey: "typewriter")
         if c.typewriter != tw {
             c.typewriter = tw
@@ -251,7 +260,62 @@ struct SceneEditor: NSViewRepresentable {
         var reloadToken = 0
         var commentVersion = 0
         var typewriter = false
+        var guardianVersion = 0
+        weak var margin: GuardianMarginView?
+        private var issuePopover: NSPopover?
         private var pending: DispatchWorkItem?
+
+        var guardianKey: Int {
+            var h = Hasher()
+            for i in model.issues(in: sceneID) { h.combine(i.id); h.combine(i.onPurpose); h.combine(i.quote) }
+            return h.finalize()
+        }
+
+        /// Guardian findings of this scene: dotted underline on their words, a mark on their line in the margin.
+        func placeGuardian() {
+            guard let tv = textView, let tlm = tv.textLayoutManager, let cs = tlm.textContentManager, let margin else { return }
+            guardianVersion = guardianKey
+            margin.frame = NSRect(x: 0, y: 0, width: 50, height: max(tv.bounds.height, 10))
+            let text = tv.string
+            let doc = cs.documentRange
+            var marks: [CGFloat: [Issue]] = [:]
+            let top = tv.textContainerInset.height + 14
+            for i in model.issues(in: sceneID) {
+                var y = top
+                if let r = i.range(in: text), let a = cs.location(doc.location, offsetBy: r.location),
+                   let b = cs.location(a, offsetBy: r.length), let tr = NSTextRange(location: a, end: b) {
+                    if !i.onPurpose {
+                        tlm.addRenderingAttribute(.backgroundColor, value: NSColor.guardianNS.withAlphaComponent(0.22), for: tr)
+                        tlm.addRenderingAttribute(.underlineStyle, value: NSUnderlineStyle.thick.rawValue, for: tr)
+                        tlm.addRenderingAttribute(.underlineColor, value: NSColor.guardianNS, for: tr)
+                    }
+                    tlm.ensureLayout(for: tr)
+                    if let frag = tlm.textLayoutFragment(for: a) {
+                        let inPara = cs.offset(from: frag.rangeInElement.location, to: a)
+                        let line = frag.textLineFragments.first { NSLocationInRange(inPara, $0.characterRange) } ?? frag.textLineFragments.first
+                        y = frag.layoutFragmentFrame.minY + (line?.typographicBounds.midY ?? 12) + tv.textContainerInset.height
+                    }
+                }
+                marks[(y / 4).rounded() * 4, default: []].append(i)
+            }
+            margin.show(marks.sorted { $0.key < $1.key }.map { (y: $0.key, issues: $0.value.sorted { !$0.onPurpose && $1.onPurpose }) })
+        }
+
+        @objc func frameChanged() {
+            DispatchQueue.main.async { [weak self] in self?.placeGuardian() }
+        }
+
+        func openIssue(_ issue: Issue, from view: NSView) {
+            issuePopover?.close()
+            let ids = (view as? GuardianMarginView.MarkButton)?.issues.map(\.id) ?? [issue.id]
+            let p = NSPopover()
+            p.behavior = .transient
+            let host = NSHostingController(rootView: IssuePopover(ids: ids, close: { [weak p] in p?.close() }).environmentObject(model))
+            host.sizingOptions = .preferredContentSize
+            p.contentViewController = host
+            p.show(relativeTo: view.bounds, of: view, preferredEdge: .maxX)
+            issuePopover = p
+        }
 
         var commentKey: Int {
             var h = Hasher()
@@ -345,6 +409,7 @@ struct SceneEditor: NSViewRepresentable {
                     tlm.addRenderingAttribute(.underlineColor, value: LW.draftNS, for: r)
                 }
             }
+            placeGuardian()
         }
 
         func textView(_ textView: NSTextView, completions words: [String], forPartialWordRange charRange: NSRange, indexOfSelectedItem index: UnsafeMutablePointer<Int>?) -> [String] {

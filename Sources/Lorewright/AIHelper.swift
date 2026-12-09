@@ -59,12 +59,15 @@ extension AppModel {
 }
 
 struct FlagsResult: Identifiable {
+    struct Item: Identifiable { let scene: String; let flag: AIClient.Flag; var id: String { scene + "|" + flag.sentence } }
     let id = UUID()
     let scene: String
-    let flags: [AIClient.Flag]
+    let flags: [Item]
     let asked: Int
     let provider: String
     var error: String?
+    /// Flags left out because the author already decided on that sentence.
+    var decided = 0
 }
 
 extension AppModel {
@@ -72,30 +75,83 @@ extension AppModel {
     func checkSceneWithAI() {
         commitLive()
         guard let sc = selectedScene else { return }
+        startAICheck([sc], title: "“\(sc.title)”")
+    }
+
+    /// Check Chapter (M7 B): every scene of the selected scene's chapter, one after the other, only the entries each sentence names.
+    func checkChapterWithAI() {
+        commitLive()
+        guard let sc = selectedScene else { return }
+        let list = sortedScenes.filter { $0.book == sc.book && $0.chapter == sc.chapter }
+        startAICheck(list, title: "\(bookTitle(sc.book)), chapter \(sc.chapter)")
+    }
+
+    func startAICheck(_ list: [Scene], title: String) {
         if case .failure(let why) = AIGate.check(aiSettings, confidential: confidential) { message = why.description; return }
-        let checks = AIContext.sentenceChecks(world: world, scene: sc, day: calendar.day(sc.date))
-        guard !checks.isEmpty else { message = "No sentence in this scene names a Codex entry."; return }
+        let checks = list.map { sc in (sc.id, AIContext.sentenceChecks(world: world, scene: sc, day: calendar.day(sc.date))) }
+        guard checks.contains(where: { !$0.1.isEmpty }) else { message = "No sentence here names a Codex entry."; return }
         guard ensureAIConsent() else { return }
-        if aiSettings.previewBeforeSend { aiChecks = checks } else { runChecks(checks) }
+        aiCheckTitle = title
+        if aiSettings.previewBeforeSend { aiChecks = checks.flatMap(\.1); aiCheckScenes = checks } else { runChecks(checks) }
     }
 
     func runChecks(_ checks: [AIContext.SentenceCheck]) {
-        aiChecks = nil
-        let s = aiSettings, conf = confidential, name = world.name, title = selectedScene?.title ?? ""
+        runChecks(aiCheckScenes ?? [(selectedSceneID ?? "", checks)])
+    }
+
+    func runChecks(_ batches: [(String, [AIContext.SentenceCheck])]) {
+        aiChecks = nil; aiCheckScenes = nil
+        let s = aiSettings, conf = confidential, name = world.name, title = aiCheckTitle
+        let decided = Set(world.aiNotes.map { "\($0["scene"] ?? "")|\($0["sentence"] ?? "")" })
+        let total = batches.reduce(0) { $0 + $1.1.count }
         aiBusy = true
-        aiProgress = "Reading sentence 1 of \(checks.count)…"
+        aiProgress = "Reading sentence 1 of \(total)…"
         Task { @MainActor in
+            var items: [FlagsResult.Item] = [], done = 0, skipped = 0
             do {
-                let flags = try await AIClient.checkScene(checks, settings: s, confidential: conf, world: name) { i, n in
-                    await MainActor.run { self.aiProgress = i < n ? "Reading sentence \(i + 1) of \(n)…" : nil }
+                for (scene, checks) in batches where !checks.isEmpty {
+                    let before = done
+                    let flags = try await AIClient.checkScene(checks, settings: s, confidential: conf, world: name) { i, _ in
+                        await MainActor.run { self.aiProgress = before + i < total ? "Reading sentence \(before + i + 1) of \(total)…" : nil }
+                    }
+                    done += checks.count
+                    for f in flags {
+                        if decided.contains("\(scene)|\(f.sentence)") { skipped += 1 } else { items.append(.init(scene: scene, flag: f)) }
+                    }
                 }
-                aiFlags = FlagsResult(scene: title, flags: flags, asked: checks.count, provider: s.destination)
+                aiFlags = FlagsResult(scene: title, flags: items, asked: total, provider: s.destination, decided: skipped)
             } catch {
-                aiFlags = FlagsResult(scene: title, flags: [], asked: checks.count, provider: s.destination,
+                aiFlags = FlagsResult(scene: title, flags: items, asked: total, provider: s.destination,
                                       error: (error as? AIClient.Failure)?.description ?? error.localizedDescription)
             }
             aiBusy = false; aiProgress = nil
         }
+    }
+
+    /// The author's decision on one AI finding: "kept" (stays in the Guardian and the margin), "purpose", or "dismissed".
+    func decide(_ item: FlagsResult.Item, _ status: String) {
+        var notes = world.aiNotes.filter { !($0["scene"] == item.scene && $0["sentence"] == item.flag.sentence) }
+        var r = Record(["scene": .string(item.scene), "sentence": .string(item.flag.sentence), "reason": .string(item.flag.reason),
+                        "status": .string(status), "provider": .string(aiSettings.destination),
+                        "decided": .string(ISO8601DateFormatter().string(from: Date()))])
+        r.setList("entities", item.flag.entities)
+        notes.append(r)
+        world.aiNotes = notes
+        saveWorld(); runGuardian()
+    }
+
+    func forgetAINote(scene: String, sentence: String) {
+        world.aiNotes = world.aiNotes.filter { !($0["scene"] == scene && $0["sentence"] == sentence) }
+        saveWorld(); runGuardian()
+    }
+
+    /// For a kept AI finding in the Guardian: on purpose, back, or removed.
+    func setAINote(_ issue: Issue, status: String) {
+        var notes = world.aiNotes
+        guard let i = notes.firstIndex(where: { $0["scene"] == issue.scene && $0["sentence"] == issue.quote }) else { return }
+        notes[i]["status"] = status
+        world.aiNotes = notes
+        saveWorld(); runGuardian()
     }
 }
 
@@ -121,8 +177,12 @@ struct AIHelperCard: View {
                         .font(.caption).foregroundStyle(LW.text2)
                     Button("AI Helper Settings") { SettingsNav.open(.ai) }.controlSize(.small)
                 } else {
-                    Button { model.checkSceneWithAI() } label: { Label("Check Scene Against Codex", systemImage: "checklist") }
-                        .controlSize(.small).disabled(model.aiBusy)
+                    HStack {
+                        Button { model.checkSceneWithAI() } label: { Label("Check Scene", systemImage: "checklist") }
+                        Button { model.checkChapterWithAI() } label: { Label("Check Chapter", systemImage: "list.bullet.rectangle") }
+                    }
+                    .controlSize(.small).disabled(model.aiBusy)
+                    .help("Asks the model about each sentence that names a Codex entry, with only those entries. Findings wait for your decision.")
                     HStack {
                         TextField("Ask about this scene…", text: $question).textFieldStyle(.roundedBorder).onSubmit(ask)
                         Button("Ask", action: ask).controlSize(.small).disabled(question.trimmingCharacters(in: .whitespaces).isEmpty || model.aiBusy)
@@ -204,6 +264,7 @@ struct ChecksPreviewSheet: View {
 struct FlagsSheet: View {
     @EnvironmentObject var model: AppModel
     let r: FlagsResult
+    @State private var decided: [String: String] = [:]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -212,13 +273,20 @@ struct FlagsSheet: View {
                 Spacer()
                 Text(r.provider).font(.caption).foregroundStyle(LW.text3)
             }
-            Text(r.error ?? (r.flags.isEmpty ? "The model found nothing against the Codex in \(r.asked) sentences of “\(r.scene)”."
-                                              : "\(r.flags.count) of \(r.asked) sentences in “\(r.scene)” may disagree with the Codex. The model can be wrong: read each one yourself."))
+            Text(r.error ?? (r.flags.isEmpty ? "The model found nothing new against the Codex in \(r.asked) sentences of \(r.scene)."
+                                              : "\(r.flags.count) of \(r.asked) sentences in \(r.scene) may disagree with the Codex. The model can be wrong: read each one, then keep it, mark it on purpose, or dismiss it."))
                 .font(.callout).foregroundStyle(LW.text2)
+            if r.decided > 0 {
+                Text("\(r.decided) finding\(r.decided == 1 ? "" : "s") on sentences you already decided on \(r.decided == 1 ? "was" : "were") left out.").font(.caption).foregroundStyle(LW.text3)
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
-                    ForEach(r.flags) { f in
+                    ForEach(r.flags) { item in
+                        let f = item.flag
                         VStack(alignment: .leading, spacing: 6) {
+                            if let sc = model.scenes.first(where: { $0.id == item.scene }), r.flags.contains(where: { $0.scene != item.scene }) {
+                                Text(sc.title).font(.caption.weight(.semibold)).foregroundStyle(LW.text3)
+                            }
                             Text("“\(f.sentence)”").font(.system(size: 14, design: .serif)).textSelection(.enabled)
                             Text(f.reason).font(.callout).foregroundStyle(LW.text2).textSelection(.enabled)
                             FlowRow(items: f.entities) { id in
@@ -227,13 +295,27 @@ struct FlagsSheet: View {
                                         .background(LW.accentBg, in: Capsule())
                                 }.buttonStyle(.plain)
                             }
+                            HStack(spacing: 8) {
+                                if let d = decided[item.id] {
+                                    Label(d == "kept" ? "Kept in the Guardian" : d == "purpose" ? "On purpose, remembered" : "Dismissed",
+                                          systemImage: d == "dismissed" ? "xmark.circle" : "checkmark.circle").font(.caption).foregroundStyle(LW.text2)
+                                    Button("Undo") { model.forgetAINote(scene: item.scene, sentence: f.sentence); decided[item.id] = nil }
+                                        .buttonStyle(.link).font(.caption)
+                                } else {
+                                    Button("Keep in Guardian") { model.decide(item, "kept"); decided[item.id] = "kept" }
+                                    Button("It Is on Purpose") { model.decide(item, "purpose"); decided[item.id] = "purpose" }
+                                        .help("A lie, a forgery, a narrator who is wrong: remembered, and this sentence is not raised again.")
+                                    Button("Dismiss") { model.decide(item, "dismissed"); decided[item.id] = "dismissed" }
+                                        .help("The model is wrong here. Remembered, so the sentence is not raised again.")
+                                }
+                            }.controlSize(.small)
                         }
                         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
                         .background(LW.card, in: RoundedRectangle(cornerRadius: 12))
                     }
                 }
             }
-            Text("Checked sentence by sentence; a sentence that needs another scene to judge is not caught. Nothing in the Codex was changed.")
+            Text("Checked sentence by sentence, each with only the Codex entries it names; a sentence that needs another scene to judge is not caught. Nothing in the Codex was changed.")
                 .font(.caption).foregroundStyle(LW.text3)
             HStack { Spacer(); Button("Done") { model.aiFlags = nil }.keyboardShortcut(.defaultAction) }
         }
@@ -287,7 +369,7 @@ struct AIAnswerSheet: View {
     var linkedText: AttributedString {
         var a = AttributedString(r.answer)
         let ns = r.answer as NSString
-        for h in MentionIndex(entities: model.world.entities).scan(ns) {
+        for h in MentionIndex(entities: model.world.entities, language: model.world.language).scan(ns) {
             guard let range = Range(h.range, in: r.answer), let ar = Range(range, in: a) else { continue }
             a[ar].link = URL(string: "lorewright://\(h.entity)")
             a[ar].foregroundColor = LW.accent

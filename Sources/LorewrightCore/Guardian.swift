@@ -8,6 +8,8 @@ public struct Issue: Identifiable, Equatable, Sendable {
     public let attribute: String?
     public let message: String
     public var onPurpose: Bool
+    /// The words in the scene the finding is about, as they stand in the text (for the editor margin); nil when the text never names them.
+    public var quote: String? = nil
     public var id: String { "\(rule)|\(scene ?? "")|\(entity)|\(attribute ?? "")" }
 
     public var ruleTitle: String {
@@ -19,6 +21,7 @@ public struct Issue: Identifiable, Equatable, Sendable {
         case "relation": return "Family relation does not match"
         case "attribute": return "Fact has changed"
         case "cause-order": return "Event before its cause"
+        case "ai": return "AI: worth a look"
         default: return rule
         }
     }
@@ -32,10 +35,12 @@ public struct Guardian {
     let cal: WorldCalendar
     let E: [String: Record]
     var issues: [Issue] = []
+    let language: String
 
     public init(world: World, scenes: [Scene]) {
         self.world = world
         self.cal = world.calendar
+        self.language = world.language
         var e: [String: Record] = [:]
         for r in world.entities { e[r.id] = r }
         self.E = e
@@ -46,7 +51,7 @@ public struct Guardian {
 
     public static func run(world: World, scenes: [Scene]) -> [Issue] {
         var g = Guardian(world: world, scenes: scenes)
-        g.ruleAlive(); g.ruleTwoPlaces(); g.ruleTravel(); g.ruleAge(); g.ruleRelation(); g.ruleAttribute(); g.ruleCauseOrder()
+        g.ruleAlive(); g.ruleTwoPlaces(); g.ruleTravel(); g.ruleAge(); g.ruleRelation(); g.ruleAttribute(); g.ruleCauseOrder(); g.aiNotes()
         return g.issues
     }
 
@@ -54,12 +59,21 @@ public struct Guardian {
     func name(_ id: String?) -> String { id.flatMap { E[$0]?.name } ?? id ?? "?" }
     func day(_ s: Scene) -> Int { cal.day(s.date)! }
 
-    mutating func add(_ rule: String, _ scene: String?, _ entity: String, _ msg: String, attribute: String? = nil) {
+    mutating func add(_ rule: String, _ scene: String?, _ entity: String, _ msg: String, attribute: String? = nil, quote: String? = nil) {
         let purpose = world.onPurpose.contains {
             $0["rule"] == rule && $0["scene"] == scene && $0["entity"] == entity && ($0["attribute"] == nil || $0["attribute"] == attribute)
         }
-        let i = Issue(rule: rule, scene: scene, entity: entity, attribute: attribute, message: msg, onPurpose: purpose)
+        var q = quote
+        if q == nil, let scene, let sc = scenes.first(where: { $0.id == scene }) { q = firstMention(entity, in: sc.body) }
+        let i = Issue(rule: rule, scene: scene, entity: entity, attribute: attribute, message: msg, onPurpose: purpose, quote: q)
         if !issues.contains(where: { $0.id == i.id }) { issues.append(i) }
+    }
+
+    /// The first place the scene's text names the entity, for rules that judge who is on stage rather than a phrase.
+    mutating func firstMention(_ entity: String, in body: String) -> String? {
+        if scanners["*"] == nil { scanners["*"] = MentionIndex(entities: world.entities, language: language) }
+        let ns = body as NSString
+        return scanners["*"]!.scan(ns).first { $0.entity == entity }.map { ns.substring(with: $0.range) }
     }
 
     // R1
@@ -141,7 +155,7 @@ public struct Guardian {
     mutating func findEntities(_ sentence: String, kinds: Set<String>? = nil) -> [(Int, String)] {
         let key = kinds.map { $0.sorted().joined(separator: ",") } ?? "*"
         if scanners[key] == nil {
-            scanners[key] = MentionIndex(entities: world.entities.filter { kinds == nil || kinds!.contains($0.kind) })
+            scanners[key] = MentionIndex(entities: world.entities.filter { kinds == nil || kinds!.contains($0.kind) }, language: language)
         }
         return scanners[key]!.scan(sentence as NSString).map { ($0.range.location, $0.entity) }
     }
@@ -179,7 +193,7 @@ public struct Guardian {
                         guard canon(eid), !cal.isApproximate(E[eid]!["born"]), let born = cal.day(E[eid]!["born"]) else { continue }
                         let real = cal.years(from: born, to: day(s))
                         if abs(real - n) > 1 {
-                            add("age", s.id, eid, "“\(ns.substring(with: m.range))” but \(name(eid)) is \(real) on \(s.date!).")
+                            add("age", s.id, eid, "“\(ns.substring(with: m.range))” but \(name(eid)) is \(real) on \(s.date!).", quote: ns.substring(with: m.range))
                         }
                     }
                 }
@@ -217,7 +231,7 @@ public struct Guardian {
                 guard canon(a), canon(b), let (want, sex) = Self.rels[word] else { continue }
                 let got = relation(a, b)
                 if got != want || (sex != nil && E[a]!["sex"] != sex) {
-                    add("relation", s.id, a, "“\(ns.substring(with: m.range))” but \(name(a)) is \(name(b))'s \(got ?? "no relation in the tree").")
+                    add("relation", s.id, a, "“\(ns.substring(with: m.range))” but \(name(a)) is \(name(b))'s \(got ?? "no relation in the tree").", quote: ns.substring(with: m.range))
                 }
             }
         }
@@ -241,16 +255,30 @@ public struct Guardian {
                         (try! NSRegularExpression(pattern: "\\b" + NSRegularExpression.escapedPattern(for: $0) + "\\b", options: .caseInsensitive)).firstMatch(in: sent, range: r) != nil
                     }
                     guard hasKeyword else { continue }
-                    let said = Set(sp.values.filter { _, words in words.contains {
-                        (try! NSRegularExpression(pattern: "(?<![A-Za-z])" + NSRegularExpression.escapedPattern(for: $0) + "(?![A-Za-z])")).firstMatch(in: sent, range: r) != nil
+                    var saidWords: [String] = []
+                    let said = Set(sp.values.filter { _, words in words.contains { w in
+                        let hit = (try! NSRegularExpression(pattern: "(?<![A-Za-z])" + NSRegularExpression.escapedPattern(for: w) + "(?![A-Za-z])")).firstMatch(in: sent, range: r)
+                        if let hit { saidWords.append((sent as NSString).substring(with: hit.range)) }
+                        return hit != nil
                     } }.keys)
                     guard !said.isEmpty else { continue }
                     let now = Set(world.facts(for: ent, attribute: attr, on: day(s), canonOnly: true).compactMap { $0["value"] })
                     if !now.isEmpty && said.isDisjoint(with: now) {
-                        add("attribute", s.id, ent, "\(name(ent)), \(attr.humanized): text says \(said.sorted().map { E[$0]?.name ?? $0 }.joined(separator: ", ")), canon on \(s.date!) is \(now.sorted().map { E[$0]?.name ?? $0 }.joined(separator: ", ")).", attribute: attr)
+                        add("attribute", s.id, ent, "\(name(ent)), \(attr.humanized): text says \(said.sorted().map { E[$0]?.name ?? $0 }.joined(separator: ", ")), canon on \(s.date!) is \(now.sorted().map { E[$0]?.name ?? $0 }.joined(separator: ", ")).", attribute: attr, quote: saidWords.max { $0.count < $1.count })
                     }
                 }
             }
+        }
+    }
+
+    /// AI findings the author kept (or marked on purpose) stay in the Guardian beside the rules, until removed.
+    mutating func aiNotes() {
+        let ids = Set(scenes.map(\.id))
+        for n in world.aiNotes where ["kept", "purpose"].contains(n["status"] ?? "") {
+            guard let sc = n["scene"], ids.contains(sc), let sentence = n["sentence"] else { continue }
+            let by = n["provider"].map { " (asked \($0))" } ?? ""
+            issues.append(Issue(rule: "ai", scene: sc, entity: n.list("entities").first ?? "", attribute: String(sentence.prefix(60)),
+                                message: (n["reason"] ?? "The model found a conflict with the Codex.") + by, onPurpose: n["status"] == "purpose", quote: sentence))
         }
     }
 

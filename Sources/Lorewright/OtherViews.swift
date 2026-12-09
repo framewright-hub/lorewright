@@ -103,27 +103,56 @@ struct TimelineView: View {
 struct GuardianView: View {
     @EnvironmentObject var model: AppModel
     @State private var showPurpose = false
+    @AppStorage("guardianScope") private var scopeKey = "all"
+
+    var scope: ReportScope {
+        let p = scopeKey.split(separator: ":").compactMap { Int($0) }
+        return ReportScope(book: p.first, chapter: p.count > 1 ? p[1] : nil)
+    }
+    static func key(_ s: ReportScope) -> String { s.book.map { b in s.chapter.map { "\(b):\($0)" } ?? "\(b)" } ?? "all" }
 
     var body: some View {
+        let report = GuardianReport(world: model.world, scenes: model.scenes, issues: model.issues, scope: scope)
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text("Guardian").font(LW.serif(26, .bold)).foregroundStyle(LW.text)
                     Spacer()
+                    Picker("Report for", selection: $scopeKey) {
+                        ForEach(ReportScope.scopes(of: model.scenes), id: \.self) { s in
+                            Text(s.title(bookTitles: model.bookTitles)).tag(Self.key(s))
+                        }
+                    }.frame(width: 320)
                     Toggle("Show “on purpose”", isOn: $showPurpose).toggleStyle(.switch).controlSize(.small)
                     Button { model.flushSaves(); model.rebuild() } label: { Label("Check Again", systemImage: "arrow.clockwise") }
+                    Button { model.exportGuardianReport(report) } label: { Label("Export Report…", systemImage: "square.and.arrow.up") }
                 }
-                Text("Checks the manuscript against canon facts and the world calendar. Rules only, no AI, nothing leaves this Mac. Draft and To Decide never raise a warning.")
+                Text("Checks the manuscript against canon facts and the world calendar. Rules only, no AI, nothing leaves this Mac. Draft and To Decide never raise a warning. The same findings show in the editor's margin while you write.")
                     .font(.callout).foregroundStyle(LW.text2)
+                HStack(spacing: 8) {
+                    Text("Manuscript language").font(.caption).foregroundStyle(LW.text3)
+                    Picker("Manuscript language", selection: Binding(get: { model.world.language }, set: { model.world.language = $0; model.saveWorld(); model.rebuild() })) {
+                        Text("English").tag("en")
+                        Text("Polish, with inflected names").tag("pl")
+                    }.labelsHidden().fixedSize().controlSize(.small)
+                    Text(model.world.language == "pl" ? "Finds Ilvany, Heskiem, Calderze as Ilvane, Hesk, Calder." : "Finds names, aliases and ’s forms as written.")
+                        .font(.caption).foregroundStyle(LW.text3)
+                }
                 HStack(spacing: 12) {
-                    stat("\(model.openIssues.count)", "to look at")
-                    stat("\(model.issues.filter(\.onPurpose).count)", "on purpose")
-                    stat("\(model.scenes.count)", "scenes checked")
+                    stat("\(report.open.count)", "to look at")
+                    stat("\(report.onPurpose.count)", "on purpose")
+                    stat("\(report.scenes.count)", "scenes checked")
+                    stat("\(report.words.formatted())", "words")
                 }
-                if model.openIssues.isEmpty {
-                    HeroCard { Label("Nothing contradicts the canon.", systemImage: "checkmark.seal").font(.headline) }
+                if !report.byRule.isEmpty {
+                    FlowRow(items: report.byRule.map { "\($0.title): \($0.count)" }) { t in
+                        Text(t).font(.caption).foregroundStyle(LW.text2).padding(.horizontal, 8).padding(.vertical, 3).background(LW.card, in: Capsule())
+                    }
                 }
-                ForEach(model.issues.filter { showPurpose || !$0.onPurpose }) { i in
+                if report.open.isEmpty {
+                    HeroCard { Label("Nothing in \(scope.title(bookTitles: model.bookTitles).lowercased()) contradicts the canon.", systemImage: "checkmark.seal").font(.headline) }
+                }
+                ForEach(report.open + (showPurpose ? report.onPurpose : [])) { i in
                     Card {
                         HStack(alignment: .top, spacing: 12) {
                             VStack(alignment: .leading, spacing: 4) {
@@ -142,6 +171,7 @@ struct GuardianView: View {
                                 Button(i.scene == nil ? "Open" : "Go to Text") { model.goTo(issue: i) }
                                 Button(i.onPurpose ? "Not on Purpose" : "It Is on Purpose") { model.markOnPurpose(i, !i.onPurpose) }
                                     .help("Keeps a deliberate contradiction (a lie, a forgery, a mistake of the character) out of the report.")
+                                if i.rule == "ai" { Button("Dismiss") { model.setAINote(i, status: "dismissed") }.help("The model was wrong here.") }
                             }.controlSize(.small)
                         }
                     }.opacity(i.onPurpose ? 0.7 : 1)

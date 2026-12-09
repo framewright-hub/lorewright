@@ -1,4 +1,5 @@
 import Foundation
+import NaturalLanguage
 
 /// Finds codex names and aliases in text (MVP A6, B4). Case sensitive, whole words, longest form first,
 /// no overlaps. "Ilvane's" matches "Ilvane". Works on UTF-16 offsets so ranges fit NSString and TextKit.
@@ -7,7 +8,11 @@ public struct MentionIndex: Sendable {
 
     private var byFirst: [String: [(rest: [String], entity: String)]] = [:]
 
-    public init(entities: [Record], includeDrafts: Bool = true) {
+    /// "pl" also finds inflected forms (Ilvany, Heskiem, Calderze); "en" only the names as written, with ’s split off by the tokens.
+    public let language: String
+
+    public init(entities: [Record], includeDrafts: Bool = true, language: String = "en") {
+        self.language = language
         for e in entities where includeDrafts || e.isCanon {
             for form in Set([e.name] + e.aliases) {
                 let words = Self.words(form)
@@ -43,6 +48,25 @@ public struct MentionIndex: Sendable {
         return out
     }
 
+    static let plSuffixes = ["owie", "ami", "ach", "owi", "iem", "ego", "emu", "ów", "om", "em", "ie", "ze", "ą", "ę", "a", "u", "y", "i", "o", "e"]
+    /// Locative and dative endings that change the last consonant: Calderze, Haście (t), Brodzie (d).
+    static let plAlternations: [(String, String)] = [("rze", "r"), ("dzie", "d"), ("cie", "t"), ("sie", "s"), ("le", "ł"), ("ce", "k"), ("dze", "g")]
+
+    /// The forms a word of the text may stand for: itself, and in Polish the stems it could be inflected from.
+    func forms(_ w: String) -> [String] {
+        if w == "The" { return ["The", "the"] }   // an alias such as "the tithe" at the start of a sentence
+        guard language == "pl", w.count >= 4, w.first?.isUppercase == true else { return [w] }
+        var out = [w]
+        func add(_ x: String) { if x.count >= 3 && !out.contains(x) { out.append(x) } }
+        for (end, base) in Self.plAlternations where w.hasSuffix(end) { add(String(w.dropLast(end.count)) + base) }
+        for sfx in Self.plSuffixes where w.hasSuffix(sfx) {
+            let stem = String(w.dropLast(sfx.count))
+            add(stem)
+            for v in ["a", "e", "o"] { add(stem + v) }
+        }
+        return out
+    }
+
     public func scan(_ s: NSString, in range: NSRange? = nil) -> [Hit] {
         let r = range ?? NSRange(location: 0, length: s.length)
         let toks = Self.tokens(s, r)
@@ -51,10 +75,11 @@ public struct MentionIndex: Sendable {
         while k < toks.count {
             let w = s.substring(with: toks[k])
             var matched = false
-            if let cands = byFirst[w] {
+            search: for f in forms(w) {
+                guard let cands = byFirst[f] else { continue }
                 for c in cands where k + c.rest.count < toks.count {
                     var ok = true
-                    for (j, word) in c.rest.enumerated() where s.substring(with: toks[k + 1 + j]) != word { ok = false; break }
+                    for (j, word) in c.rest.enumerated() where !forms(s.substring(with: toks[k + 1 + j])).contains(word) { ok = false; break }
                     // the words of a multi-word name must be separated by single spaces only
                     if ok && !c.rest.isEmpty {
                         let span = NSRange(location: toks[k].location, length: NSMaxRange(toks[k + c.rest.count]) - toks[k].location)
@@ -66,7 +91,7 @@ public struct MentionIndex: Sendable {
                         hits.append(Hit(range: NSRange(location: toks[k].location, length: end - toks[k].location), entity: c.entity))
                         k += 1 + c.rest.count
                         matched = true
-                        break
+                        break search
                     }
                 }
             }
@@ -76,4 +101,14 @@ public struct MentionIndex: Sendable {
     }
 
     public func scan(_ s: String) -> [Hit] { scan(s as NSString) }
+}
+
+public extension MentionIndex {
+    /// The main language of a manuscript, from its text ("pl" or "en"; others are read as "en" for now).
+    static func detectLanguage(_ texts: [String]) -> String {
+        let r = NLLanguageRecognizer()
+        r.languageConstraints = [.english, .polish]
+        r.processString(String(texts.joined(separator: "\n").prefix(20_000)))
+        return r.dominantLanguage == .polish ? "pl" : "en"
+    }
 }

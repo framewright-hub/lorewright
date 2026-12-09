@@ -48,6 +48,8 @@ final class AppModel: ObservableObject {
     @Published var aiChecks: [AIContext.SentenceCheck]?
     @Published var aiProgress: String?
     @Published var aiFlags: FlagsResult?
+    var aiCheckScenes: [(String, [AIContext.SentenceCheck])]?
+    var aiCheckTitle = ""
     @Published var lastSaved: Date?
     @Published var message: String?
     @Published var showNewWorld = false
@@ -85,6 +87,7 @@ final class AppModel: ObservableObject {
             scenes = try s.loadScenes()
             store = s
             snapshotted = []
+            if world.raw["language"] == nil { world.language = MentionIndex.detectLanguage(scenes.map(\.body)) }
             rebuild()
             selectedSceneID = sortedScenes.first?.id
             if let sc = selectedScene, let d = calendar.day(sc.date) { worldDay = d } else { worldDay = dateRange.upperBound }
@@ -187,7 +190,7 @@ final class AppModel: ObservableObject {
     // MARK: derived
 
     func rebuild() {
-        mentions = MentionIndex(entities: world.entities)
+        mentions = MentionIndex(entities: world.entities, language: world.language)
         runGuardian()
     }
 
@@ -290,7 +293,8 @@ final class AppModel: ObservableObject {
             section = .manuscript
             select(scene: s)
             inspectedEntityID = issue.entity
-            if let sc = selectedScene, let hit = mentions.scan(sc.body).first(where: { $0.entity == issue.entity }) { editorScroll = hit.range }
+            if let sc = selectedScene, let r = issue.range(in: sc.body) { editorScroll = r }
+            else if let sc = selectedScene, let hit = mentions.scan(sc.body).first(where: { $0.entity == issue.entity }) { editorScroll = hit.range }
         } else if entity(issue.entity) != nil {
             show(entity: issue.entity)
         } else {
@@ -455,6 +459,7 @@ final class AppModel: ObservableObject {
     // MARK: guardian
 
     func markOnPurpose(_ issue: Issue, _ on: Bool) {
+        if issue.rule == "ai" { setAINote(issue, status: on ? "purpose" : "kept"); return }
         if on {
             var r = Record(["rule": .string(issue.rule), "entity": .string(issue.entity), "note": .string("Marked on purpose in Lorewright.")])
             if let s = issue.scene { r["scene"] = s }

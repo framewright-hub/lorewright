@@ -147,7 +147,7 @@ public enum InboxReader {
     }
 
     static func facts(_ text: String, source: String, world: World, sceneDate: String?, manuscript: Bool) -> [Finding] {
-        let index = MentionIndex(entities: world.entities)
+        let index = MentionIndex(entities: world.entities, language: world.language)
         let kinds = Dictionary(world.entities.map { ($0.id, $0.kind) }, uniquingKeysWith: { a, _ in a })
         var attrKinds: [String: Set<String>] = [:]
         for f in world.facts { if let a = f["attribute"], let e = f["entity"], let k = kinds[e] { attrKinds[a, default: []].insert(k) } }

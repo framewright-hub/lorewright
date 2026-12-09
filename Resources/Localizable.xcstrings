@@ -14,6 +14,10 @@
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
+    "A lie, a forgery, a narrator who is wrong: remembered, and this sentence is not raised again.": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
     "A relation runs from its date until the next one replaces it or its end date. Only Canon ones count for the Guardian.": {
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
@@ -114,6 +118,10 @@
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
+    "Asks the model about each sentence that names a Codex entry, with only those entries. Findings wait for your decision.": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
     "Atlas": {
       "comment": "Used in AtlasView.swift, LorewrightApp.swift",
       "extractionState": "manual"
@@ -198,6 +206,10 @@
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
+    "Check Chapter": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
     "Check Continuity": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
@@ -206,7 +218,7 @@
       "comment": "Used in Updater.swift",
       "extractionState": "manual"
     },
-    "Check Scene Against Codex": {
+    "Check Scene": {
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
@@ -222,11 +234,11 @@
       "comment": "Used in Updater.swift",
       "extractionState": "manual"
     },
-    "Checked sentence by sentence; a sentence that needs another scene to judge is not caught. Nothing in the Codex was changed.": {
+    "Checked sentence by sentence, each with only the Codex entries it names; a sentence that needs another scene to judge is not caught. Nothing in the Codex was changed.": {
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
-    "Checks the manuscript against canon facts and the world calendar. Rules only, no AI, nothing leaves this Mac. Draft and To Decide never raise a warning.": {
+    "Checks the manuscript against canon facts and the world calendar. Rules only, no AI, nothing leaves this Mac. Draft and To Decide never raise a warning. The same findings show in the editor's margin while you write.": {
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
@@ -335,7 +347,7 @@
       "extractionState": "manual"
     },
     "Dismiss": {
-      "comment": "Used in InboxView.swift",
+      "comment": "Used in AIHelper.swift, GuardianMargin.swift, InboxView.swift, OtherViews.swift",
       "extractionState": "manual"
     },
     "Dismiss Selected": {
@@ -374,6 +386,10 @@
       "comment": "Used in Onboarding.swift",
       "extractionState": "manual"
     },
+    "English": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
     "Entries in the answer": {
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
@@ -400,6 +416,10 @@
     },
     "Export GEDCOM…": {
       "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "Export Report…": {
+      "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
     "Export…": {
@@ -455,7 +475,11 @@
       "extractionState": "manual"
     },
     "Guardian": {
-      "comment": "Used in LorewrightApp.swift, OtherViews.swift",
+      "comment": "Used in GuardianMargin.swift, LorewrightApp.swift, OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Guardian: ": {
+      "comment": "Used in GuardianMargin.swift",
       "extractionState": "manual"
     },
     "Heading": {
@@ -502,12 +526,20 @@
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
+    "It Is on Purpose": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
     "Journey": {
       "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
+    "Keep in Guardian": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
     "Keeps a deliberate contradiction (a lie, a forgery, a mistake of the character) out of the report.": {
-      "comment": "Used in OtherViews.swift",
+      "comment": "Used in GuardianMargin.swift, OtherViews.swift",
       "extractionState": "manual"
     },
     "Key": {
@@ -560,6 +592,10 @@
     },
     "Manuscript as Word (.docx)…": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Manuscript language": {
+      "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
     "Meaning": {
@@ -746,10 +782,6 @@
       "comment": "Used in CodexView.swift, FamiliesView.swift",
       "extractionState": "manual"
     },
-    "Nothing contradicts the canon.": {
-      "comment": "Used in OtherViews.swift",
-      "extractionState": "manual"
-    },
     "Nothing recorded for this date.": {
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
@@ -834,6 +866,10 @@
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
+    "Polish, with inflected names": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
     "Privacy": {
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
@@ -872,6 +908,10 @@
     },
     "Rename Part…": {
       "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
+    "Report for": {
+      "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
     "Requests, last 30 days": {
@@ -1098,6 +1138,14 @@
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
+    "The model is wrong here. Remembered, so the sentence is not raised again.": {
+      "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "The model was wrong here.": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
     "The sun and moon button next to the world date switches between light and dark.": {
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
@@ -1132,6 +1180,10 @@
     },
     "Typewriter Mode": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Undo": {
+      "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
     "Undo Import": {
@@ -1268,6 +1320,10 @@
     },
     "none": {
       "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "on purpose": {
+      "comment": "Used in GuardianMargin.swift",
       "extractionState": "manual"
     },
     "placed": {

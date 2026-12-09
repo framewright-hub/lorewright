@@ -172,6 +172,21 @@ struct RootView: View {
             if let mv = arg("--move-scene") { let p = mv.split(separator: ">").map(String.init); if p.count == 2, let t = model.scenes.first(where: { $0.id == p[1] }) { model.moveScene(p[0], before: t.id, book: t.book, chapter: t.chapter) } }
             if let t = arg("--tour"), let i = Int(t) { model.tourGo(i - 1) }
             if let q = arg("--search") { model.section = .search; model.searchText = q }
+            if let r = arg("--goto-issue") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    if let i = model.issues.first(where: { $0.rule == r && (arg("--scene") == nil || $0.scene == arg("--scene")) }) { model.goTo(issue: i) }
+                    if a.contains("--issue-pop") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { NotificationCenter.default.post(name: .lwOpenIssue, object: r) } }
+                }
+            }
+            if let st = arg("--ai-fake") {
+                // Test of the decision path without a model: one made-up finding on a real sentence of b2-c06-s1.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    let sentence = "He had come down through the Grey Reach in the week of the long dark, he said, with two men and four horses, and only the horses had complained."
+                    let item = FlagsResult.Item(scene: "b2-c06-s1", flag: AIClient.Flag(sentence: sentence, reason: "The Grey Reach is closed from 15 Frost to 30 Thaw, so nobody comes down through it in the week of the long dark.", entities: ["grey-reach", "teodor-morrow"]))
+                    if st == "sheet" { model.aiFlags = FlagsResult(scene: "Book 2, chapter 6", flags: [item], asked: 10, provider: "Test, no model") }
+                    else { model.decide(item, st); model.select(scene: "b2-c06-s1"); model.section = .manuscript }
+                }
+            }
             if a.contains("--worlds") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { model.showWorlds = true } }
             if let w = arg("--switch-world") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { model.switchWorld(to: URL(fileURLWithPath: w)) } }
             if a.contains("--backups") { model.showBackups = true }

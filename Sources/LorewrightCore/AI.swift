@@ -24,7 +24,7 @@ public enum AIContext {
 
     /// The Codex as it stands on the scene's date: only entries the scene mentions or lists, and their facts on that day.
     public static func request(world: World, scene: Scene?, question: String, purpose: String, day: Int?) -> AIRequest {
-        let index = MentionIndex(entities: world.entities)
+        let index = MentionIndex(entities: world.entities, language: world.language)
         var ids: [String] = []
         if let sc = scene {
             for id in sc.present + [sc.pov, sc.place].compactMap({ $0 }) + index.scan(sc.body).map(\.entity) where !ids.contains(id) { ids.append(id) }
@@ -92,7 +92,7 @@ public enum AIContext {
     /// Sentences of the scene that name a Codex entry, each with only those entries. Lines that are only dialogue are left out:
     /// characters may be wrong without the book being wrong.
     public static func sentenceChecks(world: World, scene: Scene, day: Int?) -> [SentenceCheck] {
-        let index = MentionIndex(entities: world.entities)
+        let index = MentionIndex(entities: world.entities, language: world.language)
         let text = scene.proseBody
         var out: [SentenceCheck] = []
         let head = "Scene: \(scene.title)\(scene.date.map { ", world date \($0)" } ?? "")\(scene.place.flatMap { world.entity($0)?.name }.map { ", at \($0)" } ?? "")\(scene.pov.flatMap { world.entity($0)?.name }.map { ", point of view \($0)" } ?? "")"
@@ -142,7 +142,7 @@ public enum AIContext {
     /// Codex entries named in an answer, for the links under it.
     public static func linked(_ answer: String, world: World) -> [String] {
         var out: [String] = []
-        for h in MentionIndex(entities: world.entities).scan(answer) where !out.contains(h.entity) { out.append(h.entity) }
+        for h in MentionIndex(entities: world.entities, language: world.language).scan(answer) where !out.contains(h.entity) { out.append(h.entity) }
         return out
     }
 }
@@ -271,6 +271,7 @@ public enum AIClient {
         public let sentence: String
         public let reason: String
         public let entities: [String]
+        public init(sentence: String, reason: String, entities: [String]) { self.sentence = sentence; self.reason = reason; self.entities = entities }
     }
 
     /// Asks about each sentence, then takes a second look at each flag. One line in the send log for the whole check.

@@ -160,6 +160,18 @@ public struct World: Sendable {
     private var entityIndex: [String: Int]
     private var factIndex: [String: [Int]]
 
+    /// Decisions on AI findings (M7 B): kept as a Guardian note, on purpose, or dismissed. A decided sentence is not raised again.
+    public var aiNotes: [Record] {
+        get { (raw["aiNotes"]?.array ?? []).compactMap { $0.object.map(Record.init) } }
+        set { raw["aiNotes"] = .array(newValue.map { .object($0.raw) }) }
+    }
+
+    /// The language the manuscript is written in ("en", "pl"); names are found in its inflected forms.
+    public var language: String {
+        get { raw["language"]?.string ?? "en" }
+        set { raw["language"] = .string(newValue) }
+    }
+
     public init(raw: [String: JSONValue]) {
         self.raw = raw
         func records(_ k: String) -> [Record] { (raw[k]?.array ?? []).compactMap { $0.object.map(Record.init) } }

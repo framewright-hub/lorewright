@@ -2,6 +2,16 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.8.0 (2026-12-09)
+
+### Guardian, stage 3
+- The Guardian in the margin: while you write, a shield on the line marks a finding and its words are underlined. Click the shield to read it, mark it on purpose, or open the entry. Findings marked on purpose stay as a quiet mark.
+- Reports for a chapter, a book or the whole manuscript: pick the scope in the Guardian, see the findings by rule and by chapter, and export the report as Markdown, with what was checked and what was marked on purpose.
+- Names in Polish: set the manuscript language to Polish and the editor, the Guardian and the AI Helper find inflected forms (Ilvany, Heskiem, Calderze as Ilvane, Hesk, Calder). The language is detected from the text when a world opens.
+- “The tithe” at the start of a sentence is found as the alias “the tithe”.
+- AI check of a whole chapter, beside the scene. Every AI finding waits for your decision: keep it in the Guardian (it then shows in the margin and the report), mark it on purpose, or dismiss it. Decisions are remembered, so a decided sentence is not raised again.
+- The tour has a step for the Guardian in the margin.
+
 ## 0.7.2 (2026-12-09)
 
 - The sample world's map is a JPEG instead of a PNG: the download is about 7 MB smaller and the map looks the same.

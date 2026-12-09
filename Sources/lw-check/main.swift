@@ -45,7 +45,7 @@ if let data = try? Data(contentsOf: keyURL), let key = try? JSONDecoder().decode
 if !quiet {
     print("")
     for i in issues.sorted(by: { ($0.scene ?? "", $0.rule) < ($1.scene ?? "", $1.rule) }) {
-        print("[\(i.rule)] \(i.scene ?? "data"): \(i.message)\(i.onPurpose ? " (marked on purpose)" : "")")
+        print("[\(i.rule)] \(i.scene ?? "data"): \(i.message)\(i.onPurpose ? " (marked on purpose)" : "")\(i.quote.map { " «\($0)»" } ?? "")")
     }
 }
 // Backups self-test (MVP E2) on a temporary copy, never on the world itself.
@@ -252,6 +252,68 @@ if let i = CommandLine.arguments.firstIndex(of: "--book-out"), i + 1 < CommandLi
     for f in PrintFormat.allCases { let r = try Workshop.pdf(b, format: f, to: dir.appendingPathComponent("book-\(f.rawValue).pdf")); print("  \(f.rawValue): \(r.pages) pages, chapters at \(r.chapterPages)") }
     try Workshop.epub(b).write(to: dir.appendingPathComponent("book.epub"))
 }
+
+// Guardian reports per scope: the whole manuscript holds every finding, chapters split them without loss.
+let scopes = ReportScope.scopes(of: scenes)
+let whole = GuardianReport(world: world, scenes: scenes, issues: issues, scope: .all)
+let chapterSum = scopes.filter { $0.chapter != nil }.map { GuardianReport(world: world, scenes: scenes, issues: issues, scope: $0).open.count }.reduce(0, +)
+let worldData = issues.filter { $0.scene == nil && !$0.onPurpose }.count
+let md = whole.markdown(worldName: world.name, bookTitles: [:])
+let anchored = issues.filter { $0.scene != nil }.allSatisfy { i in i.quote.map { q in scenes.first { $0.id == i.scene }!.body.contains(q) } ?? false }
+let reportOK = whole.open.count == issues.filter { !$0.onPurpose }.count && chapterSum + worldData == whole.open.count
+    && md.contains("Marked on purpose") && anchored
+print("Guardian report: \(reportOK ? "ok" : "WRONG") (\(scopes.count) scopes, \(whole.open.count) open in all, \(chapterSum) across chapters + \(worldData) world data; every scene finding anchored in its text: \(anchored ? "yes" : "NO"))")
+ok = reportOK && ok
+if let i = CommandLine.arguments.firstIndex(of: "--report-out"), i + 1 < CommandLine.arguments.count {
+    try md.write(toFile: CommandLine.arguments[i + 1], atomically: true, encoding: .utf8)
+}
+
+// Mentions on a small corpus: «text|entity» marks what must be found; everything else must not be.
+let corpusEN = """
+«Ilvane|ilvane-morrow» rode out of «Heron Hall|heron-hall» before dawn. «Teodor|teodor-morrow»’s horse was lame, so «Hesk|hesk» lent him his own.
+«The tithe|salt-tithe» was due at midwinter, and it went to «Port Calder|port-calder» by the old salt road.
+«Lady Senna|senna-dask» said nothing; «Senna|senna-dask» rarely did. They crossed «the ford|ford-of-ashes» at noon and slept at «Grey Reach|grey-reach».
+Nobody in «the Saltmarch|saltmarch» trusts «the Guild|calder-guild». «Orrin Vael|orrin-vael» counted twice; «Vael|orrin-vael» always counted twice.
+The grey sky over the march did not lift. «Corin|corin-dask» and «Maelis|maelis-dask» watched «the Tower|dask-tower» burn.
+It was a long reach to the far bank. «House Morrow|house-morrow» paid; «the Dasks|house-dask» did not.
+«Captain Rhess|captain-rhess» led «the Company|ashen-company» north to «Hallowmere|hallowmere». A hall, a tower, a river: every town has them.
+«Brother Amon|brother-amon» blessed «Bren|bren-morrow»’s grave by «the Sall|river-sall». «Free Council of Calder|free-council» met in «Calder|port-calder».
+«Lord Harrow|harrow-dask» wrote to «Lord Aldric|aldric-morrow» about «the heron seal|heron-seal».
+"""
+let corpusPL = """
+«Ilvane|ilvane-morrow» wyjechała z «Heron Hall|heron-hall» przed świtem. Koń «Teodora|teodor-morrow» kulał, więc «Hesk|hesk» pożyczył mu swojego.
+Dziesięcina trafiła do «Port Calder|port-calder» starą drogą solną. Nikt w «Calderze|port-calder» nie lubił «Vaela|orrin-vael».
+«Ilvany|ilvane-morrow» nie było w domu, gdy przyszedł list od «Vaela|orrin-vael». «Senna|senna-dask» milczała; z «Senną|senna-dask» nikt nie wygrywał sporu.
+Z «Heskiem|hesk» rozmawiano krótko. «Corinowi|corin-dask» dano konia, a «Maelis|maelis-dask» suknię.
+W «Hallowmere|hallowmere» jezioro nigdy nie zamarza. «Teodorowi|teodor-morrow» brakowało cierpliwości «Aldrica|aldric-morrow».
+Marzec był szary. Szary dzień, szara woda. O «Brenie|bren-morrow» nie mówiono przy stole.
+«Rhess|captain-rhess» prowadziła oddział na północ, do «Grey Reach|grey-reach». Pod «Dask Tower|dask-tower» spotkali «Harrowa|harrow-dask».
+Listy od «Orrina Vaela|orrin-vael» przychodziły co tydzień. Porta była zamknięta, a Halla pusta. Kiedy wróciła, była już noc.
+"""
+func corpus(_ marked: String, language: String) -> (p: Double, r: Double, misses: [String]) {
+    var text = "", expected: [(NSRange, String)] = []
+    var rest = Substring(marked)
+    while let a = rest.firstIndex(of: "«"), let b = rest[a...].firstIndex(of: "»") {
+        text += rest[..<a]
+        let inner = rest[rest.index(after: a)..<b].split(separator: "|").map(String.init)
+        expected.append((NSRange(location: (text as NSString).length, length: (inner[0] as NSString).length), inner[1]))
+        text += inner[0]
+        rest = rest[rest.index(after: b)...]
+    }
+    text += rest
+    let ns = text as NSString
+    let found = MentionIndex(entities: world.entities, language: language).scan(ns).map { ($0.range, $0.entity) }
+    let good = found.filter { f in expected.contains { $0.0 == f.0 && $0.1 == f.1 } }.count
+    var misses = expected.filter { e in !found.contains { $0.0 == e.0 && $0.1 == e.1 } }.map { "missed “\(ns.substring(with: $0.0))”" }
+    misses += found.filter { f in !expected.contains { $0.0 == f.0 && $0.1 == f.1 } }.map { "false “\(ns.substring(with: $0.0))” as \($0.1)" }
+    return (found.isEmpty ? 1 : Double(good) / Double(found.count), Double(good) / Double(expected.count), misses)
+}
+let en = corpus(corpusEN, language: "en"), pl = corpus(corpusPL, language: "pl"), plAsEN = corpus(corpusPL, language: "en")
+let langOK = MentionIndex.detectLanguage([corpusPL]) == "pl" && MentionIndex.detectLanguage(scenes.map(\.body)) == "en"
+let mentionsOK = en.p >= 0.95 && en.r >= 0.95 && pl.p >= 0.95 && pl.r >= 0.9 && langOK
+print(String(format: "Mentions corpus: %@ (English precision %.2f recall %.2f; Polish precision %.2f recall %.2f, without inflection %.2f; language detected %@)",
+             mentionsOK ? "ok" : "BELOW THRESHOLD", en.p, en.r, pl.p, pl.r, plAsEN.r, langOK ? "right" : "WRONG") + (en.misses + pl.misses).map { "; " + $0 }.joined())
+ok = mentionsOK && ok
 
 // Optional: run the AI questions from key.json against a real local model.
 // lw-check SampleWorld --ai ollama:llama3.2:3b   (or apple, or lmstudio:<model>)

@@ -52,7 +52,7 @@ public struct Book: Sendable {
         let title = book.flatMap { titles[$0] } ?? world.name
         let subtitle = book.map { titles[$0] != nil ? "Book \($0) of \(world.name)" : world.name }
         let seed = "\(world.name)|\(book.map(String.init) ?? "all")"
-        return Book(title: title, subtitle: book == nil ? nil : subtitle, author: author,
+        return Book(title: title, subtitle: book == nil ? nil : subtitle, author: author, language: world.language,
                     identifier: "urn:uuid:" + Workshop.stableUUID(seed), chapters: chapters.filter { !$0.scenes.isEmpty })
     }
 }
