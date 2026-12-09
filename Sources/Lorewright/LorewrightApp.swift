@@ -115,6 +115,7 @@ struct LorewrightApp: App {
                 Button("Geography") { model.section = .geography }.keyboardShortcut("0")
                 Button("History") { model.section = .history }.keyboardShortcut("0", modifiers: [.command, .shift])
                 Button("Cartographer") { model.section = .cartographer }.keyboardShortcut("9", modifiers: [.command, .shift])
+                Button("Globe") { model.section = .globe }.keyboardShortcut("8", modifiers: [.command, .shift])
                 Button("Factions") { model.section = .factions }.keyboardShortcut("8")
                 Button("Guardian") { model.section = .guardian }.keyboardShortcut("4")
                 Button("Import Inbox") { model.section = .inbox }.keyboardShortcut("5")

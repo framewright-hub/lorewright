@@ -4,7 +4,7 @@ import LorewrightCore
 
 enum Section: String, CaseIterable, Identifiable {
     case search = "Search"
-    case calendar = "Time & Calendar", geography = "Geography", history = "History", cartographer = "Cartographer"
+    case calendar = "Time & Calendar", geography = "Geography", history = "History", cartographer = "Cartographer", globe = "Globe"
     case manuscript = "Manuscript", codex = "Codex", timeline = "Timeline", atlas = "Atlas", families = "Families", factions = "Factions", guardian = "Guardian", inbox = "Import Inbox"
     case settings = "Settings"
     var id: String { rawValue }
@@ -18,6 +18,7 @@ enum Section: String, CaseIterable, Identifiable {
         case .geography: return "globe.europe.africa"
         case .history: return "scroll"
         case .cartographer: return "map.circle"
+        case .globe: return "globe"
         case .atlas: return "map"
         case .families: return "person.2"
         case .factions: return "flag"

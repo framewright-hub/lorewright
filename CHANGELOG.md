@@ -2,6 +2,21 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.18.0 (2026-12-09)
+
+### Globe (World setup)
+- The world is a planet. Globe shows it as a sphere you turn by dragging and zoom by scrolling or pinching, from the whole planet down to one town; a double click flies closer. Zoom In, Zoom Out, Show the World Map and Show the Whole Planet are buttons too.
+- The surface comes from the world map. A map twice as wide as it is tall is the whole planet; any other world map lies on the planet as one region, sized by its scale. Maps of places placed in Cartographer lie on top of it at their own detail, so close up a city map takes over.
+- With no map image the globe is drawn from the continents and states of Geography: their regions on an ocean with ice at the poles.
+- Planet: how far it is around the equator (Earth Size sets 24,900 miles) and the latitude and longitude of the middle of the world map. Refused with a reason: a planet smaller than 100 miles, a map middle beyond 80 degrees.
+- Layers on the world date: realm borders, roads and rivers, names, places, a grid of latitude and longitude, a night side. Borders and roads are the layers and features of the Atlas maps visible on that date; places appear and disappear with their founding and end.
+- Names come by distance: continents and seas from far away, realms closer, towns close up; where names would overlap, places win.
+- A click on a place or a realm shows its card: where it lies, its ruler on the world date, latitude and longitude, Open in Codex, Open Map (Cartographer), History and Go There.
+- Globe is in the sidebar under World setup and on Command Shift 8.
+
+### Faster
+- Cartographer's tree and the Globe look up capitals once instead of once per place (1,000 places: names in 12 ms instead of 830 ms).
+
 ## 0.17.0 (2026-12-09)
 
 ### Cartographer (World setup)

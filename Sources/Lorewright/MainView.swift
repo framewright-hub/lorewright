@@ -22,6 +22,7 @@ struct MainView: View {
                 case .geography: GeographyView()
                 case .history: HistoryView()
                 case .cartographer: CartographerView()
+                case .globe: GlobeView()
                 case .factions: FactionsView()
                 case .guardian: GuardianView()
                 case .inbox: InboxView()
@@ -64,10 +65,7 @@ struct Sidebar: View {
                     row(.geography, badge: model.world.entities.filter { Geography.kinds.contains($0.kind) }.count)
                     row(.history, badge: model.world.events.filter { $0["change"] != nil }.count)
                     row(.cartographer, badge: model.world.maps.filter { $0.place != nil }.count)
-                    ForEach([("Globe", "globe", "0.18")], id: \.0) { n, sym, v in
-                        Label(n, systemImage: sym).opacity(0.45).badge(Text("soon")).selectionDisabled()
-                            .help("\(n) comes in Lorewright \(v), as in the plan for World setup.")
-                    }
+                    row(.globe, badge: nil)
                 }
                 SwiftUI.Section("World") {
                     if model.isVisible(.codex) { row(.codex, badge: model.world.entities.count) }

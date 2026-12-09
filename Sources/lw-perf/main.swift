@@ -24,6 +24,23 @@ if a[1] == "guardian" {
     exit(0)
 }
 
+if a[1] == "globe" {
+    // lw-perf globe <world>: what one frame of the Globe screen computes, on the world date of the world
+    // (a calibrated map is added in memory when the world has none, so every place with coordinates has a pin)
+    var w = try ProjectStore(url: URL(fileURLWithPath: a[2])).loadWorld()
+    if Globe.baseMap(w)?.calibrated != true {
+        w.maps = [AtlasMap(id: "perf-map", name: "Perf", versions: [MapVersion(version: 1, file: "f", sha256: "s", width: 4000, height: 3000, bytes: 1, note: "", added: "")], canonical: 1, locked: true, milesPerPixel: 0.5, origin: [2000, 1500])]
+    }
+    let day = w.calendar.day(w.raw["worldDate"]?.string) ?? 0
+    let t0 = Date()
+    let pins = Globe.pins(w, on: day), t1 = Date()
+    let lines = Globe.lines(w, on: day), t2 = Date()
+    let labels = Globe.labels(w, on: day), t3 = Date()
+    let patches = Globe.patches(w), t4 = Date()
+    print(String(format: "Globe: %d pins %.0f ms, %d lines %.0f ms, %d names %.0f ms, %d patches %.0f ms", pins.count, t1.timeIntervalSince(t0) * 1000, lines.count, t2.timeIntervalSince(t1) * 1000, labels.count, t3.timeIntervalSince(t2) * 1000, patches.count, t4.timeIntervalSince(t3) * 1000))
+    exit(0)
+}
+
 let first = ["Ada", "Bram", "Cora", "Dain", "Elis", "Fenn", "Garet", "Hale", "Ines", "Jory", "Kael", "Lise", "Mara", "Nils", "Oren", "Pell", "Quin", "Rhea", "Sorn", "Tova"]
 let last = ["Ashby", "Brook", "Calloway", "Drummond", "Ember", "Frost", "Greave", "Holt", "Ivers", "Jessop", "Kerr", "Lowell", "Marsh", "Nettle", "Orme", "Pryce", "Quill", "Rook", "Stave", "Thorne", "Underhill", "Vance", "Wick", "Yarrow", "Zeal"]
 let placeA = ["North", "South", "Old", "High", "Low", "Black", "White", "Red", "Salt", "Iron"]

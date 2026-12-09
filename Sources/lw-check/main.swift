@@ -770,6 +770,75 @@ do {
     print("Cartographer: \(cartoOK ? "ok" : "WRONG") (tree of places, path, map placed on the world map with scale and coordinates passed down, refusals, \(mapIssues.count) map findings, border proposals from touching regions)" + fails.map { "; " + $0 }.joined())
 } catch { print("Cartographer: WRONG (\(error))"); ok = false }
 
+// 0.18 Globe: the world map on a planet (a patch, or the whole planet for a 2:1 map), places and drawn layers on it.
+do {
+    var fails: [String] = []
+    func check(_ c: Bool, _ what: String) { if !c { fails.append(what) } }
+    func near(_ a: Double, _ b: Double, _ e: Double = 1e-6) -> Bool { abs(a - b) < e }
+    var w = try store.loadWorld()
+    let cal = w.calendar
+    let day = cal.day("1 Thaw 600")!
+    guard let base = Globe.baseMap(w), base.id == "saltmarch-map", let bv = base.current else { throw CocoaError(.fileReadCorruptFile) }
+    // the sample map is a patch: its middle at the default latitude and longitude, its size from its scale
+    let s = Globe.setup(w)
+    check(!Globe.isWholePlanet(base) && s.circumference == Globe.earthMiles && s.lat == 35 && s.lon == 10, "the sample map lies on the planet as a patch")
+    let mid = Globe.latLon(pixel: CGPoint(x: bv.width / 2, y: bv.height / 2), base: base, setup: s)!
+    check(near(mid.lat, 35) && near(mid.lon, 10), "middle of the map at 35, 10")
+    let top = Globe.latLon(pixel: CGPoint(x: bv.width / 2, y: 0), base: base, setup: s)!
+    check(near(top.lat - 35, Double(bv.height) / 2 * base.milesPerPixel! * 360 / Globe.earthMiles), "north edge from miles: \(top.lat)")
+    // there and back: pixel, latitude and longitude, pixel
+    for p in [CGPoint(x: 100, y: 200), CGPoint(x: 1900, y: 2900), CGPoint(x: 1024, y: 10)] {
+        let ll = Globe.latLon(pixel: p, base: base, setup: s)!
+        let q = Globe.pixel(ll, base: base, setup: s)!
+        check(abs(q.x - p.x) < 0.01 && abs(q.y - p.y) < 0.01, "pixel round trip \(p) -> \(q)")
+    }
+    let v = Globe.vector(LatLon(35, 10)), back = Globe.latLon(vector: v)
+    check(near(back.lat, 35) && near(back.lon, 10) && near(v.x * v.x + v.y * v.y + v.z * v.z, 1), "vector round trip")
+    check(near(Globe.wrap(190), -170) && abs(Globe.wrap(-540)) == 180, "longitude wraps")
+    // places: every place with coordinates that exists on the day, at the latitude of its pixel
+    let pins = Globe.pins(w, on: day)
+    let placed = w.entities.filter { $0.kind == "place" && w.coords($0.id) != nil && w.exists($0, on: day) }
+    check(pins.count == placed.count && pins.count >= 8, "pins for the places: \(pins.count)")
+    if let pc = pins.first(where: { $0.id == "port-calder" }), let px = base.pixel(w.coords("port-calder")!), let ll = Globe.latLon(pixel: px, base: base, setup: s) {
+        check(near(pc.at.lat, ll.lat) && near(pc.at.lon, ll.lon), "Port Calder at its pixel")
+    } else { check(false, "Port Calder pin") }
+    // drawn layers on the day: borders closed, roads open; a region holds its places
+    let lines = Globe.lines(w, on: day)
+    check(lines.contains { $0.closed && $0.entity == "salt-march" } && lines.contains { !$0.closed }, "borders and roads: \(lines.count)")
+    if let hh = pins.first(where: { $0.id == "heron-hall" }) { check(Globe.region(at: hh.at, in: w, on: day) == "salt-march", "Heron Hall lies in the Salt March region") }
+    check(Globe.region(at: LatLon(-40, -120), in: w, on: day) == nil, "open ocean is no region")
+    // names: continents far, states closer, places close
+    let labels = Globe.labels(w, on: day)
+    check(labels.contains { $0.tier == 0 && $0.id == "westmarch" } && labels.contains { $0.tier == 1 && $0.id == "salt-march" } && labels.filter { $0.tier == 2 }.count == pins.count, "names in three tiers")
+    // a city map placed on the world map becomes a smaller patch over the world patch, around Port Calder
+    var maps = w.maps
+    maps.append(AtlasMap(id: "map-pc", name: "Port Calder", versions: [MapVersion(version: 1, file: "f", sha256: "s", width: 2400, height: 1600, bytes: 1, note: "", added: "")], canonical: 1, locked: true, place: "port-calder"))
+    w.maps = maps
+    let pcp = base.pixel(w.coords("port-calder")!)!
+    try Cartography.place("map-pc", on: "saltmarch-map", from: CGPoint(x: pcp.x - 12, y: pcp.y - 8), to: CGPoint(x: pcp.x + 12, y: pcp.y + 8), in: &w)
+    let patches = Globe.patches(w, n: 4)
+    check(patches.map(\.id) == ["saltmarch-map", "map-pc"] && patches[1].depth == 1 && patches[1].grid.count == 25, "world and city patches")
+    if let city = patches.last, let pc = pins.first(where: { $0.id == "port-calder" }) {
+        check(Globe.angle(city.grid[12], pc.at) < 1e-4, "the city patch is centred on Port Calder")
+    }
+    // a 2:1 map is the whole planet: its corners are the poles and the date line, and it sets the circumference
+    var whole = w
+    whole.maps = [AtlasMap(id: "planet", name: "Planet", versions: [MapVersion(version: 1, file: "p", sha256: "p", width: 4000, height: 2000, bytes: 1, note: "", added: "")], canonical: 1, locked: true, milesPerPixel: 6, origin: [2000, 1000])]
+    whole.raw["globe"] = nil
+    let ws = Globe.setup(whole), wm = whole.maps[0]
+    check(Globe.isWholePlanet(wm) && ws.circumference == 24_000, "a 2:1 map is the whole planet, 24000 miles around")
+    let tl = Globe.latLon(pixel: .zero, base: wm, setup: ws)!, c = Globe.latLon(pixel: CGPoint(x: 2000, y: 1000), base: wm, setup: ws)!
+    check(near(tl.lat, 90) && near(tl.lon, -180) && near(c.lat, 0) && near(c.lon, 0), "poles and date line")
+    check(Globe.patches(whole).isEmpty && Globe.extent(whole) == 360, "no patch for the whole planet")
+    // setup is kept in the world and checked
+    try Globe.setSetup(GlobeSetup(circumference: 12_000, lat: -20, lon: 140), in: &w)
+    check(Globe.setup(w) == GlobeSetup(circumference: 12_000, lat: -20, lon: 140), "planet setup saved")
+    check((try? Globe.setSetup(GlobeSetup(circumference: 10, lat: 0, lon: 0), in: &w)) == nil && (try? Globe.setSetup(GlobeSetup(circumference: 9000, lat: 85, lon: 0), in: &w)) == nil, "a tiny planet and a map at the pole refused")
+    let globeOK = fails.isEmpty
+    if !globeOK { ok = false }
+    print("Globe: \(globeOK ? "ok" : "WRONG") (map as a patch and as the whole planet, round trips, \(pins.count) places, \(lines.count) lines on 1 Thaw 600, names in three tiers, city patch, setup)" + fails.map { "; " + $0 }.joined())
+} catch { print("Globe: WRONG (\(error))"); ok = false }
+
 // Audit 0.12: an export folder with links in it is read without following them; a restore swaps files whole.
 do {
     var fails: [String] = []

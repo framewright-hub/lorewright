@@ -111,7 +111,14 @@ public enum Cartography {
 
     /// The place an entry lies in on a day: its Part of or Vassal of parent when that is a place, a state or a
     /// continent; otherwise its continent. A state ruled by a house lies on its continent, not in the house.
-    public static func parent(of id: String, on day: Int, in w: World, links: [String: Realms.Link]? = nil) -> String? {
+    /// States by their capital, for callers that ask for many parents at once.
+    public static func capitals(_ w: World) -> [String: [Record]] {
+        var out: [String: [Record]] = [:]
+        for st in w.entities where st.kind == "state" { if let c = st["capital"], c != st.id { out[c, default: []].append(st) } }
+        return out
+    }
+
+    public static func parent(of id: String, on day: Int, in w: World, links: [String: Realms.Link]? = nil, capitals: [String: [Record]]? = nil) -> String? {
         let ls = links ?? Realms.links(w, on: day).links
         var cur = id, n = 0
         while let l = ls[cur], n < 30 {
@@ -121,20 +128,20 @@ public enum Cartography {
             break
         }
         // a capital lies in its state
-        if let st = w.entities.first(where: { $0.kind == "state" && $0["capital"] == id && $0.id != id }),
-           w.exists(st, on: day) { return st.id }
+        let states = capitals.map { $0[id] ?? [] } ?? w.entities.filter { $0.kind == "state" && $0["capital"] == id && $0.id != id }
+        if let st = states.first, w.exists(st, on: day) { return st.id }
         if let c = w.entity(id)?["continent"], c != id, w.entity(c)?.kind == "continent" { return c }
         return nil
     }
 
     /// Continents, then states and places under them, depth first; entries with no place above come last.
     public static func tree(_ w: World, on day: Int) -> [Node] {
-        let ls = Realms.links(w, on: day).links
+        let ls = Realms.links(w, on: day).links, caps = capitals(w)
         let members = w.entities.filter { placeKinds.contains($0.kind) }
         let mapped = Set(w.maps.compactMap(\.place))
         var children: [String: [Record]] = [:], roots: [Record] = []
         for e in members {
-            if let p = parent(of: e.id, on: day, in: w, links: ls) { children[p, default: []].append(e) } else { roots.append(e) }
+            if let p = parent(of: e.id, on: day, in: w, links: ls, capitals: caps) { children[p, default: []].append(e) } else { roots.append(e) }
         }
         func order(_ a: Record, _ b: Record) -> Bool {
             let rank = ["continent": 0, "state": 1, "place": 2]

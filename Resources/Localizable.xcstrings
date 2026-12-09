@@ -10,6 +10,10 @@
       "comment": "Used in MainView.swift, PublishViews.swift",
       "extractionState": "manual"
     },
+    "24,900 miles around, like the Earth": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
     "A border shows on both sides. Coast and sea borders are with seas and oceans.": {
       "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
@@ -158,12 +162,20 @@
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
+    "Apply": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
     "Apply Calendar": {
       "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "Apply the new calendar?": {
       "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
+    "Around the equator": {
+      "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
     },
     "As": {
@@ -403,7 +415,7 @@
       "extractionState": "manual"
     },
     "Close": {
-      "comment": "Used in FamiliesView.swift",
+      "comment": "Used in FamiliesView.swift, GlobeView.swift",
       "extractionState": "manual"
     },
     "Close World": {
@@ -566,6 +578,10 @@
       "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
+    "Earth Size": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
     "Edit Synopsis…": {
       "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
@@ -638,6 +654,10 @@
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
+    "Far away the globe names continents and seas, closer realms, close up towns.": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
     "Female": {
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
@@ -694,6 +714,18 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
+    "Globe": {
+      "comment": "Used in GlobeView.swift, LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Go There": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
+    "Grid": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
     "Guardian": {
       "comment": "Used in GuardianMargin.swift, LorewrightApp.swift, OtherViews.swift",
       "extractionState": "manual"
@@ -715,7 +747,7 @@
       "extractionState": "manual"
     },
     "History": {
-      "comment": "Used in Features.swift, HistoryView.swift, LorewrightApp.swift",
+      "comment": "Used in Features.swift, GlobeView.swift, HistoryView.swift, LorewrightApp.swift",
       "extractionState": "manual"
     },
     "House": {
@@ -774,6 +806,10 @@
       "comment": "Used in CartographerView.swift",
       "extractionState": "manual"
     },
+    "In ": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
     "In the manuscript": {
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
@@ -815,7 +851,7 @@
       "extractionState": "manual"
     },
     "Layers": {
-      "comment": "Used in AtlasView.swift",
+      "comment": "Used in AtlasView.swift, GlobeView.swift",
       "extractionState": "manual"
     },
     "Leap years": {
@@ -884,6 +920,10 @@
     },
     "Map": {
       "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
+    "Map middle, latitude": {
+      "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
     },
     "Meaning": {
@@ -991,7 +1031,7 @@
       "extractionState": "manual"
     },
     "Names": {
-      "comment": "Used in AtlasView.swift",
+      "comment": "Used in AtlasView.swift, GlobeView.swift",
       "extractionState": "manual"
     },
     "Names you write become Draft suggestions for the Codex. Nothing is added until you say so.": {
@@ -1064,6 +1104,10 @@
     },
     "New name": {
       "comment": "Used in HistoryView.swift",
+      "extractionState": "manual"
+    },
+    "Night side": {
+      "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
     },
     "No Rank": {
@@ -1187,7 +1231,7 @@
       "extractionState": "manual"
     },
     "Open Map": {
-      "comment": "Used in CodexView.swift",
+      "comment": "Used in CodexView.swift, GlobeView.swift",
       "extractionState": "manual"
     },
     "Open Sample World": {
@@ -1203,7 +1247,7 @@
       "extractionState": "manual"
     },
     "Open in Codex": {
-      "comment": "Used in AtlasView.swift, CartographerView.swift, CodexView.swift, FamiliesView.swift, GeographyView.swift, HistoryView.swift",
+      "comment": "Used in AtlasView.swift, CartographerView.swift, CodexView.swift, FamiliesView.swift, GeographyView.swift, GlobeView.swift, HistoryView.swift",
       "extractionState": "manual"
     },
     "Open in Geography": {
@@ -1251,11 +1295,15 @@
       "extractionState": "manual"
     },
     "Places": {
-      "comment": "Used in AtlasView.swift, FamiliesView.swift",
+      "comment": "Used in AtlasView.swift, FamiliesView.swift, GlobeView.swift",
       "extractionState": "manual"
     },
     "Plain Markdown and JSON you can open without Lorewright.": {
       "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Planet": {
+      "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
     },
     "Polish, with inflected names": {
@@ -1292,6 +1340,10 @@
     },
     "Real (as on Earth, with leap years)": {
       "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Realm borders": {
+      "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
     },
     "Realms": {
@@ -1392,6 +1444,10 @@
     },
     "Revised": {
       "comment": "Used in MainView.swift, WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Roads and rivers": {
+      "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
     },
     "Rulers, relations, borders": {
@@ -1534,6 +1590,22 @@
       "comment": "Used in AtlasView.swift, OtherViews.swift",
       "extractionState": "manual"
     },
+    "Show the Whole Planet": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
+    "Show the World Map": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
+    "Show the whole planet": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
+    "Show the world map": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
     "Show this before every request": {
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
@@ -1672,6 +1744,14 @@
     },
     "The two short forms must differ.": {
       "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
+    "The world map is twice as wide as it is high, so it covers the whole planet, pole to pole.": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
+    "The world map lies on the planet as one region. Its size comes from its scale; here you say how big the planet is and where the map's middle lies.": {
+      "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
     },
     "The year is as long as its months.": {
@@ -1874,6 +1954,22 @@
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
+    "Zoom In": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
+    "Zoom Out": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
+    "Zoom in": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
+    "Zoom out": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
     "also called": {
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
@@ -1922,6 +2018,10 @@
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
+    "lat": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
     "leave empty for a title from the change": {
       "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
@@ -1930,8 +2030,24 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
+    "lon": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
+    "longitude": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
     "married ": {
       "comment": "Used in FamilyCard.swift",
+      "extractionState": "manual"
+    },
+    "mi": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
+    "miles": {
+      "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
     },
     "miles apart": {
@@ -1960,10 +2076,6 @@
     },
     "placed": {
       "comment": "Used in AtlasView.swift",
-      "extractionState": "manual"
-    },
-    "soon": {
-      "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
     "to": {
