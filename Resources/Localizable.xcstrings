@@ -546,10 +546,6 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
-    "Open a world to set its daily goal.": {
-      "comment": "Used in Stage1.swift",
-      "extractionState": "manual"
-    },
     "Open in Codex": {
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
@@ -682,6 +678,14 @@
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
+    "Settings": {
+      "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
+    "Settings…": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
     "Show": {
       "comment": "Used in Features.swift",
       "extractionState": "manual"
@@ -782,7 +786,7 @@
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
     },
-    "Updates": {
+    "Update": {
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },

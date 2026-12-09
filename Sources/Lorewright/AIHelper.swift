@@ -117,7 +117,7 @@ struct AIHelperCard: View {
                 if !s.enabled {
                     Text("Ask about this scene with a model on this Mac: Apple Intelligence, Ollama or LM Studio. Off until you turn it on.")
                         .font(.caption).foregroundStyle(LW.text2)
-                    Button("Open Privacy Settings") { SettingsView.open(.privacy) }.controlSize(.small)
+                    Button("Open Privacy Settings") { SettingsNav.open(.privacy) }.controlSize(.small)
                 } else {
                     Button { model.checkSceneWithAI() } label: { Label("Check Scene Against Codex", systemImage: "checklist") }
                         .controlSize(.small).disabled(model.aiBusy)

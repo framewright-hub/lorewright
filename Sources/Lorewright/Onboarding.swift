@@ -22,6 +22,7 @@ extension AppModel {
         case .search: return scenes.count >= 3
         case .guardian: return !world.entities.isEmpty && scenes.contains { !$0.proseBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         case .inbox: return !openProposals.isEmpty || !importBatches.isEmpty
+        case .settings: return true
         }
     }
 }

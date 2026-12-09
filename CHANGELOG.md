@@ -2,6 +2,11 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.3.1 (2026-12-09)
+
+### Changed
+- Settings moved from a separate window into the main window: a Settings button at the bottom of the sidebar (as in Passage), with General and Privacy tabs. Command-comma and Lorewright > Settings open the same place, and the button shows "Update" when a new version is ready.
+
 ## 0.3.0 (2026-12-09)
 
 ### Writing

@@ -5,6 +5,7 @@ import LorewrightCore
 enum Section: String, CaseIterable, Identifiable {
     case search = "Search"
     case manuscript = "Manuscript", codex = "Codex", timeline = "Timeline", guardian = "Guardian", inbox = "Import Inbox"
+    case settings = "Settings"
     var id: String { rawValue }
     var symbol: String {
         switch self {
@@ -14,6 +15,7 @@ enum Section: String, CaseIterable, Identifiable {
         case .timeline: return "chart.bar.xaxis"
         case .guardian: return "checkmark.shield"
         case .inbox: return "tray.and.arrow.down"
+        case .settings: return "gearshape"
         }
     }
 }

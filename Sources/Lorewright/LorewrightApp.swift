@@ -25,8 +25,10 @@ struct LorewrightApp: App {
                 .task { if !CommandLine.arguments.contains("--shot") { Updater.shared.checkAutomaticallyIfDue() } }
         }
         .defaultSize(width: 1440, height: 900)
-        Settings { SettingsView().environmentObject(model) }
         .commands {
+            CommandGroup(replacing: .appSettings) {
+                Button("Settings…") { SettingsNav.open(.general) }.keyboardShortcut(",", modifiers: .command).disabled(model.store == nil)
+            }
             CommandGroup(replacing: .newItem) {
                 Button("New World…") { model.close(); model.showNewWorld = true }.keyboardShortcut("n", modifiers: [.command, .shift])
                 Button("New Scene") { model.addScene() }.keyboardShortcut("n").disabled(model.store == nil)
@@ -73,7 +75,7 @@ struct LorewrightApp: App {
                 Toggle("Show All Sections", isOn: Binding(get: { model.showAllSections }, set: { model.showAllSections = $0 }))
             }
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates…") { SettingsView.open(.general); Updater.shared.check(manual: true) }
+                Button("Check for Updates…") { SettingsNav.open(.general); Updater.shared.check(manual: true) }
             }
             CommandGroup(replacing: .help) {
                 Button("Sample World Tour") { if !model.isSample { model.openSample() }; model.startTour() }
@@ -96,7 +98,6 @@ struct LorewrightApp: App {
 struct RootView: View {
     @EnvironmentObject var model: AppModel
     @AppStorage("privacyStepSeen") private var seen = false
-    @Environment(\.openSettings) private var openSettings
     private var firstRun: Bool { get { !seen } nonmutating set { seen = !newValue } }
 
     var body: some View {
@@ -109,12 +110,12 @@ struct RootView: View {
         }
         .onAppear {
             // Test hooks: --sample opens the sample world, --section <name> picks a section, --entity <id> selects an entry.
-            SettingsView.opener = { openSettings() }
+            SettingsNav.opener = { [model] in model.section = .settings }
             let a = CommandLine.arguments
             func arg(_ k: String) -> String? { a.firstIndex(of: k).flatMap { $0 + 1 < a.count ? a[$0 + 1] : nil } }
             if let ap = arg("--appearance") { DispatchQueue.main.async { NSApp.appearance = NSAppearance(named: ap == "light" ? .aqua : .darkAqua) } }
             if a.contains("--new-world") { model.showNewWorld = true }
-            if let t = arg("--settings") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { SettingsView.open(t == "privacy" ? .privacy : .general) } }
+            if let t = arg("--settings") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { SettingsNav.open(t == "privacy" ? .privacy : .general) } }
             if a.contains("--update-test") {
                 // Test: finds the latest GitHub release and installs it over this copy, writing what happened to --report.
                 let u = Updater.shared, f = arg("--report")

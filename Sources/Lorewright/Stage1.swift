@@ -44,26 +44,56 @@ struct AppearanceToggle: View {
 
 enum SettingsTab: String { case general, privacy }
 
-struct SettingsView: View {
-    @EnvironmentObject var model: AppModel
+/// Settings live in the main window, opened from the bottom of the sidebar (as in Passage) or with Command-comma.
+struct SettingsPage: View {
     @AppStorage("settingsTab") private var tab = SettingsTab.general.rawValue
 
     var body: some View {
-        TabView(selection: $tab) {
-            GeneralSettings().tabItem { Label("General", systemImage: "gearshape") }.tag(SettingsTab.general.rawValue)
-            PrivacyView().background(LW.canvas).tabItem { Label("Privacy", systemImage: "lock") }.tag(SettingsTab.privacy.rawValue)
+        VStack(alignment: .leading, spacing: 0) {
+            Picker("", selection: $tab) {
+                Text("General").tag(SettingsTab.general.rawValue)
+                Text("Privacy").tag(SettingsTab.privacy.rawValue)
+            }
+            .pickerStyle(.segmented).labelsHidden().frame(width: 260)
+            .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 4)
+            if tab == SettingsTab.privacy.rawValue { PrivacyView() } else { GeneralSettings() }
         }
-        .frame(width: 820, height: 640)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
+}
 
-    /// Opens the Settings window on a tab, from menus and buttons outside SwiftUI's SettingsLink.
+/// The Settings button at the bottom of the sidebar.
+struct SettingsRow: View {
+    @EnvironmentObject var model: AppModel
+    @ObservedObject var u = Updater.shared
+
+    var body: some View {
+        Button { model.section = .settings } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "gearshape").frame(width: 18)
+                Text("Settings")
+                Spacer()
+                if u.release != nil {
+                    Text("Update").font(.caption.weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Capsule().fill(LW.lamp)).foregroundStyle(LW.onLamp)
+                }
+            }
+            .foregroundStyle(LW.text)
+            .padding(.horizontal, 10).padding(.vertical, 7)
+            .contentShape(Rectangle())
+            .background(RoundedRectangle(cornerRadius: 7).fill(model.section == .settings ? LW.accent.opacity(0.2) : .clear))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+enum SettingsNav {
+    /// Opens Settings in the main window on a tab, from menus and buttons.
     static func open(_ t: SettingsTab) {
         UserDefaults.standard.set(t.rawValue, forKey: "settingsTab")
         NSApp.activate(ignoringOtherApps: true)
-        if let opener { opener() } else { NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil) }
+        opener?()
     }
-
-    /// SwiftUI's openSettings action, handed over by the main window (menus and AppKit code cannot read the environment).
     static var opener: (() -> Void)?
 }
 
@@ -72,29 +102,36 @@ struct GeneralSettings: View {
     @AppStorage("appearance") private var appearance = Appearance.system.rawValue
 
     var body: some View {
-        Form {
-            SwiftUI.Section("Appearance") {
-                Picker("Theme", selection: $appearance) {
-                    ForEach(Appearance.allCases) { Text($0.title).tag($0.rawValue) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Settings").font(LW.serif(26, .bold)).foregroundStyle(LW.text)
+                Card {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Appearance").font(.headline)
+                        Picker("Theme", selection: $appearance) {
+                            ForEach(Appearance.allCases) { Text($0.title).tag($0.rawValue) }
+                        }
+                        .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 360)
+                        .onChange(of: appearance) { _, v in Appearance.apply(Appearance(rawValue: v) ?? .system) }
+                        Text("The sun and moon button next to the world date switches between light and dark.").font(.caption).foregroundStyle(LW.text2)
+                    }.frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .pickerStyle(.segmented)
-                .onChange(of: appearance) { _, v in Appearance.apply(Appearance(rawValue: v) ?? .system) }
-                Text("The sun and moon button next to the world date switches between light and dark.").font(.caption).foregroundStyle(.secondary)
-            }
-            SwiftUI.Section("Writing goals") {
-                if model.store != nil {
-                    TextField("Words a day in \(model.world.name)", value: Binding(get: { model.dailyGoal }, set: { model.setDailyGoal($0) }),
-                              format: .number.grouping(.never))
-                    Text("0 turns the daily goal off. A goal for one scene is set in the scene inspector.").font(.caption).foregroundStyle(.secondary)
-                } else {
-                    Text("Open a world to set its daily goal.").foregroundStyle(.secondary)
+                Card {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Writing goals").font(.headline)
+                        HStack {
+                            Text("Words a day in \(model.world.name)")
+                            Spacer()
+                            TextField("", value: Binding(get: { model.dailyGoal }, set: { model.setDailyGoal($0) }), format: .number.grouping(.never))
+                                .textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing).frame(width: 90)
+                        }
+                        Text("0 turns the daily goal off. A goal for one scene is set in the scene inspector.").font(.caption).foregroundStyle(LW.text2)
+                    }.frame(maxWidth: .infinity, alignment: .leading)
                 }
-            }
-            SwiftUI.Section("Updates") {
                 UpdatesCard()
             }
+            .padding(18).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .formStyle(.grouped)
     }
 }
 

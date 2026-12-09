@@ -18,6 +18,7 @@ struct MainView: View {
                 case .timeline: TimelineView()
                 case .guardian: GuardianView()
                 case .inbox: InboxView()
+                case .settings: SettingsPage()
                 }
             }
             .toolbar {
@@ -67,7 +68,9 @@ struct Sidebar: View {
             }
             .foregroundStyle(LW.text2)
             .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-            .background(LW.card, in: RoundedRectangle(cornerRadius: 12)).padding(10)
+            .background(LW.card, in: RoundedRectangle(cornerRadius: 12)).padding(.horizontal, 10).padding(.top, 10)
+
+            SettingsRow().padding(.horizontal, 10).padding(.top, 4).padding(.bottom, 10)
         }
         .background(LW.side)
     }
