@@ -24,6 +24,7 @@ struct EntryCard: View {
                 ForEach(now) { f in
                     line((f["attribute"] ?? "").humanized.capitalizedFirst, valueText(f) + (f.isCanon ? "" : f.status == "decide" ? (f["alternative"].map { " or \(model.entity($0)?.name ?? $0) (to decide)" } ?? " (to decide)") : " (draft)"))
                 }
+                ForEach(entity.customFields.filter { !$0.value.isEmpty }, id: \.key) { f in line(f.key.capitalizedFirst, f.value) }
                 if let note = entity["note"] { Text(note).font(.caption).foregroundStyle(LW.onHero2) }
                 if entity.status == "decide" {
                     ForEach(Array((entity.raw["versions"]?.array ?? []).enumerated()), id: \.offset) { i, v in
@@ -170,6 +171,7 @@ struct EntryDetail: View {
                                 }
                             }
                         }
+                        CustomFieldsCard(entity: entity)
                         factsCard
                     }
                     VStack(spacing: 12) {

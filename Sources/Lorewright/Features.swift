@@ -7,9 +7,25 @@ import LorewrightCore
 struct SearchView: View {
     @EnvironmentObject var model: AppModel
     @FocusState private var focused: Bool
+    @AppStorage("searchByMeaning") private var byMeaning = false
+    @State private var hits: [AppModel.Hit] = []
+    @State private var busy = false
+
+    func run() {
+        let q = model.searchText, m = byMeaning
+        if !m { hits = model.search(q); return }
+        busy = true
+        let idx = model.currentIndex
+        DispatchQueue.global(qos: .userInitiated).async {
+            idx.warmMeaning()
+            DispatchQueue.main.async {
+                if q == model.searchText && m == byMeaning { hits = model.search(q, meaning: true) }
+                busy = false
+            }
+        }
+    }
 
     var body: some View {
-        let hits = model.search(model.searchText)
         VStack(alignment: .leading, spacing: 12) {
             Text("Search").font(LW.serif(26, .bold)).foregroundStyle(LW.text)
             HStack {
@@ -19,9 +35,15 @@ struct SearchView: View {
                 if !model.searchText.isEmpty { Button { model.searchText = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(LW.text3) }
             }
             .padding(12).background(LW.card, in: RoundedRectangle(cornerRadius: 14))
-            Text(model.searchText.count < 2 ? "Type at least two letters. Search runs on this Mac and needs no network."
-                 : "\(hits.filter { $0.sceneID != nil }.count) in the manuscript · \(hits.filter { $0.entityID != nil }.count) in the Codex")
-                .font(.caption).foregroundStyle(LW.text2)
+            HStack {
+                Picker("", selection: $byMeaning) { Text("Words").tag(false); Text("Meaning").tag(true) }
+                    .pickerStyle(.segmented).labelsHidden().frame(width: 200)
+                    .help("Words finds every word you type. Meaning finds passages about the same thing in other words.")
+                if busy { ProgressView().controlSize(.small) }
+                Text(model.searchText.count < 2 ? (byMeaning ? "Describe what you look for, such as \"a betrayal at a feast\". Runs on this Mac, no network." : "Type at least two letters. Search runs on this Mac and needs no network.")
+                     : "\(hits.filter { $0.sceneID != nil }.count) in the manuscript · \(hits.filter { $0.entityID != nil }.count) in the Codex" + (byMeaning ? ", closest first" : ""))
+                    .font(.caption).foregroundStyle(LW.text2)
+            }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 8) {
                     ForEach(hits) { h in
@@ -42,14 +64,20 @@ struct SearchView: View {
             }
         }
         .padding(16)
-        .onAppear { focused = true }
+        .onAppear { focused = true; run() }
+        .onChange(of: model.searchText) { _, _ in run() }
+        .onChange(of: byMeaning) { _, _ in run() }
     }
 
     func highlighted(_ s: String) -> Text {
-        let q = model.searchText.trimmingCharacters(in: .whitespaces)
         var a = AttributedString(s)
-        if let r = a.range(of: q, options: [.caseInsensitive, .diacriticInsensitive]) {
-            a[r].backgroundColor = LW.accentBg; a[r].foregroundColor = LW.text
+        guard !byMeaning else { return Text(a) }
+        for t in model.searchText.components(separatedBy: CharacterSet.alphanumerics.inverted) where t.count >= 2 {
+            var from = a.startIndex
+            while let r = a[from...].range(of: t, options: [.caseInsensitive, .diacriticInsensitive]) {
+                a[r].backgroundColor = LW.accentBg; a[r].foregroundColor = LW.text
+                from = r.upperBound
+            }
         }
         return Text(a)
     }

@@ -34,6 +34,7 @@ extension AppModel {
 
     /// Asks, after the preview when the author wants one.
     func askAI(_ question: String, purpose: String = "question") {
+        commitLive()
         let r = aiRequest(question: question, purpose: purpose)
         if case .failure(let why) = AIGate.check(aiSettings, confidential: confidential) { message = why.description; return }
         if aiSettings.previewBeforeSend { aiPreview = r } else { send(r, question: question) }
@@ -68,6 +69,7 @@ struct FlagsResult: Identifiable {
 extension AppModel {
     /// Check Scene: one short question per sentence that names a Codex entry, then a second look at each flag.
     func checkSceneWithAI() {
+        commitLive()
         guard let sc = selectedScene else { return }
         if case .failure(let why) = AIGate.check(aiSettings, confidential: confidential) { message = why.description; return }
         let checks = AIContext.sentenceChecks(world: world, scene: sc, day: calendar.day(sc.date))
@@ -115,7 +117,7 @@ struct AIHelperCard: View {
                 if !s.enabled {
                     Text("Ask about this scene with a model on this Mac: Apple Intelligence, Ollama or LM Studio. Off until you turn it on.")
                         .font(.caption).foregroundStyle(LW.text2)
-                    Button("Open Privacy Center") { model.section = .privacy }.controlSize(.small)
+                    Button("Open Privacy Settings") { SettingsView.open(.privacy) }.controlSize(.small)
                 } else {
                     Button { model.checkSceneWithAI() } label: { Label("Check Scene Against Codex", systemImage: "checklist") }
                         .controlSize(.small).disabled(model.aiBusy)

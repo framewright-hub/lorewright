@@ -130,6 +130,62 @@ ok = inboxSelftest() && ok
 // Calendars whose month names have spaces ("Month 1") must read back what they write.
 let std = WorldCalendar.standard
 let calOK = [0, 1, 40, std.daysPerYear * 612 + 75].allSatisfy { std.day(std.format($0)) == $0 } && std.day("Month 3 612") == 612 * std.daysPerYear + 2 * std.daysPerMonth
+// B7: months of different length, a week, approximate dates
+let greg = WorldCalendar(name: "G", era: "", months: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+                         monthLengths: [31,28,31,30,31,30,31,31,30,31,30,31], weekdays: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"])
+let saltCal = try! ProjectStore(url: URL(fileURLWithPath: CommandLine.arguments[1])).loadWorld().calendar
+let b7 = [
+    greg.daysPerYear == 365, greg.format(greg.day("1 March 2000")!) == "1 March 2000", greg.day("31 February 2000") == nil,
+    greg.format(greg.day("31 December 1999")! + 1) == "1 January 2000",
+    (0..<800).allSatisfy { greg.day(greg.format($0 * 7 + 3)) == $0 * 7 + 3 },
+    greg.weekday(greg.day("Tuesday, 2 January 0")!) == "Tuesday",
+    greg.day("about 540") == greg.day("540"), greg.isApproximate("winter 571"), !greg.isApproximate("14 May 571"),
+    greg.range("winter 571")!.contains(greg.day("15 November 571")!), !greg.range("winter 571")!.contains(greg.day("15 May 571")!),
+    greg.range("late 612")!.contains(greg.day("1 December 612")!),
+    saltCal.day("14 Thaw 612") == 612 * 360 + 13,
+    World.empty(name: "x", calendar: greg).calendar == greg,
+]
+print("Calendar B7: \(b7.filter { $0 }.count)/\(b7.count)")
+ok = ok && !b7.contains(false)
+
+// B5: full text (FTS5) and search by meaning, both without the network
+do {
+    let st = ProjectStore(url: URL(fileURLWithPath: CommandLine.arguments[1]))
+    let w = try! st.loadWorld(), scs = try! st.loadScenes()
+    let t0 = Date()
+    let idx = SearchIndex(docs: SearchIndex.docs(scenes: scs, world: w))
+    let built = Date().timeIntervalSince(t0) * 1000
+    let reach = idx.words("grey rea")
+    let teo = idx.words("Teodor")
+    let t1 = Date()
+    let mean = idx.meaning("the mountain road is closed by snow")
+    let meanMs = Date().timeIntervalSince(t1) * 1000
+    let topMean = mean.prefix(5).map { idx.docs[$0.doc] }
+    let b5 = [idx.available, !reach.isEmpty, idx.docs[reach[0].doc].text.lowercased().contains("grey rea"),
+              teo.count >= 3, SearchIndex.meaningAvailable, !mean.isEmpty]
+    print("Search B5: \(b5.filter { $0 }.count)/\(b5.count) (FTS5 \(idx.docs.count) documents in \(Int(built)) ms; \"grey rea\" \(reach.count) hits; meaning \(mean.count) hits in \(Int(meanMs)) ms)")
+    if CommandLine.arguments.contains("--verbose") {
+        print("  checks:", b5, "teo", teo.count)
+        for r in idx.meaning("the mountain road is closed by snow", minScore: -1).prefix(8) { print("  meaning:", String(format: "%.2f", r.score), idx.docs[r.doc].ref, idx.docs[r.doc].text.prefix(80)) }
+    }
+    ok = ok && !b5.contains(false)
+}
+
+// E1: the whole-project export is the world folder; opening the copy gives the same Codex and manuscript.
+do {
+    let src = URL(fileURLWithPath: CommandLine.arguments[1])
+    let dst = FileManager.default.temporaryDirectory.appendingPathComponent("lw-export-\(UUID().uuidString)")
+    try! FileManager.default.copyItem(at: src, to: dst)
+    defer { try? FileManager.default.trashItem(at: dst, resultingItemURL: nil) }
+    let a = ProjectStore(url: src), b = ProjectStore(url: dst)
+    let sameWorld = try! a.loadWorld().encoded() == b.loadWorld().encoded()
+    let sa = try! a.loadScenes(), sb = try! b.loadScenes()
+    let sameScenes = sa.map { $0.serialized() } == sb.map { $0.serialized() }
+    // and a Markdown scene written back gives the same file
+    let again = sa.allSatisfy { Scene.parse($0.serialized(), fileName: $0.fileName).serialized() == $0.serialized() }
+    print("Export E1: world \(sameWorld ? "same" : "DIFFERENT"), \(sb.count) scenes \(sameScenes ? "same" : "DIFFERENT"), Markdown round trip \(again ? "same" : "DIFFERENT")")
+    ok = ok && sameWorld && sameScenes && again
+}
 print("Calendar round trip: \(calOK ? "ok" : "FAILED")")
 ok = calOK && ok
 

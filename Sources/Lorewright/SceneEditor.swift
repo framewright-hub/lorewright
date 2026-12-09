@@ -8,6 +8,54 @@ final class LoreTextView: NSTextView {
     var onMentionClick: ((String) -> Void)?
     var onAddDraft: ((String) -> Void)?
     var mentionAt: ((Int) -> String?)?
+    /// The card shown after resting the pointer on a mention (MVP A6).
+    var hoverCard: ((String) -> NSViewController?)?
+    private var hoverTimer: Timer?
+    private var hoverID: String?
+    private var popover: NSPopover?
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.filter { $0.owner === self && $0.userInfo?["hover"] != nil }.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+                                       owner: self, userInfo: ["hover": true]))
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        let p = convert(event.locationInWindow, from: nil)
+        let i = characterIndexForInsertion(at: p)
+        let id = mentionAt?(i) ?? nil
+        if id == hoverID { return }
+        hoverID = id
+        hoverTimer?.invalidate()
+        guard let id else { hoverTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: false) { [weak self] _ in self?.closeHover() }; return }
+        hoverTimer = Timer.scheduledTimer(withTimeInterval: 0.6, repeats: false) { [weak self] _ in self?.showHover(id, at: p) }
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        hoverTimer?.invalidate(); hoverID = nil
+        closeHover()
+    }
+
+    override func keyDown(with event: NSEvent) {
+        closeHover()
+        super.keyDown(with: event)
+    }
+
+    func showHover(_ id: String, at p: NSPoint) {
+        guard window?.isKeyWindow == true, let vc = hoverCard?(id) else { return }
+        popover?.close()
+        let pop = NSPopover()
+        pop.behavior = .semitransient
+        pop.animates = false
+        pop.contentViewController = vc
+        pop.show(relativeTo: NSRect(x: p.x - 4, y: p.y - 10, width: 8, height: 20), of: self, preferredEdge: .maxY)
+        popover = pop
+    }
+
+    func closeHover() { popover?.close(); popover = nil }
 
     override func mouseDown(with event: NSEvent) {
         super.mouseDown(with: event)
@@ -149,6 +197,13 @@ struct SceneEditor: NSViewRepresentable {
             context.coordinator.highlightAll()
         }
         tv.mentionAt = { [weak coordinator = context.coordinator] i in coordinator?.mention(at: i) }
+        tv.hoverCard = { [weak model] id in
+            guard let model, let e = model.entity(id) else { return nil }
+            let day = model.calendar.day(model.selectedScene?.date) ?? model.worldDay
+            let v = NSHostingController(rootView: EntryCard(entity: e, day: day).environmentObject(model).frame(width: 300).padding(6))
+            v.sizingOptions = .preferredContentSize
+            return v
+        }
         scroll.documentView = tv
         context.coordinator.textView = tv
         context.coordinator.load(sceneID)

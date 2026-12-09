@@ -18,7 +18,7 @@ extension AppModel {
     func isVisible(_ s: Section) -> Bool {
         if showAllSections || tourStep != nil || section == s { return true }
         switch s {
-        case .manuscript, .codex, .timeline, .privacy: return true
+        case .manuscript, .codex, .timeline: return true
         case .search: return scenes.count >= 3
         case .guardian: return !world.entities.isEmpty && scenes.contains { !$0.proseBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         case .inbox: return !openProposals.isEmpty || !importBatches.isEmpty

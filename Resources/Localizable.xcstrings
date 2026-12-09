@@ -2,6 +2,10 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "0 turns the daily goal off. A goal for one scene is set in the scene inspector.": {
+      "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
     "14 Thaw 612": {
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
@@ -31,7 +35,7 @@
       "extractionState": "manual"
     },
     "Add": {
-      "comment": "Used in CodexView.swift, MainView.swift",
+      "comment": "Used in CodexView.swift, MainView.swift, Stage1.swift",
       "extractionState": "manual"
     },
     "Add Entry": {
@@ -60,6 +64,10 @@
     },
     "Answers can be wrong. Nothing is changed in the Codex.": {
       "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Appearance": {
+      "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
     "Apple Intelligence, Ollama or LM Studio on this computer. Lorewright refuses any address that is not this Mac.": {
@@ -210,6 +218,10 @@
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
     },
+    "Days of the week (optional)": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
     "Decide…": {
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
@@ -246,10 +258,6 @@
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
     },
-    "Every month has the same number of days in this version, so ages and travel times are exact.": {
-      "comment": "Used in WelcomeView.swift",
-      "extractionState": "manual"
-    },
     "Everything you write stays on this Mac. Lorewright connects to nothing unless you turn it on.": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
@@ -260,6 +268,10 @@
     },
     "Facts in time": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Fields": {
+      "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
     "Final": {
@@ -274,7 +286,11 @@
       "comment": "Used in Features.swift",
       "extractionState": "manual"
     },
-    "Gregorian months": {
+    "General": {
+      "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
+    "Gregorian months (365 days, 7-day week)": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
     },
@@ -350,6 +366,10 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Meaning": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
     "Mentioned in the text": {
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
@@ -372,6 +392,14 @@
     },
     "Months, in order": {
       "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Moonday, Tidesday, Fireday": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Move Chapter to Part": {
+      "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
     "Move Down": {
@@ -430,6 +458,10 @@
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
+    "New Part": {
+      "comment": "Used in LorewrightApp.swift, MainView.swift",
+      "extractionState": "manual"
+    },
     "New Scene": {
       "comment": "Used in LorewrightApp.swift, MainView.swift",
       "extractionState": "manual"
@@ -446,6 +478,10 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "New field name": {
+      "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
     "No earlier versions. Changes are kept from now on.": {
       "comment": "Used in Features.swift",
       "extractionState": "manual"
@@ -455,7 +491,7 @@
       "extractionState": "manual"
     },
     "None": {
-      "comment": "Used in MainView.swift",
+      "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
     "None yet.": {
@@ -498,7 +534,7 @@
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
-    "Open Privacy Center": {
+    "Open Privacy Settings": {
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
@@ -508,6 +544,10 @@
     },
     "Open World…": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Open a world to set its daily goal.": {
+      "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
     "Open in Codex": {
@@ -527,11 +567,11 @@
       "extractionState": "manual"
     },
     "Privacy": {
-      "comment": "Used in MainView.swift",
+      "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
     "Privacy Center": {
-      "comment": "Used in LorewrightApp.swift, OtherViews.swift",
+      "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
     "Quote": {
@@ -548,6 +588,14 @@
     },
     "Release Page": {
       "comment": "Used in Updater.swift",
+      "extractionState": "manual"
+    },
+    "Remove Field": {
+      "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
+    "Rename Part…": {
+      "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
     "Requests, last 30 days": {
@@ -584,6 +632,10 @@
     },
     "Sample World Tour": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Save": {
+      "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
     "Save Now": {
@@ -706,6 +758,14 @@
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
     },
+    "The sun and moon button next to the world date switches between light and dark.": {
+      "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
+    "Theme": {
+      "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
     "Timeline": {
       "comment": "Used in LorewrightApp.swift, OtherViews.swift",
       "extractionState": "manual"
@@ -720,6 +780,10 @@
     },
     "Undone": {
       "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Updates": {
+      "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
     "Use a model of 7B or larger for scene checks. Models of 3B and under were not reliable in our tests.": {
@@ -740,6 +804,14 @@
     },
     "Whole Project (Markdown and JSON)…": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Words": {
+      "comment": "Used in Features.swift",
+      "extractionState": "manual"
+    },
+    "Words finds every word you type. Meaning finds passages about the same thing in other words.": {
+      "comment": "Used in Features.swift",
       "extractionState": "manual"
     },
     "World": {
@@ -774,6 +846,14 @@
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
+    "Writing goals": {
+      "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
+    "Your own fields: rank, colours, motto, anything. Fields that change over time belong in Facts in time.": {
+      "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
     "Your world stays on this Mac. Everything that could ever send data is listed here. In this version that is AI on this Mac and the update check, and both are off until you turn them on.": {
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
@@ -788,6 +868,10 @@
     },
     "from (date)": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "none": {
+      "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
     "until (date)": {

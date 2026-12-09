@@ -2,6 +2,33 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.3.0 (2026-12-09)
+
+### Writing
+- Parts inside a book: part headings in the binder, "New Part", "Move Chapter to Part", part titles in Word and Markdown export.
+- Writing goals: words a day for the world and a word goal per scene, with progress in the binder and the scene header.
+- Hovering a Codex name in the editor shows its card for the world date.
+
+### Codex
+- Custom fields per entry, and fields every entry of a kind gets.
+- Faster pickers for place and point of view: a searchable list instead of a menu with every entry.
+
+### Calendar
+- Months of different lengths and named weekdays; a Gregorian preset for new worlds.
+- Approximate dates ("about 600", "early spring 612", "Frost 611") understood by the Guardian and the timeline.
+
+### Search
+- Full text search (SQLite FTS5) over scenes and the Codex, ranked, with prefix matching.
+- Search by meaning with Apple's on-device sentence embeddings (modest quality, nothing leaves the Mac).
+
+### Settings
+- New Settings window (Lorewright > Settings): General (theme, daily goal, updates) and Privacy, which now holds the Privacy Center.
+- Light and dark switch next to the world date lock.
+
+### Speed
+- Tested on a world of 5,000 entries, 15,000 facts and about 150,000 words: typing p99 5.4 ms, changing the world date 33 to 82 ms p99, a 300 page PDF read by the Import Inbox in about 4 s.
+- The Guardian scans names with one index instead of a pattern per name and runs in the background on large worlds.
+
 ## 0.2.1 (2026-12-09)
 
 ### Fixed

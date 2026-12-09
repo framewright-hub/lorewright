@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
+        Appearance.apply()
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
@@ -24,11 +25,13 @@ struct LorewrightApp: App {
                 .task { if !CommandLine.arguments.contains("--shot") { Updater.shared.checkAutomaticallyIfDue() } }
         }
         .defaultSize(width: 1440, height: 900)
+        Settings { SettingsView().environmentObject(model) }
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("New World…") { model.close(); model.showNewWorld = true }.keyboardShortcut("n", modifiers: [.command, .shift])
                 Button("New Scene") { model.addScene() }.keyboardShortcut("n").disabled(model.store == nil)
                 Button("New Chapter") { model.addChapter() }.disabled(model.store == nil)
+                Button("New Part") { model.addPart() }.disabled(model.store == nil)
                 Button("New Book") { model.addBook() }.disabled(model.store == nil)
                 Button("New Codex Entry…") { model.newEntryName = ""; model.showNewEntry = true }.keyboardShortcut("e", modifiers: [.command, .shift]).disabled(model.store == nil)
                 Divider()
@@ -70,7 +73,7 @@ struct LorewrightApp: App {
                 Toggle("Show All Sections", isOn: Binding(get: { model.showAllSections }, set: { model.showAllSections = $0 }))
             }
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates…") { model.section = .privacy; Updater.shared.check(manual: true) }.disabled(model.store == nil)
+                Button("Check for Updates…") { SettingsView.open(.general); Updater.shared.check(manual: true) }
             }
             CommandGroup(replacing: .help) {
                 Button("Sample World Tour") { if !model.isSample { model.openSample() }; model.startTour() }
@@ -82,7 +85,6 @@ struct LorewrightApp: App {
                 Button("Timeline") { model.section = .timeline }.keyboardShortcut("3")
                 Button("Guardian") { model.section = .guardian }.keyboardShortcut("4")
                 Button("Import Inbox") { model.section = .inbox }.keyboardShortcut("5")
-                Button("Privacy Center") { model.section = .privacy }.keyboardShortcut("6")
                 Divider()
                 Button(model.pinned ? "Unpin World Date" : "Pin World Date") { model.pinned.toggle() }.keyboardShortcut("l", modifiers: [.command, .option])
                 Button("Check Continuity") { model.flushSaves(); model.rebuild(); model.section = .guardian }.keyboardShortcut("k", modifiers: [.command, .shift])
@@ -94,6 +96,7 @@ struct LorewrightApp: App {
 struct RootView: View {
     @EnvironmentObject var model: AppModel
     @AppStorage("privacyStepSeen") private var seen = false
+    @Environment(\.openSettings) private var openSettings
     private var firstRun: Bool { get { !seen } nonmutating set { seen = !newValue } }
 
     var body: some View {
@@ -106,10 +109,12 @@ struct RootView: View {
         }
         .onAppear {
             // Test hooks: --sample opens the sample world, --section <name> picks a section, --entity <id> selects an entry.
+            SettingsView.opener = { openSettings() }
             let a = CommandLine.arguments
             func arg(_ k: String) -> String? { a.firstIndex(of: k).flatMap { $0 + 1 < a.count ? a[$0 + 1] : nil } }
-            if let ap = arg("--appearance") { NSApp.appearance = NSAppearance(named: ap == "light" ? .aqua : .darkAqua) }
+            if let ap = arg("--appearance") { DispatchQueue.main.async { NSApp.appearance = NSAppearance(named: ap == "light" ? .aqua : .darkAqua) } }
             if a.contains("--new-world") { model.showNewWorld = true }
+            if let t = arg("--settings") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { SettingsView.open(t == "privacy" ? .privacy : .general) } }
             if a.contains("--update-test") {
                 // Test: finds the latest GitHub release and installs it over this copy, writing what happened to --report.
                 let u = Updater.shared, f = arg("--report")
@@ -130,6 +135,9 @@ struct RootView: View {
                 }
                 wait(20)
             }
+            if let w = arg("--open-world") { model.open(URL(fileURLWithPath: w)); model.tourStep = nil }
+            if let n = arg("--perf-typing").flatMap(Int.init) { DispatchQueue.main.asyncAfter(deadline: .now() + 3) { Perf.typing(model, n, report: arg("--report")) } }
+            if let n = arg("--perf-date").flatMap(Int.init) { DispatchQueue.main.asyncAfter(deadline: .now() + 3) { Perf.worldDate(model, n, report: arg("--report")) } }
             if a.contains("--sample") { model.openSample(fresh: a.contains("--fresh")); model.tourStep = nil }
             if let n = arg("--create-world") { model.createWorld(name: n, calendar: .standard, startYear: 1) }
             if let s = arg("--section"), let sec = Section.allCases.first(where: { $0.rawValue.lowercased().hasPrefix(s.lowercased()) }) { model.section = sec }
@@ -194,7 +202,7 @@ struct RootView: View {
             if let f = arg("--import") { Importer.importManuscript(model, url: URL(fileURLWithPath: f)) }
             if let f = arg("--export-docx") { Exporter.manuscript(model, format: .docx, to: URL(fileURLWithPath: f)) }
             if let f = arg("--export-md") { Exporter.manuscript(model, format: .markdown, to: URL(fileURLWithPath: f)) }
-            if let f = arg("--report"), !a.contains("--inbox-test"), !a.contains("--ai-send") && !a.contains("--ai-check") {
+            if let f = arg("--report"), !a.contains("--inbox-test"), !a.contains("--ai-send") && !a.contains("--ai-check"), !a.contains("--perf-date"), !a.contains("--perf-typing") {
                 // Writes what the model holds, so a test can check it without the UI.
                 var out = "message: \(model.message ?? "")\n"
                 for q in ["Ald", "calder", "Orrick Hale"] { out += "link \(q): \(model.linkSuggestions(q).prefix(4).joined(separator: " | "))\n" }

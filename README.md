@@ -1,12 +1,12 @@
-# Lorewright 0.2.1
+# Lorewright 0.3.0
 
-A macOS app for writers of long fiction: the manuscript and the world it happens in, in one place. Everything stays on this Mac; the app has no networking code.
+A macOS app for writers of long fiction: the manuscript and the world it happens in, in one place. Everything stays on this Mac. The only requests that can leave it are the update check and AI on this Mac, both off until you turn them on.
 
 ## Run it
 
 1. **Installed copy:** `~/Applications/Lorewright.app` (open it from Finder or Spotlight).
-2. **Disk image:** `dist/Lorewright-0.2.1.dmg`, drag the app to Applications.
-3. **Zip:** `dist/Lorewright-0.2.1.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
+2. **Disk image:** `dist/Lorewright-0.3.0.dmg`, drag the app to Applications.
+3. **Zip:** `dist/Lorewright-0.3.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
 4. **From source:** `scripts/build-app.sh` builds `dist/Lorewright.app` (release, ad hoc signature, Hardened Runtime).
 
 The app is not notarized. If macOS refuses to open a downloaded copy, right click the app and choose Open.
@@ -22,7 +22,10 @@ Requires macOS 14 or later (built for the host architecture).
 - **Guardian:** deterministic continuity rules (not alive on the date, two places at once, travel too fast, age, family relation, changed fact, cause after effect). "It Is on Purpose" keeps a deliberate contradiction out of the report.
 - **Import:** Scrivener projects (.scriv), Word, RTF, Markdown and text as a new book. Notes (Markdown, text, Word, PDF) feed the Import Inbox, which proposes names found with Apple's on-device language tools.
 - **Export:** manuscript as Word or Markdown, whole project as plain files.
-- **Privacy Center:** where the world is stored and which channels exist (all off).
+- **Parts, goals and custom fields:** parts inside books, words a day and per scene, your own fields on Codex entries.
+- **Calendar:** months of different lengths, weekdays, approximate dates.
+- **Search:** full text (FTS5) and search by meaning, both on this Mac.
+- **Settings** (Lorewright > Settings): theme, daily goal, updates, and the Privacy Center with where the world is stored and which channels exist (all off until you turn them on). A sun and moon button next to the world date switches light and dark.
 
 ## Files
 
@@ -32,7 +35,7 @@ A world is a folder `Name.lorewright` in `~/Documents/Lorewright`: `world.json` 
 
 - `swift build` builds the core library, the app and `lw-check`.
 - `.build/release/lw-check SampleWorld` runs the Guardian on the sample world and compares it with `SampleWorld/key.json` (exit code 0 on a pass).
-- Test launch arguments: `--sample [--fresh]`, `--section codex|timeline|guardian|import|privacy`, `--scene <id>`, `--entity <id>`, `--scan`, `--shot` (window 1440×900).
+- Test launch arguments: `--sample [--fresh]`, `--section codex|timeline|guardian|import`, `--settings general|privacy`, `--perf-typing N`, `--perf-date N`, `--scene <id>`, `--entity <id>`, `--scan`, `--shot` (window 1440×900).
 
 ## Checking a download
 

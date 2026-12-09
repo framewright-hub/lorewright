@@ -7,6 +7,7 @@ let package = Package(
     targets: [
         .target(name: "LorewrightCore", path: "Sources/LorewrightCore"),
         .executableTarget(name: "lw-check", dependencies: ["LorewrightCore"], path: "Sources/lw-check"),
+        .executableTarget(name: "lw-perf", dependencies: ["LorewrightCore"], path: "Sources/lw-perf"),
         .executableTarget(name: "Lorewright", dependencies: ["LorewrightCore"], path: "Sources/Lorewright"),
     ]
 )

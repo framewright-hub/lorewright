@@ -67,10 +67,10 @@ public struct Guardian {
         for s in scenes {
             for p in s.present where canon(p) {
                 let e = E[p]!
-                if let b = cal.day(e["born"]), day(s) < b {
+                if let r = cal.range(e["born"]), day(s) < (cal.isApproximate(e["born"]) ? r.lowerBound : cal.day(e["born"])!) {
                     add("alive", s.id, p, "\(e.name) is on stage on \(s.date!) but is born \(e["born"]!).")
                 }
-                if let d = cal.day(e["died"]), day(s) >= d {
+                if let r = cal.range(e["died"]), day(s) >= (cal.isApproximate(e["died"]) ? r.upperBound + 1 : r.lowerBound) {
                     add("alive", s.id, p, "\(e.name) is on stage on \(s.date!) but died \(e["died"]!).")
                 }
             }
@@ -135,29 +135,15 @@ public struct Guardian {
         return out.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 
-    lazy var aliasRegexes: [(NSRegularExpression, String, String)] = {
-        var out: [(NSRegularExpression, String, String)] = []
-        for e in world.entities {
-            for a in Set([e.name] + e.aliases) {
-                let re = try! NSRegularExpression(pattern: "(?<![A-Za-z])" + NSRegularExpression.escapedPattern(for: a) + "(?![A-Za-z])")
-                out.append((re, e.id, e.kind))
-            }
-        }
-        return out
-    }()
+    /// Name scanners (the editor's mention index), one per set of kinds: a few ms per book instead of one regex per alias.
+    var scanners: [String: MentionIndex] = [:]
 
     mutating func findEntities(_ sentence: String, kinds: Set<String>? = nil) -> [(Int, String)] {
-        var cands: [(Int, Int, String)] = []
-        let ns = sentence as NSString
-        for (re, id, kind) in aliasRegexes where kinds == nil || kinds!.contains(kind) {
-            for m in re.matches(in: sentence, range: NSRange(location: 0, length: ns.length)) {
-                cands.append((m.range.location, NSMaxRange(m.range), id))
-            }
+        let key = kinds.map { $0.sorted().joined(separator: ",") } ?? "*"
+        if scanners[key] == nil {
+            scanners[key] = MentionIndex(entities: world.entities.filter { kinds == nil || kinds!.contains($0.kind) })
         }
-        cands.sort { ($0.0, -($0.1 - $0.0)) < ($1.0, -($1.1 - $1.0)) }
-        var out: [(Int, String)] = [], last = -1
-        for c in cands where c.0 >= last { out.append((c.0, c.2)); last = c.1 }
-        return out
+        return scanners[key]!.scan(sentence as NSString).map { ($0.range.location, $0.entity) }
     }
 
     static let units = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(separator: " ").map(String.init)
@@ -190,7 +176,7 @@ public struct Guardian {
                         guard let n = Self.number(ns.substring(with: m.range(at: 1))) else { continue }
                         let before = ments.filter { $0.0 <= m.range.location }
                         let eid = (before.last ?? ments[0]).1
-                        guard canon(eid), let born = cal.day(E[eid]!["born"]) else { continue }
+                        guard canon(eid), !cal.isApproximate(E[eid]!["born"]), let born = cal.day(E[eid]!["born"]) else { continue }
                         let real = cal.years(from: born, to: day(s))
                         if abs(real - n) > 1 {
                             add("age", s.id, eid, "“\(ns.substring(with: m.range))” but \(name(eid)) is \(real) on \(s.date!).")

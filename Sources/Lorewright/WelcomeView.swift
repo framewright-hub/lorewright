@@ -90,6 +90,7 @@ struct NewWorldSheet: View {
     @State private var monthsText = "Thaw, Sowing, Rains, Bloom, Highsun, Embers, Harvest, Mists, Falling, Frost, Midwinter, Deepdark"
     @State private var daysPerMonth = 30
     @State private var era = "AR"
+    @State private var weekText = ""
     @State private var startYear = 600
 
     var body: some View {
@@ -101,17 +102,18 @@ struct NewWorldSheet: View {
                 TextField("Name", text: $name)
                 Picker("Calendar", selection: $calendarKind) {
                     Text("Simple fantasy (12 months of 30 days)").tag(0)
-                    Text("Gregorian months").tag(1)
+                    Text("Gregorian months (365 days, 7-day week)").tag(1)
                     Text("My own months").tag(2)
                 }
                 if calendarKind == 2 {
                     TextField("Months, in order", text: $monthsText, axis: .vertical).lineLimit(2...4)
                     Stepper("Days in a month: \(daysPerMonth)", value: $daysPerMonth, in: 5...60)
+                    TextField("Days of the week (optional)", text: $weekText, prompt: Text("Moonday, Tidesday, Fireday"))
                 }
                 TextField("Era (after the year)", text: $era)
                 TextField("Story starts in year", value: $startYear, format: .number.grouping(.never))
             }
-            Text("Every month has the same number of days in this version, so ages and travel times are exact.")
+            Text(calendarKind == 2 ? "A month can have its own length: write \"Frost 31\". Dates may also be approximate, such as \"about 540\" or \"winter 571\"." : "Dates may also be approximate, such as \"about 540\" or \"winter 571\".")
                 .font(.caption).foregroundStyle(LW.text3)
             HStack {
                 Spacer()
@@ -126,10 +128,21 @@ struct NewWorldSheet: View {
 
     var calendar: WorldCalendar {
         switch calendarKind {
-        case 1: return WorldCalendar(name: "Months", era: era, months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], daysPerMonth: 30)
+        case 1: return WorldCalendar(name: "Months", era: era, months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+                                     monthLengths: [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
+                                     weekdays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
         case 2:
-            let m = monthsText.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty && !$0.contains(" ") }
-            return WorldCalendar(name: "Calendar of \(name)", era: era, months: m.isEmpty ? WorldCalendar.standard.months : m, daysPerMonth: daysPerMonth)
+            // "Frost 31" gives a month its own length; a bare name uses the stepper's value.
+            var names: [String] = [], lengths: [Int] = []
+            for item in monthsText.split(separator: ",") {
+                let w = item.split(separator: " ").map(String.init)
+                guard let first = w.first else { continue }
+                if w.count == 2, let n = Int(w[1]), (1...400).contains(n) { names.append(first); lengths.append(n) }
+                else if w.count == 1 { names.append(first); lengths.append(daysPerMonth) }
+            }
+            let week = weekText.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty && !$0.contains(" ") }
+            return names.isEmpty ? WorldCalendar(name: "Calendar of \(name)", era: era, months: WorldCalendar.standard.months, daysPerMonth: daysPerMonth, weekdays: week)
+                : WorldCalendar(name: "Calendar of \(name)", era: era, months: names, monthLengths: lengths, weekdays: week)
         default: return WorldCalendar(name: "Reckoning", era: era, months: ["Thaw", "Sowing", "Rains", "Bloom", "Highsun", "Embers", "Harvest", "Mists", "Falling", "Frost", "Midwinter", "Deepdark"], daysPerMonth: 30)
         }
     }

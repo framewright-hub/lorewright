@@ -64,13 +64,20 @@ public enum InboxReader {
         let knownLower = known.map { $0.lowercased() }
         let cal = world.calendar
         let knownWords = Set(known.flatMap { $0.split(separator: " ").map(String.init) }).union(cal.months).union([cal.era])
+        var knownCache: [String: Bool] = [:]
         func isKnown(_ n: String) -> Bool {
-            known.contains(n) || knownLower.contains { $0.contains(n.lowercased()) && n.contains(" ") }
+            if let k = knownCache[n] { return k }
+            let k = known.contains(n) || (n.contains(" ") && knownLower.contains { $0.contains(n.lowercased()) })
+            knownCache[n] = k
+            return k
         }
         var found: [String: (kind: String, count: Int, example: String)] = [:]
         // Headings are labels, not names.
         let prose = text.components(separatedBy: "\n").filter { !$0.hasPrefix("#") }.joined(separator: "\n")
 
+        // How often each word occurs (a single-word place must occur twice); counted once instead of per name.
+        var wordCount: [Substring: Int] = [:]
+        for w in prose.split(whereSeparator: { !$0.isLetter }) { wordCount[w, default: 0] += 1 }
         let tagger = NLTagger(tagSchemes: [.nameType])
         tagger.string = prose
         tagger.enumerateTags(in: prose.startIndex..<prose.endIndex, unit: .word, scheme: .nameType,
@@ -82,7 +89,7 @@ public enum InboxReader {
                 let single = !name.contains(" ")
                 if !isKnown(name) && !name.split(separator: " ").allSatisfy({ knownWords.contains(String($0)) || stop.contains(String($0)) })
                     && !stop.contains(name) && name.count > 2
-                    && !(single && kind != "person" && prose.components(separatedBy: name).count - 1 < 2) {
+                    && !(single && kind != "person" && (wordCount[Substring(name)] ?? 0) < 2) {
                     found[name, default: (kind, 0, sentence(around: r, in: prose))].count += 1
                 }
             }
@@ -147,13 +154,18 @@ public enum InboxReader {
         let spec = world.attributeSpec
         let cal = world.calendar
         let day = cal.day(sceneDate)
-        let longNames = world.entities.filter { $0.name.contains(" ") }
+        // Long names by their first word in lower case, so a sentence only tries names whose first word it contains.
+        var longByFirst: [String: [Record]] = [:]
+        for e in world.entities where e.name.contains(" ") {
+            longByFirst[String(e.name.lowercased().split(separator: " ")[0]), default: []].append(e)
+        }
 
         func hits(_ s: String) -> [Hit] {
             let ns = s as NSString
             var out = index.scan(ns).map { Hit(range: $0.range, entity: $0.entity) }
             // Notes write names in lower case ("the salt tithe"): long names also match without case.
-            for e in longNames {
+            let words = Set(s.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init))
+            for e in words.flatMap({ longByFirst[$0] ?? [] }) {
                 var r = ns.range(of: e.name, options: .caseInsensitive)
                 while r.location != NSNotFound {
                     if !out.contains(where: { NSIntersectionRange($0.range, r).length > 0 }) { out.append(Hit(range: r, entity: e.id)) }

@@ -3,8 +3,10 @@ import Foundation
 /// A scene: one Markdown file with a small front matter block (MVP A2).
 public struct Scene: Identifiable, Equatable, Sendable {
     public var meta: [(key: String, value: String)]
-    public var body: String
+    /// Words are counted when the text changes, not on every redraw.
+    public var body: String { didSet { wordCount = Scene.countWords(body) } }
     public var fileName: String
+    public private(set) var wordCount: Int
 
     public static func == (a: Scene, b: Scene) -> Bool {
         a.fileName == b.fileName && a.body == b.body && a.meta.map { "\($0.key)=\($0.value)" } == b.meta.map { "\($0.key)=\($0.value)" }
@@ -41,9 +43,11 @@ public struct Scene: Identifiable, Equatable, Sendable {
         body.components(separatedBy: "\n").filter { !$0.hasPrefix("%% ") }.joined(separator: "\n")
     }
 
-    public var wordCount: Int {
+    static func countWords(_ body: String) -> Int {
+        // Author notes ("%% " lines) are not counted.
+        let prose = body.components(separatedBy: "\n").filter { !$0.hasPrefix("%% ") }.joined(separator: "\n")
         var n = 0, inWord = false
-        for ch in proseBody.unicodeScalars {
+        for ch in prose.unicodeScalars {
             let letter = CharacterSet.letters.contains(ch) || ch == "'" || ch == "’"
             if letter && !inWord { n += 1 }
             inWord = letter
@@ -52,7 +56,7 @@ public struct Scene: Identifiable, Equatable, Sendable {
     }
 
     public init(meta: [(key: String, value: String)], body: String, fileName: String) {
-        self.meta = meta; self.body = body; self.fileName = fileName
+        self.meta = meta; self.body = body; self.fileName = fileName; self.wordCount = Scene.countWords(body)
     }
 
     public static func parse(_ text: String, fileName: String) -> Scene {

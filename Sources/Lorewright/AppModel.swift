@@ -4,7 +4,7 @@ import LorewrightCore
 
 enum Section: String, CaseIterable, Identifiable {
     case search = "Search"
-    case manuscript = "Manuscript", codex = "Codex", timeline = "Timeline", guardian = "Guardian", inbox = "Import Inbox", privacy = "Privacy Center"
+    case manuscript = "Manuscript", codex = "Codex", timeline = "Timeline", guardian = "Guardian", inbox = "Import Inbox"
     var id: String { rawValue }
     var symbol: String {
         switch self {
@@ -14,7 +14,6 @@ enum Section: String, CaseIterable, Identifiable {
         case .timeline: return "chart.bar.xaxis"
         case .guardian: return "checkmark.shield"
         case .inbox: return "tray.and.arrow.down"
-        case .privacy: return "lock"
         }
     }
 }
@@ -62,6 +61,8 @@ final class AppModel: ObservableObject {
 
     private(set) var mentions = MentionIndex(entities: [])
     private var pendingSave: [String: DispatchWorkItem] = [:]
+    private var liveText: [String: String] = [:]
+    private var liveCommit: DispatchWorkItem?
     private var snapshotted: Set<String> = []
 
     var calendar: WorldCalendar { world.calendar }
@@ -151,6 +152,7 @@ final class AppModel: ObservableObject {
     }
 
     func close() {
+        commitLive()
         flushSaves()
         if dirty { autoBackup(reason: "on close", minAge: 0) }
         backupTimer?.invalidate()
@@ -161,7 +163,22 @@ final class AppModel: ObservableObject {
 
     func rebuild() {
         mentions = MentionIndex(entities: world.entities)
-        issues = Guardian.run(world: world, scenes: scenes)
+        runGuardian()
+    }
+
+    private var guardianRun = 0
+    /// Small worlds are checked at once; big ones (a second or more) in the background, so the window never stalls.
+    func runGuardian() {
+        let w = world, sc = scenes
+        if w.entities.count < 1000 && sc.reduce(0, { $0 + $1.wordCount }) < 60_000 {
+            issues = Guardian.run(world: w, scenes: sc); return
+        }
+        guardianRun += 1
+        let n = guardianRun
+        DispatchQueue.global(qos: .utility).async {
+            let found = Guardian.run(world: w, scenes: sc)
+            DispatchQueue.main.async { [weak self] in if self?.guardianRun == n { self?.issues = found } }
+        }
     }
 
     var sortedScenes: [Scene] {
@@ -180,6 +197,18 @@ final class AppModel: ObservableObject {
     func bookTitle(_ n: Int) -> String { bookTitles[n].map { "Book \(n) · \($0)" } ?? "Book \(n)" }
 
     var dateRange: ClosedRange<Int> {
+        var h = Hasher()
+        for sc in scenes { h.combine(sc.date) }
+        h.combine(world.entities.count); h.combine(world.events.count); h.combine(world.raw["startYear"]?.number)
+        let key = h.finalize()
+        if let c = AppModel.rangeCache, c.key == key { return c.range }
+        let r = computeDateRange()
+        AppModel.rangeCache = (key, r)
+        return r
+    }
+    private static var rangeCache: (key: Int, range: ClosedRange<Int>)?
+
+    private func computeDateRange() -> ClosedRange<Int> {
         let c = calendar
         var days = scenes.compactMap { c.day($0.date) } + world.events.compactMap { c.day($0["date"]) }
         for e in world.entities { days += [c.day(e["born"]), c.day(e["died"])].compactMap { $0 } }
@@ -192,8 +221,23 @@ final class AppModel: ObservableObject {
     func name(_ id: String?) -> String { entity(id)?.name ?? id ?? "" }
 
     func scenesMentioning(_ id: String) -> [Scene] {
-        sortedScenes.filter { sc in sc.present.contains(id) || sc.place == id || sc.pov == id || mentions.scan(sc.body).contains { $0.entity == id } }
+        let mentioned = mentionMap[id] ?? []
+        return sortedScenes.filter { sc in sc.present.contains(id) || sc.place == id || sc.pov == id || mentioned.contains(sc.id) }
     }
+
+    /// Which scenes mention which entries; scanned again only when a scene text or the Codex changed.
+    var mentionMap: [String: Set<String>] {
+        var h = Hasher()
+        for sc in scenes { h.combine(sc.id); h.combine(sc.body.utf8.count); h.combine(sc.wordCount) }
+        h.combine(world.entities.count)
+        let key = h.finalize()
+        if let c = AppModel.mentionCache, c.key == key { return c.map }
+        var map: [String: Set<String>] = [:]
+        for sc in scenes { for hit in mentions.scan(sc.body) { map[hit.entity, default: []].insert(sc.id) } }
+        AppModel.mentionCache = (key, map)
+        return map
+    }
+    private static var mentionCache: (key: Int, map: [String: Set<String>])?
 
     /// Age on the world date if born and alive; nil otherwise.
     func ageText(_ e: Record, on day: Int) -> String? {
@@ -206,6 +250,7 @@ final class AppModel: ObservableObject {
     // MARK: selection and world date
 
     func select(scene id: String) {
+        commitLive()
         selectedSceneID = id
         if !pinned, let d = calendar.day(selectedScene?.date) { worldDay = d }
     }
@@ -230,14 +275,30 @@ final class AppModel: ObservableObject {
 
     // MARK: editing and saving
 
+    /// Typing goes to `liveText` first and reaches `scenes` (and every view that shows them) after a short pause,
+    /// so a key costs only the editor's own work, also in a book of 150,000 words (MVP A3).
     func updateBody(_ text: String, scene id: String) {
-        guard let i = scenes.firstIndex(where: { $0.id == id }), scenes[i].body != text else { return }
+        guard let i = scenes.firstIndex(where: { $0.id == id }), (liveText[id] ?? scenes[i].body) != text else { return }
         if !snapshotted.contains(id), let s = store {
             try? s.snapshot(scene: scenes[i], label: "before editing")
             snapshotted.insert(id)
         }
-        scenes[i].body = text
-        scheduleSave(sceneID: id)
+        liveText[id] = text
+        liveCommit?.cancel()
+        let w = DispatchWorkItem { [weak self] in self?.commitLive() }
+        liveCommit = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: w)
+    }
+
+    func commitLive() {
+        liveCommit?.cancel(); liveCommit = nil
+        let pending = liveText
+        liveText = [:]
+        for (id, text) in pending {
+            guard let i = scenes.firstIndex(where: { $0.id == id }), scenes[i].body != text else { continue }
+            scenes[i].body = text
+            scheduleSave(sceneID: id)
+        }
     }
 
     func updateMeta(_ key: String, _ value: String?, scene id: String) {
@@ -258,10 +319,11 @@ final class AppModel: ObservableObject {
         pendingSave[id] = nil
         guard let s = store, let sc = scenes.first(where: { $0.id == id }) else { return }
         do { try s.save(scene: sc); lastSaved = Date(); dirty = true } catch { message = "Could not save \(sc.title): \(error.localizedDescription)" }
-        issues = Guardian.run(world: world, scenes: scenes)
+        runGuardian()
     }
 
     func flushSaves() {
+        commitLive()
         for (id, w) in pendingSave { w.cancel(); saveScene(id) }
     }
 
@@ -408,6 +470,7 @@ extension AppModel {
     }
 
     func backupNow() {
+        commitLive()
         flushSaves()
         autoBackup(reason: "by hand", minAge: 0)
     }
@@ -426,6 +489,7 @@ extension AppModel {
     }
 
     func takeSnapshot(_ label: String = "by hand") {
+        commitLive()
         flushSaves()
         guard let s = store, let sc = selectedScene else { return }
         try? s.snapshot(scene: sc, label: label)
@@ -445,7 +509,7 @@ extension AppModel {
         try? store?.save(scene: scenes[i])
         dirty = true
         reloadToken += 1
-        issues = Guardian.run(world: world, scenes: scenes)
+        runGuardian()
     }
 
     // MARK: search (MVP B5, full text; semantic search is stage 2)
@@ -460,33 +524,42 @@ extension AppModel {
         let range: NSRange?
     }
 
-    func search(_ q: String) -> [Hit] {
+    /// Search the manuscript and the Codex: by words (FTS5) or by meaning (embeddings on this Mac).
+    func search(_ q: String, meaning: Bool = false) -> [Hit] {
         let q = q.trimmingCharacters(in: .whitespaces)
         guard q.count >= 2 else { return [] }
-        var out: [Hit] = []
-        for e in world.entities.sorted(by: { $0.name < $1.name }) {
-            let fields = [e.name] + e.aliases + [e["note"] ?? ""] + world.allFacts(for: e.id).map { "\($0["attribute"] ?? "") \(name($0["value"]))" }
-            if let f = fields.first(where: { $0.localizedCaseInsensitiveContains(q) }) {
-                out.append(Hit(sceneID: nil, entityID: e.id, title: e.name, detail: e.kind.kindTitle, snippet: f, range: nil))
+        let idx = currentIndex
+        let results = meaning ? idx.meaning(q) : idx.words(q)
+        let first = q.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).first { !$0.isEmpty } ?? q
+        return results.map { r in
+            let d = idx.docs[r.doc]
+            let snip = r.snippet.replacingOccurrences(of: "\u{1}", with: "").replacingOccurrences(of: "\u{2}", with: "").replacingOccurrences(of: "\n", with: " ")
+            switch d.kind {
+            case .entry:
+                let e = entity(d.ref)
+                return Hit(sceneID: nil, entityID: d.ref, title: e?.name ?? d.ref, detail: (e?.kind ?? "").kindTitle, snippet: snip, range: nil)
+            case .scene:
+                let sc = scenes.first { $0.id == d.ref }
+                let inPara = (d.text as NSString).range(of: first, options: [.caseInsensitive, .diacriticInsensitive])
+                let range = meaning ? NSRange(location: d.location, length: 0)
+                    : NSRange(location: d.location + (inPara.location == NSNotFound ? 0 : inPara.location), length: inPara.location == NSNotFound ? 0 : inPara.length)
+                return Hit(sceneID: d.ref, entityID: nil, title: sc?.title ?? d.ref,
+                           detail: sc.map { "\(bookTitle($0.book)), ch. \($0.chapter)" } ?? "", snippet: snip, range: range)
             }
         }
-        for sc in sortedScenes {
-            let ns = sc.body as NSString
-            var r = ns.range(of: q, options: [.caseInsensitive, .diacriticInsensitive])
-            var n = 0
-            while r.location != NSNotFound && n < 20 {
-                let lo = max(0, r.location - 60), hi = min(ns.length, NSMaxRange(r) + 60)
-                let snip = (lo > 0 ? "…" : "") + ns.substring(with: NSRange(location: lo, length: hi - lo)).replacingOccurrences(of: "\n", with: " ") + (hi < ns.length ? "…" : "")
-                out.append(Hit(sceneID: sc.id, entityID: nil, title: sc.title, detail: "\(bookTitle(sc.book)), ch. \(sc.chapter)", snippet: snip, range: r))
-                n += 1
-                let next = NSMaxRange(r)
-                r = ns.range(of: q, options: [.caseInsensitive, .diacriticInsensitive], range: NSRange(location: next, length: ns.length - next))
-            }
-            if sc.title.localizedCaseInsensitiveContains(q) && n == 0 {
-                out.append(Hit(sceneID: sc.id, entityID: nil, title: sc.title, detail: "Scene title", snippet: sc.title, range: nil))
-            }
-        }
-        return out
+    }
+
+    private static var indexCache: (key: Int, index: SearchIndex)?
+    /// Rebuilt when the manuscript or the Codex changed (a few milliseconds for a book).
+    var currentIndex: SearchIndex {
+        var h = Hasher()
+        for sc in scenes { h.combine(sc.id); h.combine(sc.body); h.combine(sc.title) }
+        h.combine(try? world.encoded())
+        let key = h.finalize()
+        if let c = AppModel.indexCache, c.key == key { return c.index }
+        let idx = SearchIndex(docs: SearchIndex.docs(scenes: scenes, world: world))
+        AppModel.indexCache = (key, idx)
+        return idx
     }
 
     func open(_ hit: Hit) {
@@ -497,13 +570,14 @@ extension AppModel {
     /// Entries that point to this one: as a fact value, a parent, a family or in a note.
     func backlinks(to id: String) -> [Record] {
         let target = entity(id)
-        return world.entities.filter { e in
-            guard e.id != id else { return false }
-            if e["family"] == id || e.list("parents").contains(id) { return true }
-            if world.allFacts(for: e.id).contains(where: { $0["value"] == id }) { return true }
-            if let t = target, let note = e["note"], note.contains(t.name) { return true }
-            return false
-        }.sorted { $0.name < $1.name }
+        var ids = Set<String>()
+        for f in world.facts where f["value"] == id { if let e = f["entity"] { ids.insert(e) } }
+        for e in world.entities where e.id != id {
+            if e["family"] == id || e.list("parents").contains(id) { ids.insert(e.id) }
+            else if let t = target, let note = e["note"], note.contains(t.name) { ids.insert(e.id) }
+        }
+        ids.remove(id)
+        return ids.compactMap(entity).sorted { $0.name < $1.name }
     }
 
     // MARK: scene order (MVP A1)
@@ -552,6 +626,7 @@ extension AppModel {
 
     /// Joins a scene with the one after it in the same chapter. Both are snapshotted first.
     func mergeWithNext(_ id: String) {
+        commitLive()
         guard let sc = scenes.first(where: { $0.id == id }) else { return }
         let ids = chapterIDs(book: sc.book, chapter: sc.chapter)
         guard let i = ids.firstIndex(of: id), i + 1 < ids.count, let a = scenes.firstIndex(where: { $0.id == id }),
@@ -573,6 +648,7 @@ extension AppModel {
 
     /// Cuts the selected scene at the cursor; the text after the cursor becomes a new scene right after it.
     func splitSelectedScene() {
+        commitLive()
         guard let id = selectedSceneID, let a = scenes.firstIndex(where: { $0.id == id }), let s = store else { return }
         flushSaves()
         let ns = scenes[a].body as NSString

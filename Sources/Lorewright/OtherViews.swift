@@ -31,7 +31,7 @@ struct TimelineView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("Timeline").font(LW.serif(26, .bold)).foregroundStyle(LW.text)
-                Text("\(model.calendar.name), \(model.calendar.months.count) months of \(model.calendar.daysPerMonth) days").font(.caption).foregroundStyle(LW.text2)
+                Text("\(model.calendar.name), \(model.calendar.months.count) months" + (model.calendar.sameLengthMonths ? " of \(model.calendar.daysPerMonth) days" : ", \(model.calendar.daysPerYear) days a year") + (model.calendar.weekdays.isEmpty ? "" : ", \(model.calendar.weekdays.count)-day week")).font(.caption).foregroundStyle(LW.text2)
                 Spacer()
                 Picker("", selection: $order) { Text("World order").tag(0); Text("Book order").tag(1) }.pickerStyle(.segmented).frame(width: 220)
             }

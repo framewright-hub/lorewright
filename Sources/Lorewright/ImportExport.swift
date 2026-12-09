@@ -266,6 +266,7 @@ enum Exporter {
                 var lastBook = -1, lastCh = -1
                 for sc in model.sortedScenes {
                     if sc.book != lastBook { out += "\n# \(model.bookTitle(sc.book))\n"; lastBook = sc.book; lastCh = -1 }
+                    if sc.chapter != lastCh, let p = model.partStarting(book: sc.book, chapter: sc.chapter) { out += "\n# \(model.partTitle(book: sc.book, part: p))\n" }
                     if sc.chapter != lastCh { out += "\n## Chapter \(sc.chapter)\(sc["chapterTitle"].map { ": \($0)" } ?? "")\n"; lastCh = sc.chapter }
                     else { out += "\n* * *\n" }
                     out += "\n" + sc.body.trimmingCharacters(in: .whitespacesAndNewlines) + "\n"
@@ -281,6 +282,7 @@ enum Exporter {
                 var lastBook = -1, lastCh = -1
                 for sc in model.sortedScenes {
                     if sc.book != lastBook { add(model.bookTitle(sc.book), [.font: NSFont.boldSystemFont(ofSize: 16), .paragraphStyle: center]); lastBook = sc.book; lastCh = -1 }
+                    if sc.chapter != lastCh, let p = model.partStarting(book: sc.book, chapter: sc.chapter) { add(model.partTitle(book: sc.book, part: p), [.font: NSFont.boldSystemFont(ofSize: 15), .paragraphStyle: center]) }
                     if sc.chapter != lastCh { add("Chapter \(sc.chapter)", [.font: NSFont.boldSystemFont(ofSize: 14), .paragraphStyle: center]); lastCh = sc.chapter }
                     else { add("#", [.font: bodyFont, .paragraphStyle: center]) }
                     for line in sc.body.components(separatedBy: "\n") where !line.trimmingCharacters(in: .whitespaces).isEmpty {

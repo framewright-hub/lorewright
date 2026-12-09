@@ -121,7 +121,7 @@ public enum AIContext {
         """
         You help a fiction writer keep their world consistent. The Codex below is the truth about the world; the scene is a draft that may contain mistakes. Use only these two; do not invent facts.
         When you refer to a person, place or thing, write its Codex name exactly as given. Quote the scene when you point at a problem.
-        If the Codex does not say, answer that it does not say. Keep the answer short. World calendar: \(cal.daysPerMonth) days a month, months in order: \(cal.months.joined(separator: ", ")); era \(cal.era).
+        If the Codex does not say, answer that it does not say. Keep the answer short. World calendar: months in order with their days: \(zip(cal.months, cal.monthLengths).map { "\($0) (\($1))" }.joined(separator: ", ")); era \(cal.era).
         """
     }
 
@@ -206,7 +206,7 @@ public enum AIContext {
     static func openDays(from: String, until: String, on day: Int, cal: WorldCalendar) -> Int? {
         func doy(_ s: String) -> Int? {
             let p = s.split(separator: " "); guard p.count == 2, let d = Int(p[0]), let m = cal.months.firstIndex(of: String(p[1])) else { return nil }
-            return m * cal.daysPerMonth + d - 1
+            return cal.monthStart(m) + d - 1
         }
         guard let a = doy(from), let b = doy(until) else { return nil }
         let t = ((day % cal.daysPerYear) + cal.daysPerYear) % cal.daysPerYear

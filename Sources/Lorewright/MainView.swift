@@ -18,7 +18,6 @@ struct MainView: View {
                 case .timeline: TimelineView()
                 case .guardian: GuardianView()
                 case .inbox: InboxView()
-                case .privacy: PrivacyView()
                 }
             }
             .toolbar {
@@ -58,7 +57,6 @@ struct Sidebar: View {
                     if model.isVisible(.guardian) { row(.guardian, badge: model.openIssues.count, lamp: !model.openIssues.isEmpty) }
                     if model.isVisible(.inbox) { row(.inbox, badge: model.openProposals.count, lamp: !model.openProposals.isEmpty) }
                 } }
-                SwiftUI.Section("Privacy") { row(.privacy, badge: nil) }
             }
             .listStyle(.sidebar)
             .scrollContentBackground(.hidden)
@@ -89,7 +87,7 @@ struct WorldDateBar: View {
         let r = model.dateRange
         let cal = model.calendar
         let widestDates = cal.months.indices.map { m in
-            cal.format(cal.year(r.upperBound) * cal.daysPerYear + m * cal.daysPerMonth + cal.daysPerMonth - 1, era: true)
+            cal.format(cal.year(r.upperBound) * cal.daysPerYear + cal.monthStart(m + 1) - 1, era: true)
         }
         HStack(spacing: 8) {
             Image(systemName: "clock").foregroundStyle(LW.text2)
@@ -110,6 +108,7 @@ struct WorldDateBar: View {
                 Image(systemName: model.pinned ? "lock.fill" : "lock.open").frame(width: 18)
             }
             .help(model.pinned ? "World date is pinned. Click to follow the scene you are writing." : "World date follows the scene you are writing. Click to pin it.")
+            AppearanceToggle()
         }
     }
 }
@@ -125,7 +124,7 @@ struct ManuscriptView: View {
             if let sc = model.selectedScene {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(model.bookTitle(sc.book)) · Chapter \(sc.chapter)").font(.caption).foregroundStyle(LW.text3)
+                        Text("\(model.bookTitle(sc.book))\(sc.part.map { " · " + model.partTitle(book: sc.book, part: $0) } ?? "") · Chapter \(sc.chapter)").font(.caption).foregroundStyle(LW.text3)
                         TextField("Scene title", text: Binding(get: { sc.title }, set: { model.updateMeta("title", $0, scene: sc.id) }))
                             .textFieldStyle(.plain).font(LW.serif(24, .bold)).foregroundStyle(LW.text)
                         HStack(spacing: 14) {
@@ -133,7 +132,8 @@ struct ManuscriptView: View {
                             if let p = sc.place { Label(model.name(p), systemImage: "mappin").foregroundStyle(LW.text2) }
                             if let v = sc.pov { Label("POV \(model.name(v))", systemImage: "eye").foregroundStyle(LW.text2) }
                             Spacer()
-                            Text("\(sc.wordCount) words").foregroundStyle(LW.text3)
+                            if let g = sc["goal"].flatMap(Int.init), g > 0 { GoalBar(value: sc.wordCount, goal: g, label: "").foregroundStyle(LW.text3) }
+                            else { Text("\(sc.wordCount) words").foregroundStyle(LW.text3) }
                         }.font(.caption).lineLimit(1).fixedSize(horizontal: false, vertical: true)
                     }.padding(.horizontal, 40).padding(.top, 22).padding(.bottom, 6)
                     SceneEditor(model: model, sceneID: sc.id)
@@ -163,6 +163,7 @@ struct Binder: View {
                     SwiftUI.Section(model.bookTitle(b)) {
                         let byCh = Dictionary(grouping: byBook[b]!, by: \.chapter)
                         ForEach(byCh.keys.sorted(), id: \.self) { c in
+                            if let p = model.partStarting(book: b, chapter: c) { PartHeader(book: b, part: p) }
                             Text("Chapter \(c)").font(.system(size: 11, weight: .semibold)).foregroundStyle(LW.text3).padding(.top, 4)
                                 ForEach(model.chapterIDs(book: b, chapter: c).compactMap { id in byCh[c]!.first { $0.id == id } }) { sc in
                                     VStack(alignment: .leading, spacing: 1) {
@@ -176,6 +177,12 @@ struct Binder: View {
                                         Button("Move Up") { model.move(scene: sc.id, by: -1) }
                                         Button("Move Down") { model.move(scene: sc.id, by: 1) }
                                         Button("Merge with Next Scene") { model.mergeWithNext(sc.id) }
+                                        let parts = Array(Set(model.scenes.filter { $0.book == b }.compactMap(\.part))).sorted()
+                                        if !parts.isEmpty {
+                                            Menu("Move Chapter to Part") {
+                                                ForEach(parts, id: \.self) { p in Button(model.partTitle(book: b, part: p)) { model.setPart(p, book: b, chapter: c) } }
+                                            }
+                                        }
                                         Divider()
                                         Button("Move to Trash", role: .destructive) { model.deleteScene(sc.id) }
                                     }
@@ -190,11 +197,13 @@ struct Binder: View {
                 Menu {
                     Button("New Scene") { model.addScene() }
                     Button("New Chapter") { model.addChapter() }
+                    Button("New Part") { model.addPart() }
                     Button("New Book") { model.addBook() }
                 } label: { Label("Add", systemImage: "plus") }
                 .menuStyle(.borderlessButton).fixedSize()
                 Spacer()
-                Text("\(model.scenes.reduce(0) { $0 + $1.wordCount }) words").font(.caption).foregroundStyle(LW.text3)
+                if model.dailyGoal > 0 { GoalBar(value: model.wordsToday, goal: model.dailyGoal, label: "Today ").font(.caption).foregroundStyle(LW.text3) }
+                else { Text("\(model.totalWords) words").font(.caption).foregroundStyle(LW.text3).help("\(model.wordsToday) written today. Set a daily goal in Settings.") }
             }.padding(10)
         }
         .background(LW.side, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -223,6 +232,12 @@ struct SceneInspector: View {
                             if let d = scene.date, model.calendar.day(d) == nil {
                                 Text("Write it as day, month, year: 14 \(model.calendar.months.first ?? "Month") 612").font(.caption2).foregroundStyle(LW.danger)
                             }
+                        }
+                        if let d = model.calendar.day(scene.date), let w = model.calendar.weekday(d), !model.calendar.isApproximate(scene.date) {
+                            Text(w).font(.caption2).foregroundStyle(LW.text3).padding(.top, -6)
+                        }
+                        field("Word goal") {
+                            TextField("none", value: Binding(get: { scene["goal"].flatMap(Int.init) }, set: { model.updateMeta("goal", ($0 ?? 0) > 0 ? String($0!) : nil, scene: scene.id) }), format: .number.grouping(.never))
                         }
                         field("Place") { entityPicker(kind: "place", key: "place") }
                         field("Point of view") { entityPicker(kind: "person", key: "pov") }
@@ -290,10 +305,7 @@ struct SceneInspector: View {
     }
 
     func entityPicker(kind: String, key: String) -> some View {
-        Picker("", selection: Binding(get: { scene[key] ?? "" }, set: { model.updateMeta(key, $0.isEmpty ? nil : $0, scene: scene.id) })) {
-            Text("None").tag("")
-            ForEach(model.world.entities.filter { $0.kind == kind }.sorted { $0.name < $1.name }) { e in Text(e.name).tag(e.id) }
-        }.labelsHidden()
+        EntityChooser(kind: kind, selection: scene[key]) { model.updateMeta(key, $0, scene: scene.id) }
     }
 }
 
