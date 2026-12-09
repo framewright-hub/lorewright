@@ -82,6 +82,10 @@
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
+    "Atlas": {
+      "comment": "Used in AtlasView.swift, LorewrightApp.swift",
+      "extractionState": "manual"
+    },
     "Author Note": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
@@ -92,6 +96,10 @@
     },
     "Back Up Now": {
       "comment": "Used in Features.swift, LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Back to Canonical": {
+      "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
     "Backups": {
@@ -123,7 +131,7 @@
       "extractionState": "manual"
     },
     "Cancel": {
-      "comment": "Used in AIHelper.swift, Features.swift, WelcomeView.swift",
+      "comment": "Used in AIHelper.swift, AtlasView.swift, Features.swift, WelcomeView.swift",
       "extractionState": "manual"
     },
     "Canon": {
@@ -246,6 +254,10 @@
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
     },
+    "Distance": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "Done": {
       "comment": "Used in AIHelper.swift, Features.swift",
       "extractionState": "manual"
@@ -286,6 +298,10 @@
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
+    "Fit": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "Format": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
@@ -314,6 +330,10 @@
       "comment": "Used in Features.swift",
       "extractionState": "manual"
     },
+    "Import Another Map…": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "Import Inbox": {
       "comment": "Used in InboxView.swift, LorewrightApp.swift",
       "extractionState": "manual"
@@ -330,8 +350,20 @@
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
     },
+    "Import a Map…": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "Import a map you drew or generated (PNG, JPEG, TIFF, HEIC, WebP or PDF, from Wonderdraft, Inkarnate, Dungeondraft, Azgaar or a scan). Lorewright locks it: the file is checked every time the Atlas opens, and a change is a new version with a note.": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "In the manuscript": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Journey": {
+      "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
     "Keeps a deliberate contradiction (a lie, a forgery, a mistake of the character) out of the report.": {
@@ -348,6 +380,10 @@
     },
     "Later": {
       "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Layers": {
+      "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
     "Linked from": {
@@ -370,6 +406,10 @@
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
+    "Make This Canonical": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "Manuscript": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
@@ -386,6 +426,10 @@
       "comment": "Used in Features.swift",
       "extractionState": "manual"
     },
+    "Measure": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "Mentioned in the text": {
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
@@ -396,6 +440,10 @@
     },
     "Merge with Next Scene": {
       "comment": "Used in LorewrightApp.swift, MainView.swift",
+      "extractionState": "manual"
+    },
+    "Miles": {
+      "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
     "Model": {
@@ -418,6 +466,10 @@
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
+    "Move Pin": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "Move Scene Down": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
@@ -434,12 +486,20 @@
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
+    "Moving the scale moves every pin, because pins are the places' coordinates.": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "My own months": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
     },
     "Name": {
       "comment": "Used in CodexView.swift, InboxView.swift, WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Names": {
+      "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
     "Names you write become Draft suggestions for the Codex. Nothing is added until you say so.": {
@@ -482,6 +542,10 @@
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
+    "New Version…": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "New World": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
@@ -502,6 +566,10 @@
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
     },
+    "Nobody": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "None": {
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
@@ -512,6 +580,14 @@
     },
     "Not mentioned yet.": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Not on the map": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "Not set. Click two points and type the miles between them, or put two places that already have coordinates where they lie.": {
+      "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
     "Note": {
@@ -547,7 +623,7 @@
       "extractionState": "manual"
     },
     "Open in Codex": {
-      "comment": "Used in CodexView.swift",
+      "comment": "Used in AtlasView.swift, CodexView.swift",
       "extractionState": "manual"
     },
     "Optional. The helper answers questions about the scene you are in and checks a scene against the Codex. It reads only that scene and the Codex entries it names. Choose how it runs:": {
@@ -560,6 +636,18 @@
     },
     "Parents": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Person": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "Place": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "Places": {
+      "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
     "Plain Markdown and JSON you can open without Lorewright.": {
@@ -662,6 +750,10 @@
       "comment": "Used in Features.swift",
       "extractionState": "manual"
     },
+    "Scale": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "Scan My Manuscript": {
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
@@ -702,6 +794,10 @@
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
+    "Set": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "Settings": {
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
@@ -723,7 +819,7 @@
       "extractionState": "manual"
     },
     "Show in Finder": {
-      "comment": "Used in OtherViews.swift",
+      "comment": "Used in AtlasView.swift, OtherViews.swift",
       "extractionState": "manual"
     },
     "Show this before every request": {
@@ -802,6 +898,10 @@
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
+    "Then put the places from the Codex on it. Their position gives the Guardian real distances, and each person's journey shows on the map up to the world date.": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "This project is confidential: only a model on this Mac may read it.": {
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
@@ -832,6 +932,14 @@
     },
     "Value": {
       "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Versions": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "View": {
+      "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
     "What the model will read": {
@@ -914,8 +1022,16 @@
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
+    "miles apart": {
+      "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
     "none": {
       "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "placed": {
+      "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
     "until (date)": {

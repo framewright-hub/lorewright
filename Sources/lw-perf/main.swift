@@ -16,6 +16,18 @@ let placeB = ["ford", "gate", "mere", "holm", "wick", "stead", "cross", "haven",
 var rng = SystemRandomNumberGenerator()
 let cal = WorldCalendar(name: "Reckoning", era: "AR", months: ["Thaw", "Sowing", "Rains", "Bloom", "Highsun", "Embers", "Harvest", "Mists", "Falling", "Frost", "Midwinter", "Deepdark"], daysPerMonth: 30)
 
+if a[1] == "tiles" {
+    // lw-perf tiles <world dir>: time the tile pyramid of every map version (cache cleared first)
+    let root = URL(fileURLWithPath: a[2])
+    let w = try World.decode(Data(contentsOf: root.appendingPathComponent("world.json")))
+    for m in w.maps { for v in m.versions {
+        try? FileManager.default.removeItem(at: Atlas.tileDir(v.sha256))
+        let t0 = Date(); try Atlas.buildTiles(v, world: root)
+        print("\(m.name) v\(v.version) \(v.width)x\(v.height): tiles in \(String(format: "%.1f", Date().timeIntervalSince(t0))) s")
+    } }
+    exit(0)
+}
+
 if a[1] == "world" {
     let url = URL(fileURLWithPath: a[2])
     var w = World.empty(name: "Big World", calendar: cal)

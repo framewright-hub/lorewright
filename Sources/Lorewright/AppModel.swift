@@ -4,7 +4,7 @@ import LorewrightCore
 
 enum Section: String, CaseIterable, Identifiable {
     case search = "Search"
-    case manuscript = "Manuscript", codex = "Codex", timeline = "Timeline", guardian = "Guardian", inbox = "Import Inbox"
+    case manuscript = "Manuscript", codex = "Codex", timeline = "Timeline", atlas = "Atlas", guardian = "Guardian", inbox = "Import Inbox"
     case settings = "Settings"
     var id: String { rawValue }
     var symbol: String {
@@ -13,6 +13,7 @@ enum Section: String, CaseIterable, Identifiable {
         case .manuscript: return "book.closed"
         case .codex: return "square.grid.2x2"
         case .timeline: return "chart.bar.xaxis"
+        case .atlas: return "map"
         case .guardian: return "checkmark.shield"
         case .inbox: return "tray.and.arrow.down"
         case .settings: return "gearshape"

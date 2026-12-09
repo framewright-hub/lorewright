@@ -2,6 +2,17 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.5.0 (2026-12-09)
+
+### Atlas
+- New Atlas section: import a map as an image or PDF. Each import is a numbered version with its SHA-256; the canonical version is locked, its file is made read-only and checked every time the Atlas opens, and a changed or missing file is reported.
+- A new version needs a note on what changed and why. Older versions stay and can be viewed or made canonical again.
+- Scale: click two points and type the miles between them, or put two places that already have coordinates where they lie and Lorewright works out the scale.
+- Places from the Codex as pins. Putting a place on the map writes its coordinates in miles, so the Guardian's travel rule measures on the map.
+- Measure: distance in miles and days for every travel speed of the world.
+- Journey: the stops of a person, scene by scene, up to the world date, with each leg's miles, days available and days needed; legs that are too fast are drawn dashed in red.
+- Large maps are cut into tiles once per version (a 16,384 by 12,288 map in about 3 seconds) and shown as Core Animation layers, so panning and zooming stay smooth.
+
 ## 0.4.0 (2026-12-09)
 
 ### AI Helper

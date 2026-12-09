@@ -1,12 +1,12 @@
-# Lorewright 0.4.0
+# Lorewright 0.5.0
 
 A macOS app for writers of long fiction: the manuscript and the world it happens in, in one place. Everything stays on this Mac. The only requests that can leave it are the update check and the AI Helper when you choose your ChatGPT or Claude plan or an API key; both are off until you turn them on, and a confidential project never leaves this Mac.
 
 ## Run it
 
 1. **Installed copy:** `~/Applications/Lorewright.app` (open it from Finder or Spotlight).
-2. **Disk image:** `dist/Lorewright-0.4.0.dmg`, drag the app to Applications.
-3. **Zip:** `dist/Lorewright-0.4.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
+2. **Disk image:** `dist/Lorewright-0.5.0.dmg`, drag the app to Applications.
+3. **Zip:** `dist/Lorewright-0.5.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
 4. **From source:** `scripts/build-app.sh` builds `dist/Lorewright.app` (release, ad hoc signature, Hardened Runtime).
 
 The app is not notarized. If macOS refuses to open a downloaded copy, right click the app and choose Open.
@@ -19,6 +19,7 @@ Requires macOS 14 or later (built for the host architecture).
 - **World date:** one date for the whole app; it follows the scene you write unless you pin it.
 - **Codex:** entries with Canon, Draft and To Decide status, aliases, birth and death dates, and facts in time (from a date until a date). The card shows what is true on the world date.
 - **Timeline:** lifelines of the people on stage, scenes and events in world order or book order.
+- **Atlas:** import your map (PNG, JPEG, TIFF, HEIC, WebP or PDF). The canonical version is locked with its SHA-256 and checked every time the Atlas opens; a change is a new version with a note, and older versions stay. Set the scale, put the places from the Codex on the map (their position becomes their coordinates, so the Guardian measures travel on the map), measure distances in miles and days, and follow a person's journey up to the world date. Maps of 16,000 pixels and more are shown as tiles.
 - **Guardian:** deterministic continuity rules (not alive on the date, two places at once, travel too fast, age, family relation, changed fact, cause after effect). "It Is on Purpose" keeps a deliberate contradiction out of the report.
 - **Import:** Scrivener projects (.scriv), Word, RTF, Markdown and text as a new book. Notes (Markdown, text, Word, PDF) feed the Import Inbox, which proposes names found with Apple's on-device language tools.
 - **Export:** manuscript as Word or Markdown, whole project as plain files.

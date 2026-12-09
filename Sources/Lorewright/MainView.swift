@@ -16,6 +16,7 @@ struct MainView: View {
                 case .manuscript: ManuscriptView()
                 case .codex: CodexView()
                 case .timeline: TimelineView()
+                case .atlas: AtlasView()
                 case .guardian: GuardianView()
                 case .inbox: InboxView()
                 case .settings: SettingsPage()
@@ -53,6 +54,7 @@ struct Sidebar: View {
                 SwiftUI.Section("World") {
                     if model.isVisible(.codex) { row(.codex, badge: model.world.entities.count) }
                     if model.isVisible(.timeline) { row(.timeline, badge: model.world.events.count) }
+                    if model.isVisible(.atlas) { row(.atlas, badge: model.world.maps.count) }
                 }
                 if model.isVisible(.guardian) || model.isVisible(.inbox) { SwiftUI.Section("Check") {
                     if model.isVisible(.guardian) { row(.guardian, badge: model.openIssues.count, lamp: !model.openIssues.isEmpty) }

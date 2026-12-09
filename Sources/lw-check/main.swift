@@ -1,5 +1,7 @@
 import Foundation
 import LorewrightCore
+import CoreGraphics
+import ImageIO
 
 // Runs the Guardian on a world folder and, if key.json is there, compares with the answer key.
 // Usage: lw-check <world folder> [--quiet]   Exit 0 when every rule error is found and no trap is sprung.
@@ -196,6 +198,34 @@ let req = AIContext.request(world: world, scene: scenes.first { $0.id == "b2-c07
 let ctxOK = req.entities.contains("ilvane-morrow") && req.user.contains("age on this date: 24") && !req.user.contains("%% ")
 print("AI context: \(req.entities.count) entries, \(req.bytes) bytes, \(ctxOK ? "ok" : "FAILED")")
 ok = gate.allSatisfy(\.1) && ctxOK && ok
+
+// Atlas (plan M4): scale arithmetic, and a locked map whose file changes is found.
+let atlas = Atlas.selftest()
+var lockOK = false
+do {
+    let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("lw-atlas-\(getpid())", isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: tmp) }
+    try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+    let png = tmp.appendingPathComponent("test-map.png")
+    let ctx = CGContext(data: nil, width: 600, height: 400, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                        bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    ctx.setFillColor(CGColor(red: 0.2, green: 0.4, blue: 0.3, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: 600, height: 400))
+    let dest = CGImageDestinationCreateWithURL(png as CFURL, "public.png" as CFString, 1, nil)!
+    CGImageDestinationAddImage(dest, ctx.makeImage()!, nil); CGImageDestinationFinalize(dest)
+    let worldDir = tmp.appendingPathComponent("w", isDirectory: true)
+    let m = try Atlas.importImage(png, world: worldDir, into: nil, name: "Test", note: "", newID: "test")
+    let v = m.current!
+    let before = Atlas.check(v, world: worldDir)
+    try Atlas.buildTiles(v, world: worldDir)
+    let tiles = Atlas.hasTiles(v)
+    let file = worldDir.appendingPathComponent(v.file)
+    try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path)
+    let h = try FileHandle(forWritingTo: file); h.seekToEndOfFile(); h.write(Data([0])); try h.close()
+    if case .changed = Atlas.check(v, world: worldDir), before == .unchanged, tiles, v.width == 600 { lockOK = true }
+    try? FileManager.default.removeItem(at: Atlas.tileDir(v.sha256))
+} catch { print("Atlas lock test error: \(error)") }
+print("Atlas: \(atlas.passed)/\(atlas.total) checks pass, locked map change \(lockOK ? "found" : "NOT FOUND")\(atlas.failures.map { "; FAILED " + $0 }.joined())")
+ok = atlas.failures.isEmpty && lockOK && ok
 
 // Optional: run the AI questions from key.json against a real local model.
 // lw-check SampleWorld --ai ollama:llama3.2:3b   (or apple, or lmstudio:<model>)

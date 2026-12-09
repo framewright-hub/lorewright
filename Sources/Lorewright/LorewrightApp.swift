@@ -85,6 +85,7 @@ struct LorewrightApp: App {
                 Button("Manuscript") { model.section = .manuscript }.keyboardShortcut("1")
                 Button("Codex") { model.section = .codex }.keyboardShortcut("2")
                 Button("Timeline") { model.section = .timeline }.keyboardShortcut("3")
+                Button("Atlas") { model.section = .atlas }.keyboardShortcut("6")
                 Button("Guardian") { model.section = .guardian }.keyboardShortcut("4")
                 Button("Import Inbox") { model.section = .inbox }.keyboardShortcut("5")
                 Divider()
@@ -115,6 +116,18 @@ struct RootView: View {
             func arg(_ k: String) -> String? { a.firstIndex(of: k).flatMap { $0 + 1 < a.count ? a[$0 + 1] : nil } }
             if let ap = arg("--appearance") { DispatchQueue.main.async { NSApp.appearance = NSAppearance(named: ap == "light" ? .aqua : .darkAqua) } }
             if a.contains("--new-world") { model.showNewWorld = true }
+            if let png = arg("--atlas") {
+                // Test: import a map into the open world (if it has none), give it a scale, open the Atlas.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                    if model.world.maps.isEmpty, let root = model.store?.url,
+                       var m = try? Atlas.importImage(URL(fileURLWithPath: png), world: root, into: nil, name: "The Saltmarch", note: "First version", newID: "saltmarch-map") {
+                        let w = Double(m.current?.width ?? 1000), h = Double(m.current?.height ?? 1000)
+                        m.milesPerPixel = 400 / w; m.origin = [w * 0.38, h * 0.78]
+                        model.world.maps = [m]; model.saveWorld()
+                    }
+                    model.section = .atlas
+                }
+            }
             if let t = arg("--settings") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { SettingsNav.open(SettingsTab(rawValue: t) ?? .general) } }
             if a.contains("--update-test") {
                 // Test: finds the latest GitHub release and installs it over this copy, writing what happened to --report.
