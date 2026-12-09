@@ -19,7 +19,12 @@
    "Frost",
    "Midwinter",
    "Deepdark"
-  ]
+  ],
+  "eraName": "After the Reckoning",
+  "beforeEra": "BR",
+  "beforeEraName": "Before the Reckoning",
+  "firstYear": 500,
+  "lastYear": 700
  },
  "travel": {
   "unit": "miles per day",

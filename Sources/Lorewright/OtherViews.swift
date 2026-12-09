@@ -74,9 +74,9 @@ struct TimelineView: View {
             let x: (Int) -> CGFloat = { left + CGFloat((Double($0) - lo) / (hi - lo)) * w }
             ZStack(alignment: .topLeading) {
                 ForEach(Array(stride(from: c.year(r.lowerBound) + 1, through: c.year(r.upperBound), by: max(1, (c.year(r.upperBound) - c.year(r.lowerBound)) / 8))), id: \.self) { y in
-                    let xx = x(y * c.daysPerYear)
+                    let xx = x(c.yearStart(y))
                     Path { p in p.move(to: CGPoint(x: xx, y: 18)); p.addLine(to: CGPoint(x: xx, y: geo.size.height)) }.stroke(LW.line)
-                    Text("\(y)").font(.caption2).foregroundStyle(LW.text3).position(x: xx, y: 8)
+                    Text(c.yearText(y)).font(.caption2).foregroundStyle(LW.text3).position(x: xx, y: 8)
                 }
                 ForEach(Array(lanes.enumerated()), id: \.element.id) { i, e in
                     let y = CGFloat(i) * 26 + 34

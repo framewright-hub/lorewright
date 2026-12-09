@@ -22,8 +22,12 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
-    "A world folder is created in Documents › Lorewright. You can change the calendar later in world.json.": {
+    "A world folder is created in Documents › Lorewright. You can change the calendar later in World setup › Time & Calendar.": {
       "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "AD": {
+      "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "AI Helper": {
@@ -54,8 +58,16 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Add Day": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
     "Add Entry": {
       "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Add Month": {
+      "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "Add Name": {
@@ -86,6 +98,10 @@
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
+    "After the Drowning": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
     "Aliases": {
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
@@ -104,6 +120,14 @@
     },
     "Appearance": {
       "comment": "Used in Stage1.swift",
+      "extractionState": "manual"
+    },
+    "Apply Calendar": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
+    "Apply the new calendar?": {
+      "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "As": {
@@ -146,12 +170,20 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
+    "BD": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
     "Back": {
       "comment": "Used in Onboarding.swift",
       "extractionState": "manual"
     },
     "Back Up Now": {
       "comment": "Used in Features.swift, LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Back Up and Apply": {
+      "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "Back to Canonical": {
@@ -168,6 +200,10 @@
     },
     "Basics": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Before the Drowning (optional)": {
+      "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "Before you start": {
@@ -202,12 +238,24 @@
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
     },
+    "Calendar type": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
     "Cancel": {
-      "comment": "Used in AIHelper.swift, AtlasView.swift, FamiliesView.swift, FamilyCard.swift, Features.swift, PublishViews.swift, WelcomeView.swift, WorkshopViews.swift",
+      "comment": "Used in AIHelper.swift, AtlasView.swift, CalendarSetupView.swift, FamiliesView.swift, FamilyCard.swift, Features.swift, PublishViews.swift, WelcomeView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Canon": {
       "comment": "Used in CodexView.swift, FamiliesView.swift, WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Change Months and Week…": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
+    "Changing the calendar": {
+      "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "ChatGPT app and Codex, in ~/.codex/config.toml:": {
@@ -346,8 +394,20 @@
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
     },
+    "Dates before and after": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
+    "Dates written inside the prose of scenes are not changed.": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
     "Date…": {
       "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "Days": {
+      "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "Days of the week (optional)": {
@@ -382,6 +442,10 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
+    "Discard Changes": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
     "Dismiss": {
       "comment": "Used in AIHelper.swift, GuardianMargin.swift, InboxView.swift, OtherViews.swift",
       "extractionState": "manual"
@@ -395,7 +459,7 @@
       "extractionState": "manual"
     },
     "Done": {
-      "comment": "Used in AIHelper.swift, Features.swift",
+      "comment": "Used in AIHelper.swift, CalendarSetupView.swift, Features.swift",
       "extractionState": "manual"
     },
     "Draft": {
@@ -444,6 +508,10 @@
     },
     "Era (after the year)": {
       "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Eras and range": {
+      "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "Everyone with a family": {
@@ -542,12 +610,12 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
-    "Gregorian months (365 days, 7-day week)": {
-      "comment": "Used in WelcomeView.swift",
-      "extractionState": "manual"
-    },
     "Guardian": {
       "comment": "Used in GuardianMargin.swift, LorewrightApp.swift, OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Guardian reports canon dates outside the range; the world date and the Timeline stay inside it.": {
+      "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "Guardian: ": {
@@ -568,6 +636,10 @@
     },
     "House": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "How dates will look": {
+      "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "Import Another Map…": {
@@ -618,6 +690,10 @@
       "comment": "Used in PublishViews.swift",
       "extractionState": "manual"
     },
+    "Instead of AD and BC. The short form is made from the first letters and can be changed. There is no year 0.": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
     "It Is on Purpose": {
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
@@ -650,6 +726,10 @@
       "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
+    "Leap years": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
     "Lines for bonds outside blood, on the world date": {
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
@@ -672,6 +752,10 @@
     },
     "Lovers and betrothed": {
       "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "Lunar (new moon to new moon)": {
+      "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
     },
     "Make Canon": {
@@ -732,6 +816,14 @@
     },
     "Model": {
       "comment": "Used in AISettingsUI.swift",
+      "extractionState": "manual"
+    },
+    "Month": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
+    "Months and week": {
+      "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "Months, in order": {
@@ -878,6 +970,10 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
+    "No week: dates have no weekday.": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
     "No worlds yet.": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
@@ -900,6 +996,10 @@
     },
     "None yet: allies, rivals, loyalties and enemies, each with dates.": {
       "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "Nordic (Old Norse months)": {
+      "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
     },
     "Not a date of this world.": {
@@ -1050,6 +1150,10 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
+    "Real (as on Earth, with leap years)": {
+      "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
     "Realms": {
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
@@ -1080,6 +1184,10 @@
     },
     "Remove this marriage": {
       "comment": "Used in FamilyCard.swift",
+      "extractionState": "manual"
+    },
+    "Remove this month": {
+      "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "Rename Part…": {
@@ -1338,6 +1446,10 @@
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
+    "The calendar every date of this world is written in: months, the week, leap years, the names of the eras and the years the world spans.": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
     "The commented words were changed or removed.": {
       "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
@@ -1370,6 +1482,14 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
+    "The two short forms must differ.": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
+    "The year is as long as its months.": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
     "Theme": {
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
@@ -1382,6 +1502,10 @@
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
+    "Time & Calendar": {
+      "comment": "Used in CalendarSetupView.swift, LorewrightApp.swift",
+      "extractionState": "manual"
+    },
     "Timeline": {
       "comment": "Used in LorewrightApp.swift, OtherViews.swift",
       "extractionState": "manual"
@@ -1392,6 +1516,10 @@
     },
     "Turn Off": {
       "comment": "Used in AISettingsUI.swift",
+      "extractionState": "manual"
+    },
+    "Turns this calendar into a Custom one with the same months, which you can then rename and resize": {
+      "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "Typewriter Mode": {
@@ -1440,6 +1568,10 @@
     },
     "View": {
       "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "Week": {
+      "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "What the model will read": {
@@ -1498,6 +1630,10 @@
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
+    "World setup": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
     "Worlds": {
       "comment": "Used in WorldSwitcher.swift",
       "extractionState": "manual"
@@ -1546,6 +1682,10 @@
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
+    "cannot be read, stays": {
+      "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
     "children together, not married": {
       "comment": "Used in FamilyCard.swift",
       "extractionState": "manual"
@@ -1584,6 +1724,14 @@
     },
     "placed": {
       "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "soon": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "to": {
+      "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "until (date)": {

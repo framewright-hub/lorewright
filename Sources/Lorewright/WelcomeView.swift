@@ -96,13 +96,15 @@ struct NewWorldSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("New World").font(LW.serif(22, .bold))
-            Text("A world folder is created in Documents › Lorewright. You can change the calendar later in world.json.")
+            Text("A world folder is created in Documents › Lorewright. You can change the calendar later in World setup › Time & Calendar.")
                 .font(.callout).foregroundStyle(LW.text2)
             Form {
                 TextField("Name", text: $name)
                 Picker("Calendar", selection: $calendarKind) {
                     Text("Simple fantasy (12 months of 30 days)").tag(0)
-                    Text("Gregorian months (365 days, 7-day week)").tag(1)
+                    Text("Real (as on Earth, with leap years)").tag(1)
+                    Text("Lunar (new moon to new moon)").tag(3)
+                    Text("Nordic (Old Norse months)").tag(4)
                     Text("My own months").tag(2)
                 }
                 if calendarKind == 2 {
@@ -128,9 +130,9 @@ struct NewWorldSheet: View {
 
     var calendar: WorldCalendar {
         switch calendarKind {
-        case 1: return WorldCalendar(name: "Months", era: era, months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-                                     monthLengths: [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
-                                     weekdays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
+        case 1: return WorldCalendar.preset(.real, era: era)
+        case 3: return WorldCalendar.preset(.lunar, era: era)
+        case 4: return WorldCalendar.preset(.nordic, era: era)
         case 2:
             // "Frost 31" gives a month its own length; a bare name uses the stepper's value.
             var names: [String] = [], lengths: [Int] = []

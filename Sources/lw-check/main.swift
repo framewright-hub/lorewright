@@ -546,6 +546,63 @@ do {
     ok = famOK && ok
 } catch { print("Family editing: WRONG (\(error))"); ok = false }
 
+// 0.14 World setup: four calendars, leap years, two eras with no year 0, a date range, and dates converted
+// when the calendar changes (by day count, or keeping the years).
+do {
+    var fails: [String] = []
+    func check(_ c: Bool, _ what: String) { if !c { fails.append(what) } }
+    let real = WorldCalendar.preset(.real, era: "AD")
+    check(real.day("29 February 2000") != nil && real.day("29 February 1900") == nil && real.day("29 February 2004") != nil, "real leap days")
+    check(real.yearLength(2000) == 366 && real.yearLength(1900) == 365 && real.yearLength(2001) == 365, "real year lengths")
+    check(real.weekday(real.day("1 January 2000")!) == "Saturday" && real.weekday(real.day("9 December 2026")!) == "Wednesday", "real weekdays")
+    check(real.years(from: real.day("29 February 2000")!, to: real.day("28 February 2010")!) == 9 && real.years(from: real.day("1 March 2000")!, to: real.day("1 March 2010")!) == 10, "real ages")
+    let lunar = WorldCalendar.preset(.lunar)
+    check((0..<19).map { lunar.yearLength($0) }.reduce(0, +) == 19 * 354 + 7 * 30, "lunar 19-year cycle")
+    check(lunar.day("1 Leap Moon 2") != nil && lunar.day("1 Leap Moon 1") == nil && lunar.day("30 Twelfth Moon 1") == nil, "lunar leap month")
+    check(lunar.moonPhase(lunar.day("15 Third Moon 600")!) == "Full moon" && lunar.moonPhase(lunar.day("1 Third Moon 600")!) == "New moon", "moon phases")
+    let nordic = WorldCalendar.preset(.nordic)
+    check((0..<28).map { nordic.yearLength($0) }.reduce(0, +) == 28 * 364 + 35 && nordic.daysPerYear == 364, "nordic year and summer eke")
+    check(nordic.day("3 Þorri 870") != nil && nordic.format(nordic.day("3 Þorri 870")!) == "3 Þorri 870" && nordic.meanings["Þorri"] != nil, "nordic names")
+    var eras = WorldCalendar.preset(.custom, from: saltCal)
+    eras.era = WorldCalendar.initials("After the Drowning"); eras.beforeEra = WorldCalendar.initials("Before the Drowning")
+    check(eras.era == "AD" && eras.beforeEra == "BD" && WorldCalendar.initials("Age of Kings") == "AK", "era initials")
+    check(eras.day("3 Thaw 120 BD") == eras.day("3 Thaw -120") && eras.format(eras.day("3 Thaw 120 BD")!) == "3 Thaw 120 BD", "before era")
+    check(eras.format(eras.yearStart(1) - 1).hasSuffix(" 1 BD") && eras.format(eras.yearStart(1)).hasSuffix(" 1"), "no year 0")
+    check(eras.day("14 Thaw 612 AD, 14:00") == eras.day("14 Thaw 612"), "era and time of day ignored")
+    for c in [real, lunar, nordic, eras] {
+        let bad = stride(from: -900_000, through: 900_000, by: 7_919).first { c.day(c.format($0)) != $0 }
+        check(bad == nil, "\(c.kind.rawValue) round trip at \(bad ?? 0)")
+        check(WorldCalendar.decode(WorldCalendar.encode(c)) == c, "\(c.kind.rawValue) stored and read back")
+    }
+    // conversion of The Saltmarch Cycle to the real calendar
+    let w0 = try store.loadWorld(), s0 = try store.loadScenes()
+    let items = CalendarChange.plan(world: w0, scenes: s0, to: real)
+    let unread = items.filter { $0.new == nil }
+    check(items.count > 40 && unread.isEmpty, "every sample date converts (\(items.count), unread \(unread.map(\.old)))")
+    let exact = items.filter { w0.calendar.day($0.old) != nil && w0.calendar.range($0.old)?.count == 1 }
+    check(exact.allSatisfy { real.day($0.new!) == w0.calendar.day($0.old) }, "same day after conversion")
+    let keep = CalendarChange.plan(world: w0, scenes: s0, to: real, mode: .keepYears)
+    check(keep.first { $0.old == "14 Thaw 612" }.map { $0.new!.hasSuffix(" 612") } ?? true, "keep years")
+    check(CalendarChange.convert("about 540", from: w0.calendar, to: real) == "about \(real.yearText(real.year(w0.calendar.day("540")!)))", "approximate dates")
+    check(CalendarChange.convert("15 Frost", from: w0.calendar, to: real) != nil, "yearly dates")
+    var w1 = w0, s1 = s0
+    CalendarChange.apply(items, to: real, world: &w1, scenes: &s1)
+    check(w1.calendar == real && w1.entities.allSatisfy { e in [e["born"], e["died"]].compactMap { $0 }.allSatisfy { real.day($0) != nil } }, "applied")
+    check(s1.compactMap(\.date).allSatisfy { real.day($0) != nil }, "scene dates applied")
+    // the same days give the same findings: Guardian before and after the change
+    let rulesBefore = Guardian.run(world: w0, scenes: s0).map(\.rule).sorted(), rulesAfter = Guardian.run(world: w1, scenes: s1).map(\.rule).sorted()
+    check(rulesBefore == rulesAfter, "Guardian after conversion: \(rulesBefore.count) before, \(rulesAfter.count) after")
+    // range: Guardian reports canon dates outside it
+    var w2 = w0
+    var rc = w2.calendar; rc.firstYear = 600; rc.lastYear = 700
+    w2.raw["calendar"] = .object(WorldCalendar.encode(rc))
+    let rangeIssues = Guardian.run(world: w2, scenes: s0).filter { $0.rule == "range" }
+    check(!rangeIssues.isEmpty && Guardian.run(world: w0, scenes: s0).allSatisfy { $0.rule != "range" }, "range reported")
+    let calOK14 = fails.isEmpty
+    if !calOK14 { ok = false }
+    print("World setup calendar: \(calOK14 ? "ok" : "WRONG") (real, lunar and Norse leap years, two eras without year 0, round trips, \(items.count) sample dates converted by day count, range in Guardian: \(rangeIssues.count))" + fails.map { "; " + $0 }.joined())
+} catch { print("World setup calendar: WRONG (\(error))"); ok = false }
+
 // Audit 0.12: an export folder with links in it is read without following them; a restore swaps files whole.
 do {
     var fails: [String] = []

@@ -4,6 +4,7 @@ import LorewrightCore
 
 enum Section: String, CaseIterable, Identifiable {
     case search = "Search"
+    case calendar = "Time & Calendar"
     case manuscript = "Manuscript", codex = "Codex", timeline = "Timeline", atlas = "Atlas", families = "Families", factions = "Factions", guardian = "Guardian", inbox = "Import Inbox"
     case settings = "Settings"
     var id: String { rawValue }
@@ -13,6 +14,7 @@ enum Section: String, CaseIterable, Identifiable {
         case .manuscript: return "book.closed"
         case .codex: return "square.grid.2x2"
         case .timeline: return "chart.bar.xaxis"
+        case .calendar: return "calendar"
         case .atlas: return "map"
         case .families: return "person.2"
         case .factions: return "flag"
@@ -179,7 +181,7 @@ final class AppModel: ObservableObject {
         do {
             let s = try ProjectStore.create(at: url, world: w)
             let first = Scene(meta: [("id", "b1-c01-s1"), ("book", "1"), ("chapter", "1"), ("title", "Scene 1"),
-                                     ("date", calendar.format(startYear * calendar.daysPerYear)), ("status", "draft")],
+                                     ("date", calendar.format(calendar.yearStart(startYear))), ("status", "draft")],
                               body: "", fileName: "b1-c01-s1.md")
             try s.save(scene: first)
             open(url)
@@ -236,6 +238,7 @@ final class AppModel: ObservableObject {
         var h = Hasher()
         for sc in scenes { h.combine(sc.date) }
         h.combine(world.entities.count); h.combine(world.events.count); h.combine(world.raw["startYear"]?.number)
+        let c = calendar; h.combine(c.daysPerYear); h.combine(c.firstYear); h.combine(c.lastYear); h.combine(c.kind.rawValue); h.combine(c.leap?.days); h.combine(c.months)
         let key = h.finalize()
         if let c = AppModel.rangeCache, c.key == key { return c.range }
         let r = computeDateRange()
@@ -249,8 +252,14 @@ final class AppModel: ObservableObject {
         var days = scenes.compactMap { c.day($0.date) } + world.events.compactMap { c.day($0["date"]) }
         for e in world.entities { days += [c.day(e["born"]), c.day(e["died"])].compactMap { $0 } }
         let y = Int(world.raw["startYear"]?.number ?? 1)
-        guard let lo = days.min(), let hi = days.max(), hi > lo else { return (y * c.daysPerYear)...(y * c.daysPerYear + c.daysPerYear * 10) }
-        return lo...hi
+        var r: ClosedRange<Int>
+        if let lo = days.min(), let hi = days.max(), hi > lo { r = lo...hi } else { r = c.yearStart(y)...(c.yearStart(y + 10)) }
+        // the world's own date range (World setup) bounds the slider and the Timeline
+        if let limit = c.dayRange {
+            let lo = max(r.lowerBound, limit.lowerBound), hi = min(r.upperBound, limit.upperBound)
+            r = lo < hi ? lo...hi : (limit.lowerBound > Int.min / 8 && limit.upperBound < Int.max / 8 ? limit : r)
+        }
+        return r
     }
 
     func entity(_ id: String?) -> Record? { world.entity(id) }
@@ -362,6 +371,28 @@ final class AppModel: ObservableObject {
     func flushSaves() {
         commitLive()
         for (id, w) in pendingSave { w.cancel(); saveScene(id) }
+    }
+
+    /// World setup: a new calendar for the world. Backs up first, converts every date (CalendarChange), saves the
+    /// scenes whose date changed and keeps the world date on the same day (or the same point of its year).
+    @discardableResult
+    func applyCalendar(_ new: WorldCalendar, mode: CalendarChange.Mode) -> (changed: Int, unread: Int) {
+        guard let s = store else { return (0, 0) }
+        commitLive(); flushSaves()
+        do { try s.backup(reason: "before calendar change") } catch { message = "The calendar was not changed: the backup failed (\(error.localizedDescription))."; return (0, 0) }
+        let old = calendar
+        let items = CalendarChange.plan(world: world, scenes: scenes, to: new, mode: mode)
+        var w = world, sc = scenes
+        CalendarChange.apply(items, to: new, world: &w, scenes: &sc, mode: mode)
+        let moved = Set(items.filter { $0.group == "scene" && $0.changed }.map(\.owner))
+        world = w; scenes = sc
+        for scene in sc where moved.contains(scene.id) { try? s.save(scene: scene) }
+        if mode == .keepYears {
+            let y = old.year(worldDay), f = Double(worldDay - old.yearStart(y)) / Double(old.yearLength(y))
+            worldDay = new.yearStart(y) + min(Int(f * Double(new.yearLength(y))), new.yearLength(y) - 1)
+        }
+        saveWorld()
+        return (items.filter(\.changed).count, items.filter { $0.new == nil }.count)
     }
 
     func saveWorld() {

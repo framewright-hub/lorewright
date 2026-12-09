@@ -130,11 +130,10 @@ public enum AIContext {
     /// 0 when a yearly closed period ("15 Frost" to "30 Thaw") covers the day, 1 when it does not, nil if unreadable.
     static func openDays(from: String, until: String, on day: Int, cal: WorldCalendar) -> Int? {
         func doy(_ s: String) -> Int? {
-            let p = s.split(separator: " "); guard p.count == 2, let d = Int(p[0]), let m = cal.months.firstIndex(of: String(p[1])) else { return nil }
-            return cal.monthStart(m) + d - 1
+            cal.yearDay(s)
         }
         guard let a = doy(from), let b = doy(until) else { return nil }
-        let t = ((day % cal.daysPerYear) + cal.daysPerYear) % cal.daysPerYear
+        let t = cal.dayOfYear(day)
         let closed = a <= b ? (t >= a && t <= b) : (t >= a || t <= b)
         return closed ? 0 : 1
     }

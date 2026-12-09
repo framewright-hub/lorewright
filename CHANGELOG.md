@@ -2,6 +2,23 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.14.0 (2026-12-09)
+
+### World setup
+- A new group in the sidebar, World setup, above World. Time & Calendar is in it now; Geography, History, Cartographer and Globe follow in the next releases.
+
+### Time & Calendar
+- Four kinds of calendar. Real: as on Earth, with the Gregorian leap years and real weekdays. Lunar: months from new moon to new moon, a leap month in 7 years of every 19, and the moon's phase at every date. Nordic: the Old Norse reckoning, twelve months of 30 days and four extra nights, a summer eke week in 5 years of every 28, names in Old Norse with their meaning on hover. Custom: your own months and lengths, your own week and a leap rule.
+- Hours in a day. A time may follow a date ("3 Thaw 612, 14:00").
+- Eras instead of AD and BC: a name for the years from 1 on and, if you want, for the years before. The short form comes from the first letters ("After the Drowning" is AD) and can be changed. There is no year 0; "3 Thaw 120 BD" and "3 Thaw -120" are the same day.
+- A range of years: Guardian reports canon dates outside it, and the world date and the Timeline stay inside it.
+- Changing the calendar of a world that has dates: a preview of every date before and after, a backup first, then every date in the Codex, facts, relations, events and scene headers is rewritten. By default the day count is kept (the same day stays the same day); you can keep the year numbers instead. Dates that cannot be read stay as they are and are listed. Dates inside the prose are not changed.
+- New worlds can start with the Real, Lunar or Nordic calendar.
+- The Saltmarch Cycle names its eras, After and Before the Reckoning, and spans the years 500 to 700.
+
+### Fixes
+- Ages count a birthday after a leap day correctly.
+
 ## 0.13.0 (2026-12-09)
 
 ### Family from the person card

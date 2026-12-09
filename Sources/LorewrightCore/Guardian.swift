@@ -22,6 +22,7 @@ public struct Issue: Identifiable, Equatable, Sendable {
         case "attribute": return "Fact has changed"
         case "cause-order": return "Event before its cause"
         case "family": return "Family dates do not fit"
+        case "range": return "Date outside the world's range"
         case "ai": return "AI: worth a look"
         default: return rule
         }
@@ -52,7 +53,7 @@ public struct Guardian {
 
     public static func run(world: World, scenes: [Scene]) -> [Issue] {
         var g = Guardian(world: world, scenes: scenes)
-        g.ruleAlive(); g.ruleTwoPlaces(); g.ruleTravel(); g.ruleAge(); g.ruleRelation(); g.ruleAttribute(); g.ruleCauseOrder(); g.ruleFamily(); g.aiNotes()
+        g.ruleAlive(); g.ruleTwoPlaces(); g.ruleTravel(); g.ruleAge(); g.ruleRelation(); g.ruleAttribute(); g.ruleCauseOrder(); g.ruleFamily(); g.ruleRange(); g.aiNotes()
         return g.issues
     }
 
@@ -78,6 +79,18 @@ public struct Guardian {
     }
 
     // R8: dates in a family or a bond that cannot be right (canon entries only, no scene needed)
+    /// Dates before the earliest or after the latest year set in World setup.
+    mutating func ruleRange() {
+        let c = world.calendar
+        guard c.dayRange != nil else { return }
+        let span = [c.firstYear.map { "from \(c.yearText($0, era: true))" }, c.lastYear.map { "until \(c.yearText($0, era: true))" }].compactMap { $0 }.joined(separator: " ")
+        for it in CalendarChange.outOfRange(world: world, scenes: scenes) {
+            if it.group == "scene" { add("range", it.owner, "", "The scene is dated \(it.old), outside the world's range (\(span)).", attribute: "date"); continue }
+            guard it.group == "entities" || it.group == "events", let e = world.entity(it.owner) ?? world.events.first(where: { $0.id == it.owner }), e.isCanon || it.group == "events" else { continue }
+            add("range", nil, it.owner, "\(it.label): \(it.key) \(it.old) is outside the world's range (\(span)).", attribute: it.key)
+        }
+    }
+
     mutating func ruleFamily() {
         for e in world.entities where e.kind == "person" && e.isCanon {
             for m in FamilyEdit.problems(of: e.id, in: world) { add("family", nil, e.id, m, attribute: String(m.prefix(40))) }

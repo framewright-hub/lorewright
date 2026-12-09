@@ -18,6 +18,7 @@ struct MainView: View {
                 case .timeline: TimelineView()
                 case .atlas: AtlasView()
                 case .families: FamiliesView()
+                case .calendar: CalendarSetupView()
                 case .factions: FactionsView()
                 case .guardian: GuardianView()
                 case .inbox: InboxView()
@@ -54,6 +55,13 @@ struct Sidebar: View {
                 SwiftUI.Section("Write") {
                     if model.isVisible(.manuscript) { row(.manuscript, badge: model.scenes.count) }
                     if model.isVisible(.search) { row(.search, badge: nil) }
+                }
+                SwiftUI.Section("World setup") {
+                    row(.calendar, badge: nil)
+                    ForEach([("Geography", "globe.europe.africa", "0.15"), ("History", "scroll", "0.16"), ("Cartographer", "map.circle", "0.17"), ("Globe", "globe", "0.18")], id: \.0) { n, sym, v in
+                        Label(n, systemImage: sym).opacity(0.45).badge(Text("soon")).selectionDisabled()
+                            .help("\(n) comes in Lorewright \(v), as in the plan for World setup.")
+                    }
                 }
                 SwiftUI.Section("World") {
                     if model.isVisible(.codex) { row(.codex, badge: model.world.entities.count) }
@@ -100,7 +108,7 @@ struct WorldDateBar: View {
         let r = model.dateRange
         let cal = model.calendar
         let widestDates = cal.months.indices.map { m in
-            cal.format(cal.year(r.upperBound) * cal.daysPerYear + cal.monthStart(m + 1) - 1, era: true)
+            cal.format(cal.yearStart(cal.year(r.upperBound)) + cal.monthStart(m + 1, year: cal.year(r.upperBound)) - 1, era: true)
         }
         HStack(spacing: 8) {
             Image(systemName: "clock").foregroundStyle(LW.text2)

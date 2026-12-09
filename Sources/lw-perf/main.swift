@@ -7,7 +7,22 @@ import LorewrightCore
 //   lw-perf pdf <file>      a 300-page PDF of notes with a text layer
 let a = CommandLine.arguments
 //   lw-perf readpdf <file> <world>   reads the PDF as the Import Inbox does and times it
-guard a.count >= 3 else { print("usage: lw-perf world <dir> | pdf <file> | readpdf <file> <world>"); exit(2) }
+//   lw-perf guardian <world> times Guardian with the world's calendar and with the real one (leap years, 0.14)
+guard a.count >= 3 else { print("usage: lw-perf world <dir> | pdf <file> | readpdf <file> <world> | guardian <world>"); exit(2) }
+if a[1] == "guardian" {
+    let st = ProjectStore(url: URL(fileURLWithPath: a[2]))
+    let w = try st.loadWorld(), sc = try st.loadScenes()
+    func time(_ w: World) -> Double { let t = Date(); _ = Guardian.run(world: w, scenes: sc); return Date().timeIntervalSince(t) * 1000 }
+    _ = time(w)
+    let own = time(w)
+    var r = w, rs = sc
+    let real = WorldCalendar.preset(.real)
+    CalendarChange.apply(CalendarChange.plan(world: w, scenes: sc, to: real), to: real, world: &r, scenes: &rs)
+    let t = Date(); var n = 0
+    for d in stride(from: -500_000, to: 500_000, by: 3) { n &+= real.year(d) &+ w.calendar.year(d) }
+    print(String(format: "Guardian: %.0f ms with %@, %.0f ms with the real calendar; %.0f ns per year() pair (%d)", own, w.calendar.name, { let t = Date(); _ = Guardian.run(world: r, scenes: rs); return Date().timeIntervalSince(t) * 1000 }(), Date().timeIntervalSince(t) * 1e9 / (1_000_000 / 3), n % 7))
+    exit(0)
+}
 
 let first = ["Ada", "Bram", "Cora", "Dain", "Elis", "Fenn", "Garet", "Hale", "Ines", "Jory", "Kael", "Lise", "Mara", "Nils", "Oren", "Pell", "Quin", "Rhea", "Sorn", "Tova"]
 let last = ["Ashby", "Brook", "Calloway", "Drummond", "Ember", "Frost", "Greave", "Holt", "Ivers", "Jessop", "Kerr", "Lowell", "Marsh", "Nettle", "Orme", "Pryce", "Quill", "Rook", "Stave", "Thorne", "Underhill", "Vance", "Wick", "Yarrow", "Zeal"]

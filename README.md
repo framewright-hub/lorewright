@@ -1,12 +1,12 @@
-# Lorewright 0.13.0
+# Lorewright 0.14.0
 
 A macOS app for writers of long fiction: the manuscript and the world it happens in, in one place. Everything stays on this Mac. The only requests that can leave it are the update check and the AI Helper when you choose your ChatGPT or Claude plan or an API key; both are off until you turn them on, and a confidential project never leaves this Mac.
 
 ## Run it
 
 1. **Installed copy:** `~/Applications/Lorewright.app` (open it from Finder or Spotlight).
-2. **Disk image:** `dist/Lorewright-0.13.0.dmg`, drag the app to Applications.
-3. **Zip:** `dist/Lorewright-0.13.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
+2. **Disk image:** `dist/Lorewright-0.14.0.dmg`, drag the app to Applications.
+3. **Zip:** `dist/Lorewright-0.14.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
 4. **From source:** `scripts/build-app.sh` builds `dist/Lorewright.app` (release, ad hoc signature, Hardened Runtime).
 
 The app is not notarized. If macOS refuses to open a downloaded copy, right click the app and choose Open.
@@ -32,7 +32,7 @@ Requires macOS 14 or later (built for the host architecture).
 - **Import:** Scrivener projects (.scriv), Word, RTF, Markdown and text as a new book. Notes (Markdown, text, Word, PDF) feed the Import Inbox, which proposes names found with Apple's on-device language tools.
 - **Export:** manuscript as Word or Markdown, whole project as plain files.
 - **Parts, goals and custom fields:** parts inside books, words a day and per scene, your own fields on Codex entries.
-- **Calendar:** months of different lengths, weekdays, approximate dates.
+- **Calendar (World setup › Time & Calendar):** Real, Lunar, Nordic or your own; leap years, weekdays, hours, named eras without a year 0, a range of years, approximate dates. Changing the calendar converts every date, with a preview and a backup.
 - **Search:** full text (FTS5) and search by meaning, both on this Mac.
 - **AI Helper** (off until you turn it on): ask about a scene or check it against the Codex with a model on this Mac (Apple Intelligence, Ollama, LM Studio), your ChatGPT or Claude plan through your own signed-in Codex or Claude Code, or an API key (OpenAI, Anthropic, DeepSeek, OpenRouter, Gemini, Groq, Mistral or your own server). Keys stay in the Keychain, you are asked once before anything leaves the Mac, and a confidential project only ever goes to a model on this Mac.
 - **Settings** (button at the bottom of the sidebar, or Command-comma): theme, daily goal, updates, the AI Helper, and the Privacy Center with where the world is stored and which channels exist (all off until you turn them on). A sun and moon button next to the world date switches light and dark.

@@ -111,6 +111,7 @@ struct LorewrightApp: App {
                 Button("Timeline") { model.section = .timeline }.keyboardShortcut("3")
                 Button("Atlas") { model.section = .atlas }.keyboardShortcut("6")
                 Button("Families") { model.section = .families }.keyboardShortcut("7")
+                Button("Time & Calendar") { model.section = .calendar }.keyboardShortcut("9")
                 Button("Factions") { model.section = .factions }.keyboardShortcut("8")
                 Button("Guardian") { model.section = .guardian }.keyboardShortcut("4")
                 Button("Import Inbox") { model.section = .inbox }.keyboardShortcut("5")
