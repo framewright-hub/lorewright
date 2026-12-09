@@ -2,7 +2,7 @@
 # Builds dist/Lorewright.app (release, ad hoc signed, Hardened Runtime) with the sample world inside.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.18.0}"
+VERSION="${VERSION:-0.20.0}"
 # the version lands in file names, rm patterns and Info.plist: only digits and dots
 VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+$'   # in a variable: works the same under bash and zsh
 [[ "$VERSION" =~ $VERSION_RE ]] || { echo "VERSION must look like 1.2.3, not '$VERSION'" >&2; exit 1; }
@@ -44,9 +44,21 @@ else
   echo "Shortcuts actions skipped: needs Xcode (appintentsmetadataprocessor)" >&2
 fi
 
-# sample world (without the answer key and the test oracle)
-mkdir -p "$APP/Contents/Resources/SampleWorld"
-cp -R SampleWorld/world.json SampleWorld/manuscript SampleWorld/comments.json SampleWorld/maps SampleWorld/notes-import.md SampleWorld/README.md "$APP/Contents/Resources/SampleWorld/"
+# sample world (docs/SAMPLE-WORLD.md): world and manuscript are required, the rest is copied when present;
+# never the answer key (key.json), a test oracle (check.py) or backups
+SAMPLE="$APP/Contents/Resources/SampleWorld"
+mkdir -p "$SAMPLE"
+for f in world.json manuscript comments.json maps notes-import.md README.md; do
+  if [[ -e "SampleWorld/$f" ]]; then
+    cp -R "SampleWorld/$f" "$SAMPLE/"
+  elif [[ "$f" == "world.json" || "$f" == "manuscript" ]]; then
+    echo "SampleWorld/$f is missing" >&2; exit 1
+  else
+    echo "SampleWorld/$f not found, the app ships without it" >&2
+  fi
+done
+find "$SAMPLE" -name .DS_Store -delete
+echo "Sample world: $(find "$SAMPLE/manuscript" -name '*.md' | wc -l | tr -d ' ') scenes, $(du -sh "$SAMPLE" | cut -f1)"
 
 # String Catalog (English source, ready for translations) and licence
 xcrun xcstringstool compile Resources/Localizable.xcstrings --output-directory "$APP/Contents/Resources" >/dev/null

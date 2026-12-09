@@ -536,7 +536,8 @@ struct FactionsView: View {
                     if parties.count < 2 {
                         Text("Add at least two houses or groups to the Codex (kind Family or Group) to see how they stand.").foregroundStyle(LW.text2)
                     } else {
-                        matrix
+                        // a world with dozens of houses and realms is wider than the window: the matrix scrolls sideways
+                        ScrollView(.horizontal) { matrix.padding(.bottom, 10) }
                         legend
                     }
                     stateOfWorld

@@ -1,47 +1,271 @@
 {
-  "note": "Answer key for the sample world. 'rules' issues must be found by deterministic Guardian rules; 'ai' issues are for the on-demand AI check; 'traps' look like problems but must NOT be reported.",
+  "note": "Answer key for the sample world Blood Legacy (not shipped in the app). 'rules' must be found by the deterministic Guardian rules; 'onPurpose' must be found and marked on purpose; 'traps' look like problems but must NOT be reported; 'ai' cases are for the on-demand AI check only. lw-check matches rule, scene and entity.",
   "rules": [
-    {"id": "R1", "rule": "alive", "scene": "b1-c02-s1", "entity": "bren-morrow", "why": "Bren is on stage at the fire (12 Falling 603) but drowned on 3 Bloom 601."},
-    {"id": "R2", "rule": "two-places", "scene": "b2-c06-s1", "entity": "teodor-morrow", "why": "Teodor signs the ledger in Port Calder on 20 Midwinter 611, but canon keeps him in Hallowmere from 11 Frost 611 (firm: the Company does not leave until the Reach opens)."},
-    {"id": "R3", "rule": "travel", "scene": "b2-c07-s2", "entity": "ilvane-morrow", "why": "Heron Hall on 10 Thaw 612, Port Calder on 14 Thaw 612: 140 miles in 4 days, at least 4.7 days on horseback."},
-    {"id": "R4", "rule": "age", "scene": "b2-c07-s2", "entity": "ilvane-morrow", "why": "'barely twenty', but Ilvane is 24 on 14 Thaw 612."},
-    {"id": "R5", "rule": "relation", "scene": "b2-c07-s2", "entity": "corin-dask", "why": "'Corin Dask, Ilvane's brother', but Corin is her first cousin (son of Senna's brother Harrow)."},
-    {"id": "R6a", "rule": "attribute", "scene": "b2-c07-s1", "entity": "teodor-morrow", "attribute": "eyes", "why": "'Teodor's brown eyes'; canon: grey (Book 1, ch. 1)."},
-    {"id": "R6b", "rule": "attribute", "scene": "b2-c05-s1", "entity": "teodor-morrow", "attribute": "scar", "why": "'scar on Teodor's right hand'; canon: left hand, from the fire."},
-    {"id": "R6c", "rule": "attribute", "scene": "b1-c02-s2", "entity": "port-calder", "attribute": "ruledBy", "why": "'Port Calder, held by the Guild these three years' on 5 Harvest 605; the Guild rules from 1 Harvest 608."},
-    {"id": "R7", "rule": "cause-order", "scene": null, "entity": "e-teodor-heir", "why": "Data error: 'Teodor named heir' is dated 2 Bloom 601, one day before its cause 'Bren drowns' (3 Bloom 601). The text (b1-c01-s2) says 'the day after the river took him'."}
+    {
+      "id": "E01",
+      "rule": "alive",
+      "scene": "b1-c03-s1",
+      "entity": "ketil-one-hand",
+      "why": "Ketil One-Hand walks the Raven Stair on 20 Seedfall 1009, but he died in the burning of Varrhold on 14 Rainmoot 1009."
+    },
+    {
+      "id": "E02",
+      "rule": "alive",
+      "scene": "b3-c05-s3",
+      "entity": "tamruk-orkhai",
+      "why": "Tamruk sits his stallion at the Second Ford on 1 Ravenmoon 1011, but he died on the wall of Carathel on 3 Sunforge 1011."
+    },
+    {
+      "id": "E03",
+      "rule": "two-places",
+      "scene": "b2-c05-s3",
+      "entity": "kheran-orkhai",
+      "why": "Kheran stands in Ushtar-Khel on 30 Goldfall 1010, but canon (firm) keeps him in the Wren Tower of Vessara from 23 Highreap 1010 until 10 Longnight 1011."
+    },
+    {
+      "id": "E04",
+      "rule": "travel",
+      "scene": "b1-c08-s1",
+      "entity": "iru-mezrath",
+      "why": "Iru kneels in Ashkaroth on 10 Sunforge 1009 and is at the Red Ford on 30 Highreap 1009: 1,546 miles in 50 days, at least 51.5 days at 30 miles a day."
+    },
+    {
+      "id": "E05",
+      "rule": "travel",
+      "scene": "b3-c03-s2",
+      "entity": "torvak-varr",
+      "why": "Torvak is at Varrhold on 20 Bloodbloom 1011 and at Kingshowe on 25 Bloodbloom 1011: 280 miles in 5 days, at least 9.3. The intended date is 12 Sunforge 1011."
+    },
+    {
+      "id": "E06",
+      "rule": "age",
+      "scene": "b1-c04-s1",
+      "entity": "torvak-varr",
+      "why": "'nineteen years old', but Torvak (born 3 Wolfmoon 985) is 23 on 12 Bloodbloom 1009."
+    },
+    {
+      "id": "E07",
+      "rule": "age",
+      "scene": "b2-c06-s1",
+      "entity": "ishara-mezrath",
+      "why": "'forty-four years old', but Ishara (born 7 Longnight 972) is 37 on 5 Mistreach 1010."
+    },
+    {
+      "id": "E08",
+      "rule": "relation",
+      "scene": "b3-c02-s2",
+      "entity": "hrolf-varr",
+      "why": "'Hrolf Varr, Torvak's brother', but Hrolf is his first cousin (son of Orm, Ragnar's brother)."
+    },
+    {
+      "id": "E09",
+      "rule": "relation",
+      "scene": "b2-c05-s1",
+      "entity": "livia-santane",
+      "why": "'Livia, Sarai's mother', but Livia is Sarai's aunt (Vasco's sister); her mother Mirelle died on 15 Mistreach 1003."
+    },
+    {
+      "id": "E10",
+      "rule": "attribute",
+      "scene": "b3-c02-s1",
+      "entity": "torvak-varr",
+      "attribute": "eyes",
+      "why": "'the same winter grey' on 28 Seedfall 1011; canon: amber from 2 Hollow Days 1010 (the crown's mark)."
+    },
+    {
+      "id": "E11",
+      "rule": "attribute",
+      "scene": "b3-c07-s1",
+      "entity": "house-verrow",
+      "attribute": "banner",
+      "why": "'The banner of House Verrow hung black' on 20 Sunforge 1012; canon: white again from 1 Wolfmoon 1011."
+    },
+    {
+      "id": "E12",
+      "rule": "attribute",
+      "scene": "b3-c04-s1",
+      "entity": "carathel",
+      "attribute": "ruledBy",
+      "why": "'Carathel was still held by House Aldane' on 20 Highreap 1011; Clan Orkhai holds it from 4 Sunforge 1011."
+    },
+    {
+      "id": "E13",
+      "rule": "cause-order",
+      "scene": null,
+      "entity": "e-burning-of-varrhold",
+      "why": "Data error: 'Ishara finds the blood of Azarion' is dated 10 Sunforge 1009 (copied from scene b1-c05-s3) but causes the burning of Varrhold on 14 Rainmoot 1009. The true date is Wolfmoon 1008."
+    },
+    {
+      "id": "E14",
+      "rule": "family",
+      "scene": null,
+      "entity": "sennu-mezrath",
+      "why": "Data error: Sennu is born 3 Goldfall 999, but her father Uraten died 12 Sunforge 998, 446 days earlier (a father may die at most three quarters of a year before a birth). The true year is 993."
+    },
+    {
+      "id": "E15",
+      "rule": "range",
+      "scene": null,
+      "entity": "e-odo-begins-chronicle",
+      "attribute": "date",
+      "why": "Data error: 'Odo of Ombrel takes over the Chronicle' is dated 3 Seedfall 1079, after the world's last year 1015. A typo for 979."
+    },
+    {
+      "id": "E16",
+      "rule": "geography",
+      "scene": null,
+      "entity": "nekhara",
+      "why": "Data error: the land border of Nekhara and the Dominion of Yss has no end, but Yss ended 30 Mistreach 233. Reported under Nekhara, the first side in the Codex."
+    },
+    {
+      "id": "E17",
+      "rule": "history",
+      "scene": null,
+      "entity": "skarngard",
+      "why": "Data error: 'The Kingdom of Eldrath falls' (30 Goldfall 412) names Skarngard as successor, but Skarngard was founded 1 Sunforge 447."
+    },
+    {
+      "id": "E18",
+      "rule": "maps",
+      "scene": null,
+      "entity": "selskerry",
+      "why": "Map error: Selskerry is part of Skarngard, but its pin (x -720) lies outside the map of Skarngard (x -640 to 640)."
+    }
   ],
   "onPurpose": [
-    {"id": "P1", "rule": "attribute", "scene": "b2-c07-s2", "entity": "house-morrow", "attribute": "seal", "why": "Green wax after 590 AR. A real contradiction that the plot needs (forgery). Must be found, then stays dismissed once the author marks it as on purpose."}
+    {
+      "id": "P1",
+      "rule": "alive",
+      "scene": "b3-c08-s3",
+      "entity": "ragnar-varr",
+      "why": "Ragnar died on 14 Rainmoot 1009; on the sixth Hollow Day of 1012 the rite wakes the dead and his shade stands at the dais. Found, and marked on purpose in world.json."
+    }
   ],
   "ai": [
-    {"id": "A1", "scene": "b2-c07-s1", "why": "'Her mother had died before Ilvane could walk', but Senna dies in 606 when Ilvane is 18, and is on stage in b1-c01-s1 and b1-c01-s2."},
-    {"id": "A2", "scene": "b2-c06-s1", "why": "Teodor 'came down through the Grey Reach in the week of the long dark'; the Reach is closed from 15 Frost to 30 Thaw."},
-    {"id": "A3", "scene": "b2-c05-s2", "why": "Roses in full bloom on 11 Frost. Possibly fine (hot springs are mentioned), so a good test of whether the AI explains instead of flagging blindly."},
-    {"id": "A4", "scene": "b2-c07-s1", "why": "Ilvane thinks of the green wax on Vael's ledger on 10 Thaw, but she first sees the ledger on 14 Thaw; Vael's letter does not say the colour."}
+    {
+      "id": "A1",
+      "scene": "b1-c07-s1",
+      "why": "'Snow lay a hand deep on the banks of the ford' on 28 Highreap 1009: midsummer on the southern plain."
+    },
+    {
+      "id": "A2",
+      "scene": "b2-c03-s2",
+      "why": "'the scar that split Torvak's right brow': canon is the left brow. The scar rule only sees the word brow, which is a valid value."
+    },
+    {
+      "id": "A3",
+      "scene": "b2-c05-s1",
+      "why": "'Vasco had held the throne of Velisse for thirty years': he became king on 2 Frostwane 995, fifteen years before."
+    },
+    {
+      "id": "A4",
+      "scene": "b3-c04-s2",
+      "why": "'Erlend, the High King's nephew': Erlend is Halvard's son. The relation rule does not check nephew."
+    },
+    {
+      "id": "A5",
+      "scene": "b3-c06-s3",
+      "why": "'come down the Raven Stair in the second week of Longnight': the Stair is closed from 1 Longnight to 30 Frostwane, and the Black Tide took Runa by sea."
+    }
   ],
   "traps": [
-    {"id": "T1", "rule": "alive", "scene": "b2-c07-s2", "entity": "bren-morrow", "why": "Bren is remembered, not on stage."},
-    {"id": "T2", "rule": "alive", "scene": "b2-c07-s1", "entity": "maelis-dask", "why": "Maelis is 'to decide' (dead in 603 or alive). Not canon, so no rule uses her."},
-    {"id": "T3", "rule": "age", "scene": "b2-c05-s1", "entity": "captain-rhess", "why": "'fifty years old if a day' against draft notes (about forty). Draft facts are never used to flag text."},
-    {"id": "T4", "rule": "age", "scene": "b2-c07-s1", "entity": "edric-morrow", "why": "'Edric, three years old' on 10 Thaw 612: correct (born 5 Thaw 609)."},
-    {"id": "T5", "rule": "age", "scene": "b1-c01-s1", "entity": "ilvane-morrow", "why": "'twelve years old that spring' on 1 Rains 600: correct."},
-    {"id": "T6", "rule": "relation", "scene": "b2-c07-s2", "entity": "teodor-morrow", "why": "'Teodor, Ilvane's brother': correct."},
-    {"id": "T7", "rule": "travel", "scene": "b2-c05-s2", "entity": "teodor-morrow", "why": "Heron Hall to Hallowmere, 260 miles in 9 days: possible on horseback (8.7 days). Close but fine."},
-    {"id": "T8", "rule": "attribute", "scene": "b2-c06-s1", "entity": "port-calder", "why": "'under the Guild since Harvest three years past' on 20 Midwinter 611: correct."},
-    {"id": "T9", "rule": "two-places", "scene": "b1-c02-s2", "entity": "ilvane-morrow", "why": "Ilvane lives at Heron Hall but visits Port Calder. 'Lives in' is not a firm location."},
-    {"id": "T10", "rule": "attribute", "scene": "b1-c01-s1", "entity": "house-morrow", "why": "Grey wax in 600 AR: correct."}
+    {
+      "id": "T1",
+      "rule": "family",
+      "scene": null,
+      "entity": "elsbet-verrow",
+      "why": "Born 2 Ravenmoon 1005, 268 days after her father Bertran was beheaded (4 Frostwane 1005): inside the 273-day allowance."
+    },
+    {
+      "id": "T2",
+      "rule": "relation",
+      "scene": "b1-c02-s1",
+      "entity": "hrolf-varr",
+      "why": "'Hrolf Varr, Torvak's cousin' is true (their fathers are brothers)."
+    },
+    {
+      "id": "T3",
+      "rule": "relation",
+      "scene": "b3-c06-s2",
+      "entity": "rennic-fallow",
+      "why": "'Rennic Fallow, Alaric's brother' is true for the tree: both have Edrik in parents (Rennic out of wedlock). Half-brothers count."
+    },
+    {
+      "id": "T4",
+      "rule": "relation",
+      "scene": "b3-c06-s3",
+      "entity": "kheran-orkhai",
+      "why": "'Kheran, Ayana's brother' is true (both children of Tamruk and Maren)."
+    },
+    {
+      "id": "T5",
+      "rule": "attribute",
+      "scene": "b1-c05-s2",
+      "entity": "torvak-varr",
+      "why": "'Torvak's eyes were grey' in 1009 is right; 'gone the colour of amber' in b2-c08-s3 is right too."
+    },
+    {
+      "id": "T6",
+      "rule": "attribute",
+      "scene": "b1-c08-s2",
+      "entity": "house-verrow",
+      "why": "'the black banner of House Verrow' in 1009 is right (black from 17 Sunforge 961 until 1 Wolfmoon 1011); white again in b3-c06-s3 is right too."
+    },
+    {
+      "id": "T7",
+      "rule": "attribute",
+      "scene": "b1-c06-s2",
+      "entity": "carathel",
+      "why": "'Carathel was held by House Aldane' in 1009 is right; 'held by the Orkhai since Sunforge' in b3-c05-s3 is right too."
+    },
+    {
+      "id": "T8",
+      "rule": "alive",
+      "scene": "b1-c01-s3",
+      "entity": "sigrun-varr",
+      "why": "Sigrun is on stage on 15 Rainmoot 1009 and dies on 16 Rainmoot: the day before death is fine. Likewise Vaulx in b3-c05-s2."
+    },
+    {
+      "id": "T9",
+      "rule": "alive",
+      "scene": "b2-c03-s1",
+      "entity": "maqar-the-glass-eyed",
+      "why": "Maqar (decide) and Gudrun (draft) are on stage, Signy (decide) is named: non-canon entries are never checked."
+    },
+    {
+      "id": "T10",
+      "rule": "two-places",
+      "scene": "b3-c08-s2",
+      "entity": "torvak-varr",
+      "why": "Two scenes on 6 Hollow Days 1012 share most of their cast, both at Valmyr: same day, same place. The date is valid because 1012 is a leap year."
+    },
+    {
+      "id": "T11",
+      "rule": "travel",
+      "scene": "b2-c05-s2",
+      "entity": "sarai-santane",
+      "why": "Velis to Chainquay in 24 days is 330 miles (11 days). Legs on and off the two ships are skipped: a ship has no coords."
+    },
+    {
+      "id": "T12",
+      "rule": "age",
+      "scene": "b1-c01-s1",
+      "entity": "leif-varr",
+      "why": "'Leif was eleven years old' (born 6 Ravenmoon 997) and 'Runa, almost three' (she is 2) are right; so is 'Alaric, eighteen years old' in b2-c04-s2."
+    }
   ],
   "import": {
     "file": "notes-import.md",
     "expected": [
-      "new person: Old Mother Kett (mentioned once, should come in as Draft)",
-      "new place: The Saltpans of Orle",
-      "fact: Teodor sworn to Captain Rhess at the Ford of Ashes (already a draft fact: adds a source)",
-      "conflict: House Morrow seal is green (canon: grey from 590)",
-      "conflict: salt tithe is one eighth (canon note: one tenth)",
-      "alias: 'the Heron' for Ilvane Morrow (already known)",
-      "relation: Orrin Vael clerk of the Calder Guild"
+      "new person: Maro Tenn (harbour books at Sablemouth, comes in as Draft)",
+      "new person: Sister Avenel of Ombrel Abbey",
+      "new place: Eelbridge (toll bridge on the Vess)",
+      "new place: Wolfgate (watchtower at the foot of the Raven Stair)",
+      "conflict: Ysolde's eyes are grey (canon: green)",
+      "conflict: the banner of House Aldane is red (canon: green from 1 Highreap 961)",
+      "alias: 'the Red Gull' for Sarai Santane (already known)",
+      "relation: Odo of Ombrel chronicler of the Order of Ombrel (chroniclerOf order-of-ombrel)",
+      "fact: Rennic Fallow swore to Torvak Varr at the Broken Lance (swornTo; matches f-sworn-torvak from the other side)"
     ]
   }
 }

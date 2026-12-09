@@ -14,7 +14,7 @@ struct WelcomeView: View {
                     Text("Lorewright").font(LW.serif(34, .bold)).foregroundStyle(LW.text)
                     Text("Write your book inside the world it happens in.").foregroundStyle(LW.text2).padding(.bottom, 14)
                     action("Start a New World", "An empty world with a calendar of your choice", "square.and.pencil") { model.showNewWorld = true }
-                    action("Open the Sample World", "The Saltmarch Cycle: two books, a Guardian report, a calendar", "books.vertical") { model.openSample() }
+                    action("Open the Sample World", "\(AppModel.sampleName): three books, a thousand years of history, a Guardian report", "books.vertical") { model.openSample() }
                     action("Open a World…", "A Lorewright world folder on this Mac", "folder") { model.openPanel() }
                 }
                 .padding(36).frame(width: 440, alignment: .leading)

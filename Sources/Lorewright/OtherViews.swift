@@ -35,7 +35,11 @@ struct TimelineView: View {
                 Spacer()
                 Picker("", selection: $order) { Text("World order").tag(0); Text("Book order").tag(1) }.pickerStyle(.segmented).frame(width: 220)
             }
-            Card(padding: 12) { lanesChart.frame(height: CGFloat(lanes.count) * 26 + 40) }
+            // a large cast is taller than the window: the lanes scroll and leave room for the list
+            Card(padding: 12) {
+                let h = CGFloat(lanes.count) * 26 + 40
+                ScrollView { lanesChart.frame(height: h) }.frame(height: min(h, 300))
+            }
             Card(padding: 0) {
                 List {
                     ForEach(order == 0 ? items : bookOrder) { it in
@@ -66,9 +70,12 @@ struct TimelineView: View {
     }
 
     var lanesChart: some View {
-        let r = model.dateRange
-        let lo = Double(r.lowerBound), hi = Double(max(r.upperBound, r.lowerBound + 1))
         let c = model.calendar
+        // The lanes show who is on stage when, so they span the scenes (a year either side), not the whole
+        // history of the world: a thousand years would press every scene into the last pixels.
+        let days = model.scenes.compactMap { c.day($0.date) }
+        let r: ClosedRange<Int> = days.isEmpty ? model.dateRange : (days.min()! - c.daysPerYear)...(days.max()! + c.daysPerYear)
+        let lo = Double(r.lowerBound), hi = Double(max(r.upperBound, r.lowerBound + 1))
         return GeometryReader { geo in
             let left: CGFloat = 120, w = geo.size.width - left - 8
             let x: (Int) -> CGFloat = { left + CGFloat((Double($0) - lo) / (hi - lo)) * w }
@@ -92,7 +99,9 @@ struct TimelineView: View {
                         }
                     }
                 }
-                Rectangle().fill(LW.lamp).frame(width: 2, height: geo.size.height - 16).position(x: x(model.worldDay), y: geo.size.height / 2 + 8)
+                if r.contains(model.worldDay) {
+                    Rectangle().fill(LW.lamp).frame(width: 2, height: geo.size.height - 16).position(x: x(model.worldDay), y: geo.size.height / 2 + 8)
+                }
             }
         }
     }

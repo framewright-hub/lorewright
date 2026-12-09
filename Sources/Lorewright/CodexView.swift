@@ -164,7 +164,7 @@ struct EntryDetail: View {
                                 if entity.kind == "group" { dateField("Founded", "founded"); dateField("Ended", "ended") }
                                 HStack {
                                     Text("Aliases").font(.caption).foregroundStyle(LW.text3).frame(width: 90, alignment: .leading)
-                                    TextField("Teodor, the Heron", text: Binding(get: { entity.aliases.joined(separator: ", ") },
+                                    TextField("Torvak, the Northman", text: Binding(get: { entity.aliases.joined(separator: ", ") },
                                         set: { v in model.updateEntity(entity.id) { $0.setList("aliases", v.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }) } }))
                                 }
                                 HStack(alignment: .top) {

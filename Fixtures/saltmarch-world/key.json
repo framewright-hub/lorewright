@@ -1,0 +1,47 @@
+{
+  "note": "Answer key for the sample world. 'rules' issues must be found by deterministic Guardian rules; 'ai' issues are for the on-demand AI check; 'traps' look like problems but must NOT be reported.",
+  "rules": [
+    {"id": "R1", "rule": "alive", "scene": "b1-c02-s1", "entity": "bren-morrow", "why": "Bren is on stage at the fire (12 Falling 603) but drowned on 3 Bloom 601."},
+    {"id": "R2", "rule": "two-places", "scene": "b2-c06-s1", "entity": "teodor-morrow", "why": "Teodor signs the ledger in Port Calder on 20 Midwinter 611, but canon keeps him in Hallowmere from 11 Frost 611 (firm: the Company does not leave until the Reach opens)."},
+    {"id": "R3", "rule": "travel", "scene": "b2-c07-s2", "entity": "ilvane-morrow", "why": "Heron Hall on 10 Thaw 612, Port Calder on 14 Thaw 612: 140 miles in 4 days, at least 4.7 days on horseback."},
+    {"id": "R4", "rule": "age", "scene": "b2-c07-s2", "entity": "ilvane-morrow", "why": "'barely twenty', but Ilvane is 24 on 14 Thaw 612."},
+    {"id": "R5", "rule": "relation", "scene": "b2-c07-s2", "entity": "corin-dask", "why": "'Corin Dask, Ilvane's brother', but Corin is her first cousin (son of Senna's brother Harrow)."},
+    {"id": "R6a", "rule": "attribute", "scene": "b2-c07-s1", "entity": "teodor-morrow", "attribute": "eyes", "why": "'Teodor's brown eyes'; canon: grey (Book 1, ch. 1)."},
+    {"id": "R6b", "rule": "attribute", "scene": "b2-c05-s1", "entity": "teodor-morrow", "attribute": "scar", "why": "'scar on Teodor's right hand'; canon: left hand, from the fire."},
+    {"id": "R6c", "rule": "attribute", "scene": "b1-c02-s2", "entity": "port-calder", "attribute": "ruledBy", "why": "'Port Calder, held by the Guild these three years' on 5 Harvest 605; the Guild rules from 1 Harvest 608."},
+    {"id": "R7", "rule": "cause-order", "scene": null, "entity": "e-teodor-heir", "why": "Data error: 'Teodor named heir' is dated 2 Bloom 601, one day before its cause 'Bren drowns' (3 Bloom 601). The text (b1-c01-s2) says 'the day after the river took him'."}
+  ],
+  "onPurpose": [
+    {"id": "P1", "rule": "attribute", "scene": "b2-c07-s2", "entity": "house-morrow", "attribute": "seal", "why": "Green wax after 590 AR. A real contradiction that the plot needs (forgery). Must be found, then stays dismissed once the author marks it as on purpose."}
+  ],
+  "ai": [
+    {"id": "A1", "scene": "b2-c07-s1", "why": "'Her mother had died before Ilvane could walk', but Senna dies in 606 when Ilvane is 18, and is on stage in b1-c01-s1 and b1-c01-s2."},
+    {"id": "A2", "scene": "b2-c06-s1", "why": "Teodor 'came down through the Grey Reach in the week of the long dark'; the Reach is closed from 15 Frost to 30 Thaw."},
+    {"id": "A3", "scene": "b2-c05-s2", "why": "Roses in full bloom on 11 Frost. Possibly fine (hot springs are mentioned), so a good test of whether the AI explains instead of flagging blindly."},
+    {"id": "A4", "scene": "b2-c07-s1", "why": "Ilvane thinks of the green wax on Vael's ledger on 10 Thaw, but she first sees the ledger on 14 Thaw; Vael's letter does not say the colour."}
+  ],
+  "traps": [
+    {"id": "T1", "rule": "alive", "scene": "b2-c07-s2", "entity": "bren-morrow", "why": "Bren is remembered, not on stage."},
+    {"id": "T2", "rule": "alive", "scene": "b2-c07-s1", "entity": "maelis-dask", "why": "Maelis is 'to decide' (dead in 603 or alive). Not canon, so no rule uses her."},
+    {"id": "T3", "rule": "age", "scene": "b2-c05-s1", "entity": "captain-rhess", "why": "'fifty years old if a day' against draft notes (about forty). Draft facts are never used to flag text."},
+    {"id": "T4", "rule": "age", "scene": "b2-c07-s1", "entity": "edric-morrow", "why": "'Edric, three years old' on 10 Thaw 612: correct (born 5 Thaw 609)."},
+    {"id": "T5", "rule": "age", "scene": "b1-c01-s1", "entity": "ilvane-morrow", "why": "'twelve years old that spring' on 1 Rains 600: correct."},
+    {"id": "T6", "rule": "relation", "scene": "b2-c07-s2", "entity": "teodor-morrow", "why": "'Teodor, Ilvane's brother': correct."},
+    {"id": "T7", "rule": "travel", "scene": "b2-c05-s2", "entity": "teodor-morrow", "why": "Heron Hall to Hallowmere, 260 miles in 9 days: possible on horseback (8.7 days). Close but fine."},
+    {"id": "T8", "rule": "attribute", "scene": "b2-c06-s1", "entity": "port-calder", "why": "'under the Guild since Harvest three years past' on 20 Midwinter 611: correct."},
+    {"id": "T9", "rule": "two-places", "scene": "b1-c02-s2", "entity": "ilvane-morrow", "why": "Ilvane lives at Heron Hall but visits Port Calder. 'Lives in' is not a firm location."},
+    {"id": "T10", "rule": "attribute", "scene": "b1-c01-s1", "entity": "house-morrow", "why": "Grey wax in 600 AR: correct."}
+  ],
+  "import": {
+    "file": "notes-import.md",
+    "expected": [
+      "new person: Old Mother Kett (mentioned once, should come in as Draft)",
+      "new place: The Saltpans of Orle",
+      "fact: Teodor sworn to Captain Rhess at the Ford of Ashes (already a draft fact: adds a source)",
+      "conflict: House Morrow seal is green (canon: grey from 590)",
+      "conflict: salt tithe is one eighth (canon note: one tenth)",
+      "alias: 'the Heron' for Ilvane Morrow (already known)",
+      "relation: Orrin Vael clerk of the Calder Guild"
+    ]
+  }
+}

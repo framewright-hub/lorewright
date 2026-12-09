@@ -1,12 +1,12 @@
-# Lorewright 0.18.0
+# Lorewright 0.20.0
 
 A macOS app for writers of long fiction: the manuscript and the world it happens in, in one place. Everything stays on this Mac. The only requests that can leave it are the update check and the AI Helper when you choose your ChatGPT or Claude plan or an API key; both are off until you turn them on, and a confidential project never leaves this Mac.
 
 ## Run it
 
 1. **Installed copy:** `~/Applications/Lorewright.app` (open it from Finder or Spotlight).
-2. **Disk image:** `dist/Lorewright-0.18.0.dmg`, drag the app to Applications.
-3. **Zip:** `dist/Lorewright-0.18.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
+2. **Disk image:** `dist/Lorewright-0.20.0.dmg`, drag the app to Applications.
+3. **Zip:** `dist/Lorewright-0.20.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
 4. **From source:** `scripts/build-app.sh` builds `dist/Lorewright.app` (release, ad hoc signature, Hardened Runtime).
 
 The app is not notarized. If macOS refuses to open a downloaded copy, right click the app and choose Open.
@@ -48,7 +48,8 @@ A world is a folder `Name.lorewright` in `~/Documents/Lorewright`: `world.json` 
 ## Development
 
 - `swift build` builds the core library, the app and `lw-check`.
-- `.build/release/lw-check SampleWorld` runs the Guardian on the sample world and compares it with `SampleWorld/key.json` (exit code 0 on a pass).
+- `.build/release/lw-check SampleWorld` checks the sample world (Blood Legacy): the Guardian against `SampleWorld/key.json`, every scene finding anchored in its text, and world integrity (ids, references, dates, maps, comments), then runs the self-tests of the app's features on the fixture `Fixtures/saltmarch-world` (The Saltmarch Cycle). Any world folder works in place of `SampleWorld`. `--no-self-test` leaves the self-tests out, `lw-check` alone runs only them, `--quiet` hides the list of findings. Exit code 0 when everything passed.
+- `docs/SAMPLE-WORLD.md` lists what a sample world needs and what `scripts/build-app.sh` ships of it (never `key.json`).
 - Test launch arguments: `--sample [--fresh]`, `--section codex|timeline|guardian|import`, `--settings general|privacy`, `--perf-typing N`, `--perf-date N`, `--scene <id>`, `--entity <id>`, `--scan`, `--shot` (window 1440×900).
 
 ## Checking a download

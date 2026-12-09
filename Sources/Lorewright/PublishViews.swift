@@ -34,7 +34,7 @@ struct PublishSheet: View {
             Form {
                 Toggle("Only what the reader knows by a world date", isOn: $upToDate)
                 if upToDate {
-                    TextField("World date", text: $dateText, prompt: Text("14 Thaw 612"))
+                    TextField("World date", text: $dateText, prompt: Text("12 Bloodbloom 1009"))
                     if asOf == nil { Text("Not a date of this world.").font(.caption).foregroundStyle(Color(nsColor: .guardianNS)) }
                 }
                 Toggle("Include drafts and entries to decide", isOn: $drafts)

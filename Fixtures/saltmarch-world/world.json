@@ -1,0 +1,1435 @@
+{
+ "project": "The Saltmarch Cycle",
+ "format": "lorewright-sample/0.1",
+ "note": "Sample world for Lorewright stage 0. Invented from scratch for this project; free to ship with the app. Dates use the Saltmarch reckoning: 'D Month YYYY'.",
+ "calendar": {
+  "name": "Saltmarch reckoning",
+  "era": "AR",
+  "daysPerMonth": 30,
+  "months": [
+   "Thaw",
+   "Sowing",
+   "Rains",
+   "Bloom",
+   "Highsun",
+   "Embers",
+   "Harvest",
+   "Mists",
+   "Falling",
+   "Frost",
+   "Midwinter",
+   "Deepdark"
+  ],
+  "eraName": "After the Reckoning",
+  "beforeEra": "BR",
+  "beforeEraName": "Before the Reckoning",
+  "firstYear": 500,
+  "lastYear": 700
+ },
+ "travel": {
+  "unit": "miles per day",
+  "speeds": {
+   "foot": 20,
+   "carriage": 20,
+   "horse": 30,
+   "ship": 80
+  },
+  "default": "horse",
+  "distance": "straight line between place coordinates, in miles"
+ },
+ "attributes": {
+  "eyes": {
+   "keywords": [
+    "eyes"
+   ],
+   "values": {
+    "grey": [
+     "grey",
+     "gray"
+    ],
+    "brown": [
+     "brown"
+    ],
+    "blue": [
+     "blue"
+    ],
+    "green": [
+     "green"
+    ],
+    "black": [
+     "black"
+    ]
+   }
+  },
+  "scar": {
+   "keywords": [
+    "scar"
+   ],
+   "values": {
+    "left hand": [
+     "left"
+    ],
+    "right hand": [
+     "right"
+    ]
+   }
+  },
+  "seal": {
+   "keywords": [
+    "seal",
+    "sealed",
+    "wax"
+   ],
+   "values": {
+    "green": [
+     "green"
+    ],
+    "grey": [
+     "grey",
+     "gray"
+    ]
+   }
+  },
+  "ruledBy": {
+   "keywords": [
+    "held by",
+    "ruled",
+    "under",
+    "governed"
+   ],
+   "values": {
+    "free-council": [
+     "Council",
+     "council"
+    ],
+    "calder-guild": [
+     "Guild"
+    ]
+   }
+  }
+ },
+ "entities": [
+  {
+   "id": "oswin-dask",
+   "name": "Oswin Dask",
+   "kind": "person",
+   "status": "canon",
+   "sex": "M",
+   "born": "4 Rains 540",
+   "died": "1 Deepdark 598",
+   "family": "house-dask",
+   "aliases": [
+    "Oswin",
+    "old Lord Dask"
+   ]
+  },
+  {
+   "id": "mira-dask",
+   "name": "Mira Dask",
+   "kind": "person",
+   "status": "canon",
+   "sex": "F",
+   "born": "17 Harvest 544",
+   "died": "22 Mists 590",
+   "family": "house-dask",
+   "aliases": [
+    "Mira"
+   ]
+  },
+  {
+   "id": "harrow-dask",
+   "name": "Harrow Dask",
+   "kind": "person",
+   "status": "canon",
+   "sex": "M",
+   "born": "9 Highsun 565",
+   "parents": [
+    "oswin-dask",
+    "mira-dask"
+   ],
+   "family": "house-dask",
+   "aliases": [
+    "Harrow",
+    "Lord Harrow",
+    "Lord Dask"
+   ]
+  },
+  {
+   "id": "wenna-dask",
+   "name": "Wenna Dask",
+   "kind": "person",
+   "status": "canon",
+   "sex": "F",
+   "born": "2 Embers 567",
+   "family": "house-dask",
+   "aliases": [
+    "Wenna",
+    "Lady Wenna"
+   ]
+  },
+  {
+   "id": "senna-dask",
+   "name": "Senna Dask",
+   "kind": "person",
+   "status": "canon",
+   "sex": "F",
+   "born": "14 Sowing 572",
+   "died": "9 Mists 606",
+   "parents": [
+    "oswin-dask",
+    "mira-dask"
+   ],
+   "family": "house-morrow",
+   "aliases": [
+    "Senna",
+    "Lady Senna"
+   ]
+  },
+  {
+   "id": "maelis-dask",
+   "name": "Maelis Dask",
+   "kind": "person",
+   "status": "decide",
+   "sex": "F",
+   "born": "28 Bloom 586",
+   "parents": [
+    "harrow-dask",
+    "wenna-dask"
+   ],
+   "family": "house-dask",
+   "aliases": [
+    "Maelis"
+   ],
+   "versions": [
+    {
+     "died": "12 Falling 603",
+     "source": "Book 1, ch. 2 (dies in the fire)"
+    },
+    {
+     "died": null,
+     "source": "Notes, 3 Dec: alive, betrothed to Ilvane in 607"
+    }
+   ]
+  },
+  {
+   "id": "corin-dask",
+   "name": "Corin Dask",
+   "kind": "person",
+   "status": "canon",
+   "sex": "M",
+   "born": "30 Thaw 590",
+   "parents": [
+    "harrow-dask",
+    "wenna-dask"
+   ],
+   "family": "house-dask",
+   "aliases": [
+    "Corin"
+   ]
+  },
+  {
+   "id": "aldric-morrow",
+   "name": "Aldric Morrow",
+   "kind": "person",
+   "status": "canon",
+   "sex": "M",
+   "born": "11 Frost 569",
+   "died": "30 Embers 601",
+   "family": "house-morrow",
+   "aliases": [
+    "Aldric",
+    "Lord Aldric"
+   ]
+  },
+  {
+   "id": "bren-morrow",
+   "name": "Bren Morrow",
+   "kind": "person",
+   "status": "canon",
+   "sex": "M",
+   "born": "6 Harvest 580",
+   "died": "3 Bloom 601",
+   "parents": [
+    "aldric-morrow",
+    "senna-dask"
+   ],
+   "family": "house-morrow",
+   "aliases": [
+    "Bren"
+   ]
+  },
+  {
+   "id": "teodor-morrow",
+   "name": "Teodor Morrow",
+   "kind": "person",
+   "status": "canon",
+   "sex": "M",
+   "born": "3 Sowing 584",
+   "parents": [
+    "aldric-morrow",
+    "senna-dask"
+   ],
+   "family": "house-morrow",
+   "aliases": [
+    "Teodor"
+   ]
+  },
+  {
+   "id": "ilvane-morrow",
+   "name": "Ilvane Morrow",
+   "kind": "person",
+   "status": "canon",
+   "sex": "F",
+   "born": "10 Thaw 588",
+   "parents": [
+    "aldric-morrow",
+    "senna-dask"
+   ],
+   "family": "house-morrow",
+   "aliases": [
+    "Ilvane",
+    "the Heron"
+   ]
+  },
+  {
+   "id": "lysa-corwen",
+   "name": "Lysa Corwen",
+   "kind": "person",
+   "status": "canon",
+   "sex": "F",
+   "born": "19 Rains 589",
+   "family": "house-morrow",
+   "aliases": [
+    "Lysa"
+   ]
+  },
+  {
+   "id": "edric-morrow",
+   "name": "Edric Morrow",
+   "kind": "person",
+   "status": "canon",
+   "sex": "M",
+   "born": "5 Thaw 609",
+   "parents": [
+    "teodor-morrow",
+    "lysa-corwen"
+   ],
+   "family": "house-morrow",
+   "aliases": [
+    "Edric"
+   ]
+  },
+  {
+   "id": "orrin-vael",
+   "name": "Orrin Vael",
+   "kind": "person",
+   "status": "canon",
+   "sex": "M",
+   "born": "21 Falling 570",
+   "aliases": [
+    "Vael",
+    "Orrin"
+   ]
+  },
+  {
+   "id": "captain-rhess",
+   "name": "Captain Rhess",
+   "kind": "person",
+   "status": "draft",
+   "sex": "F",
+   "born": "8 Sowing 572",
+   "aliases": [
+    "Rhess"
+   ]
+  },
+  {
+   "id": "hesk",
+   "name": "Hesk",
+   "kind": "person",
+   "status": "canon",
+   "sex": "M",
+   "born": "1 Highsun 561",
+   "aliases": [
+    "Hesk",
+    "the steward"
+   ]
+  },
+  {
+   "id": "brother-amon",
+   "name": "Brother Amon",
+   "kind": "person",
+   "status": "canon",
+   "sex": "M",
+   "born": "13 Mists 575",
+   "aliases": [
+    "Amon"
+   ]
+  },
+  {
+   "id": "house-morrow",
+   "name": "House Morrow",
+   "kind": "family",
+   "status": "canon",
+   "aliases": [
+    "House Morrow",
+    "the Morrows"
+   ],
+   "seat": "heron-hall",
+   "rank": "March"
+  },
+  {
+   "id": "house-dask",
+   "name": "House Dask",
+   "kind": "family",
+   "status": "canon",
+   "aliases": [
+    "House Dask",
+    "the Dasks"
+   ],
+   "seat": "dask-tower",
+   "rank": "Barony"
+  },
+  {
+   "id": "saltmarch",
+   "name": "Saltmarch",
+   "kind": "place",
+   "status": "canon",
+   "aliases": [
+    "the Saltmarch"
+   ],
+   "coords": [
+    70,
+    20
+   ],
+   "continent": "westmarch"
+  },
+  {
+   "id": "heron-hall",
+   "name": "Heron Hall",
+   "kind": "place",
+   "status": "canon",
+   "aliases": [
+    "the Hall"
+   ],
+   "coords": [
+    0,
+    0
+   ],
+   "continent": "westmarch"
+  },
+  {
+   "id": "port-calder",
+   "name": "Port Calder",
+   "kind": "place",
+   "status": "canon",
+   "aliases": [
+    "Calder"
+   ],
+   "coords": [
+    140,
+    0
+   ],
+   "continent": "westmarch"
+  },
+  {
+   "id": "dask-tower",
+   "name": "Dask Tower",
+   "kind": "place",
+   "status": "canon",
+   "aliases": [
+    "the Tower"
+   ],
+   "coords": [
+    40,
+    -55
+   ],
+   "continent": "westmarch"
+  },
+  {
+   "id": "hallowmere",
+   "name": "Hallowmere",
+   "kind": "place",
+   "status": "canon",
+   "aliases": [],
+   "coords": [
+    150,
+    212
+   ],
+   "continent": "westmarch"
+  },
+  {
+   "id": "grey-reach",
+   "name": "Grey Reach",
+   "kind": "place",
+   "status": "canon",
+   "aliases": [
+    "the Reach"
+   ],
+   "coords": [
+    145,
+    110
+   ],
+   "closed": {
+    "from": "15 Frost",
+    "until": "30 Thaw",
+    "note": "the passes are snowed in; nobody crosses in winter"
+   },
+   "continent": "westmarch"
+  },
+  {
+   "id": "ford-of-ashes",
+   "name": "Ford of Ashes",
+   "kind": "place",
+   "status": "canon",
+   "aliases": [
+    "the ford"
+   ],
+   "coords": [
+    148,
+    160
+   ],
+   "continent": "westmarch"
+  },
+  {
+   "id": "river-sall",
+   "name": "River Sall",
+   "kind": "place",
+   "status": "canon",
+   "aliases": [
+    "the Sall",
+    "the river"
+   ],
+   "coords": [
+    130,
+    60
+   ],
+   "continent": "westmarch"
+  },
+  {
+   "id": "calder-guild",
+   "name": "Calder Guild",
+   "kind": "group",
+   "status": "canon",
+   "aliases": [
+    "the Guild"
+   ],
+   "founded": "1 Sowing 571",
+   "rank": "Free city"
+  },
+  {
+   "id": "free-council",
+   "name": "Free Council of Calder",
+   "kind": "group",
+   "status": "canon",
+   "aliases": [
+    "the Council"
+   ],
+   "founded": "1 Thaw 520",
+   "ended": "1 Harvest 608",
+   "rank": "Free city"
+  },
+  {
+   "id": "ashen-company",
+   "name": "Ashen Company",
+   "kind": "group",
+   "status": "draft",
+   "aliases": [
+    "the Company"
+   ],
+   "founded": "1 Rains 598",
+   "rank": "Company"
+  },
+  {
+   "id": "salt-tithe",
+   "name": "Salt tithe",
+   "kind": "concept",
+   "status": "canon",
+   "aliases": [
+    "the tithe"
+   ],
+   "note": "One tenth of salt sold in Port Calder, paid at midwinter."
+  },
+  {
+   "id": "morrow-ledger",
+   "name": "Morrow ledger",
+   "kind": "item",
+   "status": "canon",
+   "aliases": [
+    "the ledger"
+   ],
+   "note": "The house account book kept in the Guild counting house."
+  },
+  {
+   "id": "heron-seal",
+   "name": "Heron seal",
+   "kind": "item",
+   "status": "canon",
+   "aliases": [
+    "the heron seal"
+   ],
+   "note": "Seal of House Morrow. Colour of the wax: see House Morrow, seal."
+  },
+  {
+   "id": "westmarch",
+   "name": "Westmarch",
+   "kind": "continent",
+   "terrain": [
+    "coast",
+    "moors",
+    "hills",
+    "wetlands"
+   ],
+   "climate": "cold oceanic",
+   "area": "about 900,000 square miles",
+   "note": "The land of the books: salt flats in the west, moors and hills inland, the Grey Reach on its eastern edge.",
+   "status": "canon",
+   "aliases": [],
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "ashen-reach",
+   "name": "The Ashen Reach",
+   "kind": "continent",
+   "terrain": [
+    "mountains",
+    "volcanic",
+    "tundra"
+   ],
+   "climate": "subarctic",
+   "note": "Across the Grey Ocean; known from sailors' tales.",
+   "status": "canon",
+   "aliases": [],
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "salt-sea",
+   "name": "Salt Sea",
+   "kind": "sea",
+   "waterType": "Sea",
+   "continent": "westmarch",
+   "depth": "shallow, sandbanks off the March",
+   "currents": "slow, running north along the coast",
+   "note": "Grey water and salt flats; every road of the March ends at it.",
+   "status": "canon",
+   "aliases": [],
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "grey-ocean",
+   "name": "Grey Ocean",
+   "kind": "sea",
+   "waterType": "Ocean",
+   "note": "Between Westmarch and the Ashen Reach.",
+   "status": "canon",
+   "aliases": [],
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "salt-march",
+   "name": "The Salt March",
+   "kind": "state",
+   "rank": "March",
+   "continent": "westmarch",
+   "capital": "heron-hall",
+   "founded": "1 Thaw 548",
+   "terrain": [
+    "wetlands",
+    "coast",
+    "moors"
+   ],
+   "climate": "cold oceanic",
+   "population": "about 38,000 (612)",
+   "note": "The march House Morrow holds against the moors and the sea.",
+   "status": "canon",
+   "aliases": [],
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "lands-of-dask",
+   "name": "Lands of Dask",
+   "kind": "state",
+   "rank": "Lands of…",
+   "continent": "westmarch",
+   "capital": "dask-tower",
+   "founded": "1 Thaw 548",
+   "terrain": [
+    "hills",
+    "forest"
+   ],
+   "climate": "cold oceanic",
+   "population": "about 9,000 (612)",
+   "note": "Hill country around Dask Tower.",
+   "status": "canon",
+   "aliases": [],
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "free-city-calder",
+   "name": "Free City of Calder",
+   "kind": "state",
+   "rank": "Free city",
+   "continent": "westmarch",
+   "capital": "port-calder",
+   "founded": "1 Thaw 520",
+   "terrain": [
+    "coast"
+   ],
+   "climate": "cold oceanic",
+   "population": "about 14,000 (612)",
+   "note": "The port at the mouth of the Sall; its masters change in 608.",
+   "status": "canon",
+   "aliases": [
+    "Calder Free Port"
+   ],
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "kingdom-of-tolle",
+   "name": "Kingdom of Tolle",
+   "kind": "state",
+   "rank": "Kingdom",
+   "continent": "westmarch",
+   "founded": "1 Thaw 500",
+   "terrain": [
+    "wetlands",
+    "moors",
+    "hills"
+   ],
+   "climate": "cold oceanic",
+   "status": "canon",
+   "aliases": [],
+   "source": "Book 1, appendix",
+   "note": "The old kingdom of the Weir folk's heirs; its last king died without a son.",
+   "ended": "1 Thaw 548"
+  }
+ ],
+ "facts": [
+  {
+   "id": "f-seal-1",
+   "entity": "house-morrow",
+   "attribute": "seal",
+   "value": "green",
+   "from": null,
+   "until": "1 Thaw 590",
+   "status": "canon",
+   "source": "Book 1, ch. 1"
+  },
+  {
+   "id": "f-seal-2",
+   "entity": "house-morrow",
+   "attribute": "seal",
+   "value": "grey",
+   "from": "1 Thaw 590",
+   "until": null,
+   "status": "canon",
+   "source": "Book 1, ch. 1 (after the Reckoning)"
+  },
+  {
+   "id": "f-eyes-teodor",
+   "entity": "teodor-morrow",
+   "attribute": "eyes",
+   "value": "grey",
+   "from": null,
+   "until": null,
+   "status": "canon",
+   "source": "Book 1, ch. 1"
+  },
+  {
+   "id": "f-scar-teodor",
+   "entity": "teodor-morrow",
+   "attribute": "scar",
+   "value": "left hand",
+   "from": "12 Falling 603",
+   "until": null,
+   "status": "canon",
+   "source": "Book 1, ch. 2"
+  },
+  {
+   "id": "f-rule-calder-1",
+   "entity": "port-calder",
+   "attribute": "ruledBy",
+   "value": "free-council",
+   "from": null,
+   "until": "1 Harvest 608",
+   "status": "canon",
+   "source": "Book 1, ch. 2"
+  },
+  {
+   "id": "f-rule-calder-2",
+   "entity": "port-calder",
+   "attribute": "ruledBy",
+   "value": "calder-guild",
+   "from": "1 Harvest 608",
+   "until": null,
+   "status": "canon",
+   "source": "Book 2, ch. 6"
+  },
+  {
+   "id": "f-loc-teodor-1",
+   "entity": "teodor-morrow",
+   "attribute": "location",
+   "value": "heron-hall",
+   "from": "3 Sowing 584",
+   "until": "2 Frost 611",
+   "status": "canon",
+   "firm": false,
+   "source": "Book 1"
+  },
+  {
+   "id": "f-loc-teodor-2",
+   "entity": "teodor-morrow",
+   "attribute": "location",
+   "value": "hallowmere",
+   "from": "11 Frost 611",
+   "until": null,
+   "status": "canon",
+   "firm": true,
+   "source": "Book 2, ch. 5: with the Company, does not leave"
+  },
+  {
+   "id": "f-loc-ilvane",
+   "entity": "ilvane-morrow",
+   "attribute": "location",
+   "value": "heron-hall",
+   "from": "10 Thaw 588",
+   "until": null,
+   "status": "canon",
+   "firm": false,
+   "source": "Book 1"
+  },
+  {
+   "id": "f-heir",
+   "entity": "teodor-morrow",
+   "attribute": "title",
+   "value": "Heir of House Morrow",
+   "from": "4 Bloom 601",
+   "until": null,
+   "status": "canon",
+   "source": "Book 1, ch. 1"
+  },
+  {
+   "id": "f-sworn",
+   "entity": "teodor-morrow",
+   "attribute": "swornTo",
+   "value": "captain-rhess",
+   "from": "2 Frost 611",
+   "until": null,
+   "status": "draft",
+   "source": "Notes, 3 Dec"
+  },
+  {
+   "id": "f-rhess-age",
+   "entity": "captain-rhess",
+   "attribute": "note",
+   "value": "about forty in 611",
+   "from": null,
+   "until": null,
+   "status": "draft",
+   "source": "Notes"
+  },
+  {
+   "id": "f-marriage-teodor",
+   "entity": "teodor-morrow",
+   "attribute": "spouse",
+   "value": "lysa-corwen",
+   "from": "20 Highsun 608",
+   "until": null,
+   "status": "canon",
+   "source": "Book 2, ch. 5"
+  },
+  {
+   "id": "f-betrothal",
+   "entity": "ilvane-morrow",
+   "attribute": "betrothed",
+   "value": "maelis-dask",
+   "from": "1 Rains 607",
+   "until": null,
+   "status": "decide",
+   "source": "Notes, 3 Dec"
+  },
+  {
+   "id": "f-rule-salt-march",
+   "entity": "salt-march",
+   "attribute": "ruledBy",
+   "value": "house-morrow",
+   "from": "1 Thaw 548",
+   "until": null,
+   "status": "canon",
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "f-rule-lands-of-dask",
+   "entity": "lands-of-dask",
+   "attribute": "ruledBy",
+   "value": "house-dask",
+   "from": "1 Thaw 560",
+   "until": null,
+   "status": "canon",
+   "source": "World setup, 0.15"
+  },
+  {
+   "id": "f-rule-calder-state-1",
+   "entity": "free-city-calder",
+   "attribute": "ruledBy",
+   "value": "free-council",
+   "from": "1 Thaw 520",
+   "until": "1 Harvest 608",
+   "status": "canon",
+   "source": "Book 1, ch. 2"
+  },
+  {
+   "id": "f-rule-calder-state-2",
+   "entity": "free-city-calder",
+   "attribute": "ruledBy",
+   "value": "calder-guild",
+   "from": "1 Harvest 608",
+   "until": null,
+   "status": "canon",
+   "source": "Book 2, ch. 6"
+  },
+  {
+   "id": "f-name-free-city-calder",
+   "entity": "free-city-calder",
+   "attribute": "formerName",
+   "value": "Calder Free Port",
+   "until": "1 Sowing 571",
+   "status": "canon",
+   "source": "Book 2, ch. 6"
+  }
+ ],
+ "events": [
+  {
+   "id": "e-reckoning",
+   "name": "The Reckoning",
+   "date": "1 Thaw 590",
+   "status": "canon",
+   "note": "End of the Salt War. House Morrow changes its seal from green to grey.",
+   "subjects": [
+    "salt-march",
+    "lands-of-dask"
+   ]
+  },
+  {
+   "id": "e-bren-drowns",
+   "name": "Bren Morrow drowns in the Sall",
+   "date": "3 Bloom 601",
+   "status": "canon",
+   "place": "river-sall"
+  },
+  {
+   "id": "e-teodor-heir",
+   "name": "Teodor named heir",
+   "date": "2 Bloom 601",
+   "status": "canon",
+   "causedBy": [
+    "e-bren-drowns"
+   ]
+  },
+  {
+   "id": "e-aldric-dies",
+   "name": "Aldric Morrow dies",
+   "date": "30 Embers 601",
+   "status": "canon",
+   "place": "heron-hall"
+  },
+  {
+   "id": "e-fire",
+   "name": "Fire at Dask Tower",
+   "date": "12 Falling 603",
+   "status": "canon",
+   "place": "dask-tower"
+  },
+  {
+   "id": "e-senna-dies",
+   "name": "Senna Dask dies",
+   "date": "9 Mists 606",
+   "status": "canon",
+   "place": "heron-hall"
+  },
+  {
+   "id": "e-guild",
+   "name": "Guild takes Port Calder",
+   "date": "1 Harvest 608",
+   "status": "canon",
+   "place": "port-calder"
+  },
+  {
+   "id": "e-edric-born",
+   "name": "Edric Morrow born",
+   "date": "5 Thaw 609",
+   "status": "canon",
+   "place": "heron-hall"
+  },
+  {
+   "id": "e-teodor-north",
+   "name": "Teodor rides north",
+   "date": "2 Frost 611",
+   "status": "canon",
+   "place": "heron-hall"
+  },
+  {
+   "id": "e-teodor-arrives",
+   "name": "Teodor reaches Hallowmere",
+   "date": "11 Frost 611",
+   "status": "canon",
+   "place": "hallowmere",
+   "causedBy": [
+    "e-teodor-north"
+   ]
+  },
+  {
+   "id": "e-split-kingdom-of-tolle",
+   "name": "The Kingdom of Tolle splits into the Salt March and the Lands of Dask",
+   "date": "1 Thaw 548",
+   "status": "canon",
+   "change": "split",
+   "subjects": [
+    "kingdom-of-tolle"
+   ],
+   "results": [
+    "salt-march",
+    "lands-of-dask"
+   ],
+   "note": "The last king of Tolle dies without a son; the Morrows take the coast, the Dasks the hills.",
+   "source": "Book 1, appendix",
+   "made": [
+    "r-kingdom-of-tolle-salt-march-succeededBy",
+    "r-kingdom-of-tolle-lands-of-dask-succeededBy"
+   ],
+   "was": {
+    "kingdom-of-tolle|ended": null,
+    "lands-of-dask|founded": "1 Thaw 560"
+   }
+  },
+  {
+   "id": "e-renamed-free-city-calder",
+   "name": "Calder Free Port becomes the Free City of Calder",
+   "date": "1 Sowing 571",
+   "status": "canon",
+   "change": "renamed",
+   "subjects": [
+    "free-city-calder"
+   ],
+   "newName": "Free City of Calder",
+   "note": "The charter that founds the Guild also gives the port its new name.",
+   "source": "Book 2, ch. 6",
+   "made": [
+    "f-name-free-city-calder"
+   ],
+   "was": {
+    "free-city-calder|name": "Calder Free Port",
+    "free-city-calder|aliases": []
+   }
+  }
+ ],
+ "onPurpose": [
+  {
+   "rule": "attribute",
+   "scene": "b2-c07-s2",
+   "entity": "house-morrow",
+   "attribute": "seal",
+   "note": "The green seal on the ledger is a forgery and the clue of Book 2. The Guardian should find it once; the author marks it as on purpose."
+  }
+ ],
+ "books": [
+  {
+   "number": 1,
+   "title": "The Salt Road"
+  },
+  {
+   "number": 2,
+   "title": "Ember Tide"
+  }
+ ],
+ "relations": [
+  {
+   "id": "r-morrow-dask-alliance",
+   "a": "house-morrow",
+   "b": "house-dask",
+   "kind": "alliance",
+   "from": "1 Thaw 586",
+   "until": "9 Mists 606",
+   "status": "canon",
+   "note": "Sealed by Aldric's marriage to Senna Dask.",
+   "source": "Book 1, ch. 1"
+  },
+  {
+   "id": "r-morrow-dask-tension",
+   "a": "house-morrow",
+   "b": "house-dask",
+   "kind": "tension",
+   "from": "9 Mists 606",
+   "until": null,
+   "status": "canon",
+   "note": "After Senna's death the Dasks blame Heron Hall.",
+   "source": "Book 1, ch. 3"
+  },
+  {
+   "id": "r-guild-council-war",
+   "a": "calder-guild",
+   "b": "free-council",
+   "kind": "war",
+   "from": "1 Frost 607",
+   "until": "1 Harvest 608",
+   "status": "canon",
+   "note": "The Guild takes Port Calder from the Council.",
+   "source": "Book 2, ch. 6"
+  },
+  {
+   "id": "r-guild-morrow-peace",
+   "a": "calder-guild",
+   "b": "house-morrow",
+   "kind": "peace",
+   "from": "1 Harvest 608",
+   "until": null,
+   "status": "canon",
+   "source": "Book 2, ch. 6"
+  },
+  {
+   "id": "r-company-dask",
+   "a": "ashen-company",
+   "b": "house-dask",
+   "kind": "vassal",
+   "from": "1 Rains 598",
+   "until": null,
+   "status": "draft",
+   "note": "The Company takes Dask coin.",
+   "source": "Notes, 3 Dec"
+  },
+  {
+   "id": "r-vael-ilvane",
+   "a": "orrin-vael",
+   "b": "ilvane-morrow",
+   "kind": "mentor",
+   "from": "1 Thaw 600",
+   "until": null,
+   "status": "canon",
+   "source": "Book 1, ch. 4"
+  },
+  {
+   "id": "r-corin-teodor",
+   "a": "corin-dask",
+   "b": "teodor-morrow",
+   "kind": "rival",
+   "from": "9 Mists 606",
+   "until": null,
+   "status": "canon",
+   "source": "Book 2, ch. 2"
+  },
+  {
+   "id": "r-heron-hall-house-morrow-partOf",
+   "a": "heron-hall",
+   "b": "salt-march",
+   "kind": "partOf",
+   "from": null,
+   "until": null,
+   "status": "canon",
+   "source": "Book 1, ch. 1",
+   "note": "Seat of the house."
+  },
+  {
+   "id": "r-saltmarch-house-morrow-partOf",
+   "a": "saltmarch",
+   "b": "salt-march",
+   "kind": "partOf",
+   "from": null,
+   "until": null,
+   "status": "canon",
+   "source": "Book 1, ch. 1"
+  },
+  {
+   "id": "r-grey-reach-house-morrow-partOf",
+   "a": "grey-reach",
+   "b": "salt-march",
+   "kind": "partOf",
+   "from": null,
+   "until": null,
+   "status": "canon",
+   "source": "Book 1, ch. 4"
+  },
+  {
+   "id": "r-dask-tower-house-dask-partOf",
+   "a": "dask-tower",
+   "b": "lands-of-dask",
+   "kind": "partOf",
+   "from": null,
+   "until": null,
+   "status": "canon",
+   "source": "Book 1, ch. 3",
+   "note": "Seat of the house."
+  },
+  {
+   "id": "r-corin-ilvane-lovers",
+   "a": "corin-dask",
+   "b": "ilvane-morrow",
+   "kind": "lover",
+   "from": "3 Bloom 607",
+   "until": "1 Frost 609",
+   "status": "canon",
+   "secret": true,
+   "note": "Nobody at Heron Hall knows; Teodor must not.",
+   "source": "Book 2, notes"
+  },
+  {
+   "id": "r-hesk-rhess-sworn",
+   "a": "hesk",
+   "b": "captain-rhess",
+   "kind": "sworn",
+   "from": "1 Thaw 595",
+   "status": "canon",
+   "note": "Sworn on the wreck of the Gull, both owe the other a life.",
+   "source": "Book 1, ch. 4"
+  },
+  {
+   "id": "r-bren-maelis-betrothed",
+   "a": "bren-morrow",
+   "b": "maelis-dask",
+   "kind": "betrothed",
+   "from": "2 Harvest 600",
+   "until": "3 Bloom 601",
+   "status": "canon",
+   "note": "Ended by Bren's death at the ford.",
+   "source": "Book 1, ch. 9"
+  },
+  {
+   "id": "r-kingdom-of-tolle-salt-march-succeededBy",
+   "a": "kingdom-of-tolle",
+   "b": "salt-march",
+   "kind": "succeededBy",
+   "from": "1 Thaw 548",
+   "status": "canon"
+  },
+  {
+   "id": "r-kingdom-of-tolle-lands-of-dask-succeededBy",
+   "a": "kingdom-of-tolle",
+   "b": "lands-of-dask",
+   "kind": "succeededBy",
+   "from": "1 Thaw 548",
+   "status": "canon"
+  }
+ ],
+ "maps": [
+  {
+   "canonical": 1,
+   "id": "saltmarch-map",
+   "locked": true,
+   "milesPerPixel": 0.12541,
+   "name": "The Saltmarch",
+   "origin": [
+    331.6,
+    2189.64
+   ],
+   "versions": [
+    {
+     "added": "2026-12-09T09:07:23Z",
+     "bytes": 1596176,
+     "file": "maps/saltmarch-map/v1-The Saltmarch.jpg",
+     "height": 3072,
+     "note": "First version",
+     "sha256": "5cdcc9a6b1f1c7664957523e8a383a34dc605f2fb8f3edda3b1946cba4c718a7",
+     "version": 1,
+     "width": 2048
+    }
+   ],
+   "layers": [
+    {
+     "id": "layer-borders",
+     "name": "Borders",
+     "color": "#D9A84E",
+     "visible": true,
+     "features": [
+      {
+       "id": "feature-morrow-lands",
+       "name": "Morrow lands",
+       "kind": "region",
+       "points": [
+        [
+         150,
+         1850
+        ],
+        [
+         1050,
+         1790
+        ],
+        [
+         1180,
+         2250
+        ],
+        [
+         720,
+         2440
+        ],
+        [
+         190,
+         2400
+        ]
+       ],
+       "entity": "salt-march",
+       "note": "Held from Heron Hall."
+      },
+      {
+       "id": "feature-dask-lands",
+       "name": "Dask lands",
+       "kind": "region",
+       "points": [
+        [
+         300,
+         2480
+        ],
+        [
+         1010,
+         2470
+        ],
+        [
+         1120,
+         2900
+        ],
+        [
+         360,
+         2960
+        ]
+       ],
+       "entity": "lands-of-dask"
+      },
+      {
+       "id": "feature-free-calder",
+       "name": "Free Council of Calder",
+       "kind": "region",
+       "points": [
+        [
+         1240,
+         1930
+        ],
+        [
+         1820,
+         1930
+        ],
+        [
+         1870,
+         2450
+        ],
+        [
+         1290,
+         2460
+        ]
+       ],
+       "until": "1 Harvest 608",
+       "entity": "free-council"
+      },
+      {
+       "id": "feature-guild-calder",
+       "name": "Calder Guild",
+       "kind": "region",
+       "points": [
+        [
+         1240,
+         1930
+        ],
+        [
+         1820,
+         1930
+        ],
+        [
+         1870,
+         2450
+        ],
+        [
+         1290,
+         2460
+        ]
+       ],
+       "from": "1 Harvest 608",
+       "entity": "calder-guild",
+       "note": "The Guild takes Port Calder."
+      }
+     ]
+    },
+    {
+     "id": "layer-roads",
+     "name": "Roads and ruins",
+     "color": "#3F8F8A",
+     "visible": true,
+     "features": [
+      {
+       "id": "feature-north-road",
+       "name": "North road",
+       "kind": "line",
+       "points": [
+        [
+         331.6,
+         2189.6
+        ],
+        [
+         889.8,
+         2030.2
+        ],
+        [
+         1368.2,
+         1711.2
+        ],
+        [
+         1487.8,
+         1312.5
+        ],
+        [
+         1511.7,
+         913.8
+        ],
+        [
+         1527.7,
+         499.2
+        ]
+       ],
+       "note": "Teodor rides it in Frost 611."
+      },
+      {
+       "id": "feature-dask-ruins",
+       "name": "Ruins of Dask Tower",
+       "kind": "label",
+       "points": [
+        [
+         690.6,
+         2688.2
+        ]
+       ],
+       "from": "12 Falling 603",
+       "note": "After the fire."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "borders": [
+  {
+   "id": "b-salt-march-lands-of-dask",
+   "a": "salt-march",
+   "b": "lands-of-dask",
+   "kind": "land",
+   "status": "canon",
+   "note": "the moor road"
+  },
+  {
+   "id": "b-salt-march-free-city-calder",
+   "a": "salt-march",
+   "b": "free-city-calder",
+   "kind": "river",
+   "status": "canon",
+   "note": "the River Sall"
+  },
+  {
+   "id": "b-salt-march-salt-sea",
+   "a": "salt-march",
+   "b": "salt-sea",
+   "kind": "coast",
+   "status": "canon"
+  },
+  {
+   "id": "b-free-city-calder-salt-sea",
+   "a": "free-city-calder",
+   "b": "salt-sea",
+   "kind": "coast",
+   "status": "canon"
+  }
+ ]
+}

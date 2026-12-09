@@ -1,29 +1,92 @@
 [
   {
-    "created": "2026-12-09T09:00:00Z",
-    "id": "sample-c1",
-    "location": 137,
-    "quote": "painted a grey heron standing in grey water",
-    "resolved": false,
+    "created": "2026-02-03T08:41:00Z",
+    "id": "c1",
+    "location": 3702,
+    "quote": "a sun that drowned",
+    "resolved": true,
     "scene": "b1-c01-s1",
-    "text": "Echo this image in the last chapter of Book 2."
+    "text": "Too on the nose this early? Keep it here, cut the echo in chapter 2."
   },
   {
-    "created": "2026-12-09T09:05:00Z",
-    "id": "sample-c2",
-    "location": 409,
-    "quote": "with two men and four horses",
+    "created": "2026-02-17T19:12:00Z",
+    "id": "c2",
+    "location": 46,
+    "quote": "testing each icy step",
+    "resolved": false,
+    "scene": "b1-c03-s1",
+    "text": "Ketil is dead by this point. Give the beat to the salt merchant's boy or cut it."
+  },
+  {
+    "created": "2026-03-09T21:05:00Z",
+    "id": "c3",
+    "location": 2871,
+    "quote": "living blood walking toward her",
+    "resolved": false,
+    "scene": "b1-c05-s3",
+    "text": "Check the dates: can Iru kneel here and stand at the Red Ford fifty days later?"
+  },
+  {
+    "created": "2026-05-22T07:30:00Z",
+    "id": "c4",
+    "location": 4239,
+    "quote": "nobody's wife",
+    "resolved": true,
+    "scene": "b2-c03-s2",
+    "text": "Good. Echo this in the parting scene of Book 3."
+  },
+  {
+    "created": "2026-06-04T10:18:00Z",
+    "id": "c5",
+    "location": 4821,
+    "quote": "not the cup the king drank from",
+    "resolved": true,
+    "scene": "b2-c04-s1",
+    "text": "Pay this off in Book 3, chapter 4 (the two cups)."
+  },
+  {
+    "created": "2026-07-11T22:47:00Z",
+    "id": "c6",
+    "location": 4221,
+    "quote": "the last cup of a wine",
     "resolved": false,
     "scene": "b2-c06-s1",
-    "text": "Is the Grey Reach passable in the week of the long dark? Ask the Guardian."
+    "text": "Ishara's age: 37 or 44? Decide and fix the Codex."
   },
   {
-    "created": "2026-12-09T09:10:00Z",
-    "id": "sample-c3",
-    "location": 172,
-    "quote": "the habit had outlived him by eleven years",
-    "resolved": true,
-    "scene": "b2-c07-s2",
-    "text": "Aldric died in 601; in Thaw 612 that is eleven years. Checked."
+    "created": "2026-08-02T06:55:00Z",
+    "id": "c7",
+    "location": 4036,
+    "quote": "a gold edge",
+    "resolved": false,
+    "scene": "b2-c08-s1",
+    "text": "From here on his eyes are amber. Search Book 3 for grey."
+  },
+  {
+    "created": "2026-10-14T20:20:00Z",
+    "id": "c8",
+    "location": 3090,
+    "quote": "wanting has nothing to do with it",
+    "resolved": false,
+    "scene": "b3-c03-s2",
+    "text": "The date of this scene is wrong, he cannot reach the howes in five days."
+  },
+  {
+    "created": "2026-11-19T09:02:00Z",
+    "id": "c9",
+    "location": 8,
+    "quote": "ordered the black burned",
+    "resolved": false,
+    "scene": "b3-c06-s3",
+    "text": "Then fix the banner at Trucestone."
+  },
+  {
+    "created": "2026-12-01T23:10:00Z",
+    "id": "c10",
+    "location": 3549,
+    "quote": "the sea came back",
+    "resolved": false,
+    "scene": "b3-c08-s3",
+    "text": "Ending still open. Three versions in the Codex under The last choice."
   }
 ]

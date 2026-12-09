@@ -273,7 +273,7 @@ struct SceneInspector: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Scene").font(.headline).foregroundStyle(LW.text)
                         field("World date") {
-                            TextField("14 Thaw 612", text: Binding(get: { scene.date ?? "" }, set: { model.updateMeta("date", $0.isEmpty ? nil : $0, scene: scene.id) }))
+                            TextField("12 Bloodbloom 1009", text: Binding(get: { scene.date ?? "" }, set: { model.updateMeta("date", $0.isEmpty ? nil : $0, scene: scene.id) }))
                             if let d = scene.date, model.calendar.day(d) == nil {
                                 Text("Write it as day, month, year: 14 \(model.calendar.months.first ?? "Month") 612").font(.caption2).foregroundStyle(LW.danger)
                             }

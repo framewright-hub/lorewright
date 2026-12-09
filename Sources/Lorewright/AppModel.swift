@@ -148,10 +148,15 @@ final class AppModel: ObservableObject {
         return nil
     }
 
+    /// The sample world in the app bundle, and the folder its copy gets in ~/Documents/Lorewright. A copy of an
+    /// earlier sample under another name (The Saltmarch Cycle) is the writer's own and is left alone.
+    static let sampleName = "Blood Legacy"
+    static let sampleFolder = "\(sampleName).lorewright"
+
     /// Copies the sample world into ~/Documents/Lorewright the first time, then opens the copy.
     func openSample(fresh: Bool = false) {
         guard let src = Self.sampleSource else { message = "The sample world is missing from this build."; return }
-        let dst = Self.worldsFolder.appendingPathComponent("The Saltmarch Cycle.lorewright", isDirectory: true)
+        let dst = Self.worldsFolder.appendingPathComponent(Self.sampleFolder, isDirectory: true)
         let fm = FileManager.default
         if fresh, fm.fileExists(atPath: dst.path) {
             // the writer may have edited the sample: it goes to the Trash, where it can be put back
@@ -160,16 +165,18 @@ final class AppModel: ObservableObject {
         if !fm.fileExists(atPath: dst.path) {
             do { try fm.copyItem(at: src, to: dst) } catch { message = "Could not copy the sample world: \(error.localizedDescription)"; return }
         } else {
-            // A sample copied by an older version gains what newer versions added (only keys it does not have yet).
+            // A sample copied by an older version gains what newer versions added: only top-level keys it does not
+            // have yet (relations, borders, tour…), so nothing the writer changed is overwritten.
             let a = ProjectStore(url: dst), b = ProjectStore(url: src)
             if var mine = try? a.loadWorld(), let theirs = try? b.loadWorld() {
                 var changed = false
-                for k in ["relations"] where mine.raw[k] == nil && theirs.raw[k] != nil { mine.raw[k] = theirs.raw[k]; changed = true }
-                // The map came in 0.7.1: copy its files along with the entry.
-                if mine.maps.isEmpty, !theirs.maps.isEmpty, (try? fm.copyItem(at: src.appendingPathComponent("maps"), to: dst.appendingPathComponent("maps"))) != nil {
+                for (k, v) in theirs.raw where k != "maps" && mine.raw[k] == nil { mine.raw[k] = v; changed = true }
+                // Maps come with their files, and only into a copy that has none.
+                if mine.maps.isEmpty, !theirs.maps.isEmpty, !fm.fileExists(atPath: dst.appendingPathComponent("maps").path),
+                   (try? fm.copyItem(at: src.appendingPathComponent("maps"), to: dst.appendingPathComponent("maps"))) != nil {
                     mine.maps = theirs.maps; changed = true
                 }
-                // Comments came in 0.7.0 with the workshop; the sample shows three.
+                // Comments: the sample's, unless the copy has its own.
                 let c = dst.appendingPathComponent("comments.json")
                 if !fm.fileExists(atPath: c.path) { try? fm.copyItem(at: src.appendingPathComponent("comments.json"), to: c) }
                 if changed { try? a.save(world: mine) }

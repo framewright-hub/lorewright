@@ -4,51 +4,385 @@ import LorewrightCore
 import CoreGraphics
 import ImageIO
 
-// Runs the Guardian on a world folder and, if key.json is there, compares with the answer key.
-// Usage: lw-check <world folder> [--quiet]   Exit 0 when every rule error is found and no trap is sprung.
+// Checks a world folder and runs the self-tests of the app's features.
+//
+//   lw-check [--self-test]            self-tests only, on the frozen fixture Fixtures/saltmarch-world
+//   lw-check <world folder> [options] the world check, then the self-tests (leave them out with --no-self-test)
+//
+// The world check works on any world: Guardian against <world>/key.json (rules found, on purpose marked, no trap
+// sprung, nothing unexpected), every scene finding anchored in its text, and world integrity (ids, references,
+// dates, maps, comments). The self-tests are bound to The Saltmarch Cycle and always read the fixture, found from
+// the current folder or from the folder of the lw-check binary upwards.
+// Options: --quiet (no list of findings), --verbose, --no-self-test, --self-test, --ai <provider[:model]> [--ai-dump],
+//          --report-out <file>, --book-out <folder>, --publish-out <folder> (these three write the given world).
+// Exit 0 when everything that ran passed, 1 when something failed, 2 on a usage error.
 
-let args = CommandLine.arguments.dropFirst()
-guard let path = args.first(where: { !$0.hasPrefix("--") }) else {
-    print("usage: lw-check <world folder> [--quiet]"); exit(2)
+let argv = Array(CommandLine.arguments.dropFirst())
+let valued: Set<String> = ["--ai", "--report-out", "--book-out", "--publish-out"]
+let switches: Set<String> = ["--quiet", "--verbose", "--self-test", "--no-self-test", "--ai-dump"]
+func usage(_ why: String) -> Never {
+    print("lw-check: \(why)\nusage: lw-check [--self-test]\n       lw-check <world folder> [--quiet] [--verbose] [--no-self-test] [--ai <provider[:model]> [--ai-dump]] [--report-out <file>] [--book-out <folder>] [--publish-out <folder>]")
+    exit(2)
 }
-let quiet = args.contains("--quiet")
-let store = ProjectStore(url: URL(fileURLWithPath: path))
-let world = try store.loadWorld()
-let scenes = try store.loadScenes()
-let t0 = Date()
-let issues = Guardian.run(world: world, scenes: scenes)
-let ms = Date().timeIntervalSince(t0) * 1000
+func opt(_ k: String) -> String? { argv.firstIndex(of: k).flatMap { $0 + 1 < argv.count ? argv[$0 + 1] : nil } }
+var positional: [String] = []
+do {
+    var i = 0
+    while i < argv.count {
+        let a = argv[i]
+        if valued.contains(a) { if i + 1 >= argv.count { usage("\(a) needs a value") }; i += 2; continue }
+        if a.hasPrefix("--") { if !switches.contains(a) { usage("unknown option \(a)") }; i += 1; continue }
+        positional.append(a); i += 1
+    }
+}
+if positional.count > 1 { usage("one world folder at a time, got \(positional.joined(separator: ", "))") }
+let target = positional.first
+let quiet = argv.contains("--quiet"), verbose = argv.contains("--verbose")
+let runSelfTest = target == nil || !argv.contains("--no-self-test")
+if target == nil, argv.contains("--no-self-test") { usage("--no-self-test needs a world folder") }
+if target == nil, let o = ["--ai", "--report-out", "--book-out", "--publish-out"].first(where: { argv.contains($0) }) { usage("\(o) needs a world folder") }
 
-let words = scenes.reduce(0) { $0 + $1.wordCount }
-print("World: \(world.entities.count) entries, \(world.facts.count) facts, \(world.events.count) events; manuscript \(scenes.count) scenes, \(words) words.")
-print("Guardian: \(issues.count) issues in \(String(format: "%.1f", ms)) ms.")
+// The package root: the first of the current folder and the binary's folders upwards that holds the fixture.
+let fixtureName = "Fixtures/saltmarch-world"
+let root: URL? = {
+    var c = [URL(fileURLWithPath: FileManager.default.currentDirectoryPath)]
+    if var u = Bundle.main.executableURL?.resolvingSymlinksInPath().deletingLastPathComponent() {
+        while u.path != "/" { c.append(u); u = u.deletingLastPathComponent() }
+    }
+    return c.first { FileManager.default.fileExists(atPath: $0.appendingPathComponent(fixtureName).appendingPathComponent("world.json").path) }
+}()
 
-var ok = true
-let keyURL = store.url.appendingPathComponent("key.json")
-if let data = try? Data(contentsOf: keyURL), let key = try? JSONDecoder().decode([String: JSONValue].self, from: data) {
+/// Guardian findings against <world>/key.json; nil when the folder has no key. Match key: rule, scene, entity.
+func compareKey(_ url: URL, _ issues: [Issue], list: Bool) -> Bool? {
+    let keyURL = url.appendingPathComponent("key.json")
+    guard FileManager.default.fileExists(atPath: keyURL.path) else { return nil }
+    guard let data = try? Data(contentsOf: keyURL), let key = try? JSONDecoder().decode([String: JSONValue].self, from: data) else {
+        print("key.json: UNREADABLE (not a JSON object)"); return false
+    }
     func k(_ r: Record) -> String { "\(r["rule"] ?? "")|\(r["scene"] ?? "")|\(r["entity"] ?? "")" }
     func k(_ i: Issue) -> String { "\(i.rule)|\(i.scene ?? "")|\(i.entity)" }
     func recs(_ n: String) -> [Record] { (key[n]?.array ?? []).compactMap { $0.object.map(Record.init) } }
+    func where_(_ r: Record) -> String { "[\(r["rule"] ?? "?")] \(r["scene"] ?? "data") \(r["entity"].map { $0.isEmpty ? "(scene date)" : $0 } ?? "?")" }
     let found = Dictionary(issues.map { (k($0), $0) }, uniquingKeysWith: { a, _ in a })
     let expected = recs("rules"), purpose = recs("onPurpose"), traps = recs("traps")
-    let miss = expected.filter { found[k($0)] == nil }.map(\.id)
+    let miss = expected.filter { found[k($0)] == nil }
     let phit = purpose.filter { found[k($0)]?.onPurpose == true }
-    let sprung = traps.filter { found[k($0)] != nil }.map(\.id)
+    let sprung = traps.filter { found[k($0)] != nil }
     let known = Set(expected.map(k) + purpose.map(k))
     let extra = issues.filter { !known.contains(k($0)) }
-    print("Rule errors found: \(expected.count - miss.count)/\(expected.count)  missed: \(miss.isEmpty ? "none" : miss.joined(separator: ", "))")
+    print("Rule errors found: \(expected.count - miss.count)/\(expected.count)  missed: \(miss.isEmpty ? "none" : miss.map(\.id).joined(separator: ", "))")
     print("On purpose found and marked: \(phit.count)/\(purpose.count)")
-    print("Traps sprung: \(sprung.count)/\(traps.count) \(sprung.joined(separator: ", "))")
+    print("Traps sprung: \(sprung.count)/\(traps.count) \(sprung.map(\.id).joined(separator: ", "))")
     print("Unexpected reports (false alarms): \(extra.count)")
-    ok = miss.isEmpty && phit.count == purpose.count && sprung.isEmpty && extra.isEmpty
-    if !quiet { for x in extra { print("UNEXPECTED [\(x.rule)] \(x.scene ?? "data"): \(x.message)") } }
-}
-if !quiet {
-    print("")
-    for i in issues.sorted(by: { ($0.scene ?? "", $0.rule) < ($1.scene ?? "", $1.rule) }) {
-        print("[\(i.rule)] \(i.scene ?? "data"): \(i.message)\(i.onPurpose ? " (marked on purpose)" : "")\(i.quote.map { " «\($0)»" } ?? "")")
+    if list {
+        for r in miss { print("MISSED \(r.id) \(where_(r)): no such finding") }
+        for r in purpose where found[k(r)]?.onPurpose != true {
+            print("NOT MARKED \(r.id) \(where_(r)): \(found[k(r)] == nil ? "no such finding" : "found, but no onPurpose record in world.json matches it")")
+        }
+        for r in sprung { print("TRAP SPRUNG \(r.id) \(where_(r)): \(found[k(r)]?.message ?? "")") }
+        for x in extra { print("UNEXPECTED [\(x.rule)] \(x.scene ?? "data") \(x.entity.isEmpty ? "(scene date)" : x.entity): \(x.message)") }
     }
+    return miss.isEmpty && phit.count == purpose.count && sprung.isEmpty && extra.isEmpty
 }
+
+/// Guardian reports per scope: the whole manuscript holds every finding, chapters split them without loss,
+/// and every scene finding is anchored in its scene's text (a scene's own date outside the range needs no words).
+func reportCheck(_ world: World, _ scenes: [Scene], _ issues: [Issue]) -> (ok: Bool, markdown: String) {
+    let scopes = ReportScope.scopes(of: scenes)
+    let whole = GuardianReport(world: world, scenes: scenes, issues: issues, scope: .all)
+    let chapterSum = scopes.filter { $0.chapter != nil }.map { GuardianReport(world: world, scenes: scenes, issues: issues, scope: $0).open.count }.reduce(0, +)
+    let worldData = issues.filter { $0.scene == nil && !$0.onPurpose }.count
+    let md = whole.markdown(worldName: world.name, bookTitles: [:])
+    let bodies = Dictionary(scenes.map { ($0.id, $0.body) }, uniquingKeysWith: { a, _ in a })
+    var loose: [String] = []
+    for i in issues {
+        guard let sid = i.scene else { continue }
+        if let q = i.quote, bodies[sid]?.contains(q) == true { continue }
+        if i.rule == "range" && i.entity.isEmpty { continue }
+        let name = world.entity(i.entity)?.name ?? i.entity
+        loose.append(i.quote.map { "[\(i.rule)] \(sid) \(i.entity): «\($0)» is not in the scene text" }
+            ?? "[\(i.rule)] \(sid) \(i.entity): no quote, \(name) is never named in the scene text (or the name breaks across a line)")
+    }
+    let marked = !issues.contains { $0.onPurpose } || md.contains("Marked on purpose")
+    let ok = whole.open.count == issues.filter { !$0.onPurpose }.count && chapterSum + worldData == whole.open.count && marked && loose.isEmpty
+    print("Guardian report: \(ok ? "ok" : "WRONG") (\(scopes.count) scopes, \(whole.open.count) open in all, \(chapterSum) across chapters + \(worldData) world data; every scene finding anchored in its text: \(loose.isEmpty ? "yes" : "NO"))")
+    for l in loose { print("  NOT ANCHORED " + l) }
+    return (ok, md)
+}
+
+/// What any world must hold together: ids, references, dates, maps, comments. Every offender is printed.
+/// A broken reference that the Guardian already reports for the same entry, event or map (family, geography,
+/// history, maps: a planted error in the key) is listed as left to the Guardian and does not fail the check.
+func integrity(_ store: ProjectStore, _ world: World, _ scenes: [Scene], _ issues: [Issue]) -> Bool {
+    var bad: [String] = [], warn: [String] = [], covered: [String] = []
+    let reported = Set(issues.filter { $0.scene == nil }.map(\.entity))
+    func flag(_ msg: String, _ owners: [String?]) {
+        if owners.contains(where: { $0.map(reported.contains) ?? false }) { covered.append(msg) } else { bad.append(msg) }
+    }
+    let cal = world.calendar
+    func dupes(_ ids: [String]) -> [(String, Int)] { Dictionary(grouping: ids, by: { $0 }).filter { $0.value.count > 1 }.map { ($0.key, $0.value.count) }.sorted { $0.0 < $1.0 } }
+    func describe(_ e: Error) -> String {
+        func at(_ p: [CodingKey]) -> String { p.map { $0.intValue.map { "[\($0)]" } ?? ".\($0.stringValue)" }.joined() }
+        switch e as? DecodingError {
+        case .keyNotFound(let k, let c)?: return "missing key \(at(c.codingPath + [k]))"
+        case .typeMismatch(_, let c)?, .valueNotFound(_, let c)?, .dataCorrupted(let c)?:
+            let why = (c.underlyingError as NSError?)?.userInfo[NSDebugDescriptionErrorKey] as? String ?? c.debugDescription
+            return c.codingPath.isEmpty ? why : "\(at(c.codingPath)): \(why)"
+        default: return "\(e)"
+        }
+    }
+    let ents = Dictionary(world.entities.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+    let events = Set(world.events.map(\.id))
+    let sceneIDs = Set(scenes.map(\.id))
+    let borders = Geography.allBorders(world)
+    let rawMaps = world.raw["maps"]?.array ?? []
+    let maps = world.maps
+    func need(_ id: String?, _ what: String, kinds: Set<String> = [], owner: String? = nil) {
+        guard let id, !id.isEmpty else { return }
+        guard let e = ents[id] else { flag("\(what): \(id) is not an entry", [owner, id]); return }
+        if !kinds.isEmpty, !kinds.contains(e.kind) { flag("\(what): \(id) is a \(e.kind), not a \(kinds.sorted().joined(separator: " or "))", [owner, id]) }
+    }
+    func statusOK(_ r: Record, _ what: String) {
+        if let s = r["status"], !["canon", "draft", "decide"].contains(s) { bad.append("\(what): status \"\(s)\" (canon, draft or decide)") }
+    }
+    // entries
+    for e in world.entities where e.id.isEmpty { bad.append("an entry without an id (\(e.name))") }
+    for (d, n) in dupes(world.entities.map(\.id)) { bad.append("entry id \(d) is used \(n) times") }
+    for e in world.entities {
+        let w = "entry \(e.id)"
+        if e.id.contains(",") { bad.append("\(w): a comma in the id breaks the present list of scenes") }
+        if e.kind.isEmpty { bad.append("\(w): no kind") }
+        statusOK(e, w)
+        for p in e.list("parents") { need(p, "\(w) parents", kinds: ["person"], owner: e.id) }
+        if !e.list("parents").isEmpty, e.kind != "person" { bad.append("\(w): parents on a \(e.kind)") }
+        need(e["family"], "\(w) family", owner: e.id); need(e["continent"], "\(w) continent", kinds: ["continent"], owner: e.id)
+        need(e["capital"], "\(w) capital", kinds: ["place"], owner: e.id); need(e["seat"], "\(w) seat", owner: e.id)
+        if let s = e["sex"], !["M", "F"].contains(s) { warn.append("\(w): sex \"\(s)\" is read only as M or F") }
+        if e.raw["coords"] != nil, world.coords(e.id) == nil { bad.append("\(w): coords must be two numbers [x, y]") }
+        if (e["note"] ?? "").contains("http://") || (e["note"] ?? "").contains("https://") { bad.append("\(w): a web link in the note (the static wiki must not link out)") }
+    }
+    let persons = world.entities.filter { $0.kind == "person" }
+    for (n, _) in dupes(persons.map(\.name)) {
+        bad.append("two or more persons named \(n) (\(persons.filter { $0.name == n }.map(\.id).joined(separator: ", "))): GEDCOM matches people by name")
+    }
+    // facts, relations, borders, events
+    let factIDs = world.facts.map(\.id), relations = world.relations
+    for (d, n) in dupes(factIDs) { bad.append("fact id \(d) is used \(n) times") }
+    for f in world.facts {
+        let w = "fact \(f.id.isEmpty ? "(no id)" : f.id)"
+        need(f["entity"], "\(w) entity", owner: f.id); if (f["entity"] ?? "").isEmpty { bad.append("\(w): no entity") }
+        if (f["attribute"] ?? "").isEmpty { bad.append("\(w): no attribute") }
+        statusOK(f, w)
+        if ["location", "ruledBy", "spouse"].contains(f["attribute"] ?? "") { need(f["value"], "\(w) \(f["attribute"]!)", owner: f["entity"]) }
+        if let v = f.raw["firm"], v.bool == nil { bad.append("\(w): firm must be true or false, not \(v)") }
+    }
+    for (d, n) in dupes(relations.map(\.id)) { bad.append("relation id \(d) is used \(n) times") }
+    for r in relations {
+        let w = "relation \(r.id.isEmpty ? "(no id)" : r.id)"
+        need(r["a"], "\(w) a", owner: r["b"]); need(r["b"], "\(w) b", owner: r["a"]); statusOK(r, w)
+        if (r["a"] ?? "").isEmpty || (r["b"] ?? "").isEmpty || (r["kind"] ?? "").isEmpty { bad.append("\(w): a, b and kind are needed") }
+    }
+    for (d, n) in dupes(borders.map(\.id)) { bad.append("border id \(d) is used \(n) times") }
+    for b in borders {
+        let w = "border \(b.id.isEmpty ? "(no id)" : b.id)"
+        need(b["a"], "\(w) a", owner: b["b"]); need(b["b"], "\(w) b", owner: b["a"]); statusOK(b, w)
+        if !["land", "river", "mountains", "coast", "sea"].contains(b["kind"] ?? "") { bad.append("\(w): kind \"\(b["kind"] ?? "")\" (land, river, mountains, coast or sea)") }
+    }
+    let written = Set(factIDs + relations.map(\.id) + borders.map(\.id))
+    for (d, n) in dupes(world.events.map(\.id)) { bad.append("event id \(d) is used \(n) times") }
+    for e in world.events {
+        let w = "event \(e.id.isEmpty ? "(no id)" : e.id)"
+        statusOK(e, w)
+        need(e["place"], "\(w) place", owner: e.id); need(e["by"], "\(w) by", owner: e.id)
+        for s in e.list("subjects") { need(s, "\(w) subjects", owner: e.id) }
+        for s in e.list("results") { need(s, "\(w) results", owner: e.id) }
+        for c in e.list("causedBy") where !events.contains(c) { bad.append("\(w) causedBy: \(c) is not an event") }
+        for m in e.list("made") where !written.contains(m) { bad.append("\(w) made: \(m) is not a fact, relation or border") }
+    }
+    for p in world.onPurpose {
+        let w = "onPurpose \(p["rule"] ?? "?")|\(p["scene"] ?? "")|\(p["entity"] ?? "")"
+        if let s = p["scene"], !s.isEmpty, !sceneIDs.contains(s) { bad.append("\(w): scene \(s) does not exist") }
+        if let e = p["entity"], !e.isEmpty, ents[e] == nil, !events.contains(e), !maps.contains(where: { $0.id == e }) { bad.append("\(w): \(e) is not an entry, event or map") }
+    }
+    // dates: every date the app reads must be readable in the world's calendar
+    let unread = CalendarChange.plan(world: world, scenes: [], to: WorldCalendar.preset(.real)).filter { $0.new == nil }
+    for u in unread { bad.append("\(u.group) \(u.owner) \(u.key): \"\(u.old)\" is not a date in \(cal.name)") }
+    // maps: one map that does not decode empties the whole list in the app
+    if maps.count != rawMaps.count {
+        for (i, m) in rawMaps.enumerated() {
+            do { _ = try JSONDecoder().decode(AtlasMap.self, from: JSONEncoder().encode(m)) }
+            catch { bad.append("map #\(i + 1) \(m.object?["id"]?.string ?? "(no id)") does not decode, so the app shows no maps at all: \(describe(error))") }
+        }
+    }
+    let mapIDs = Set(maps.map(\.id))
+    for (d, n) in dupes(maps.map(\.id)) { bad.append("map id \(d) is used \(n) times") }
+    for (p, n) in dupes(maps.compactMap(\.place)) { flag("\(n) maps for the place \(p) (one map per place)", [p] + maps.filter { $0.place == p }.map(\.id)) }
+    for m in maps {
+        let w = "map \(m.id)"
+        need(m.place, "\(w) place", kinds: ["continent", "state", "place"], owner: m.id)
+        if let p = m.parent, !mapIDs.contains(p) { flag("\(w) parent: \(p) is not a map", [m.id, p]) }
+        if m.parent != nil, (m.rect?.count ?? 0) != 3 { bad.append("\(w): a parent needs rect [x, y, width]") }
+        if m.versions.isEmpty { bad.append("\(w): no versions") }
+        if !m.versions.isEmpty, !m.versions.contains(where: { $0.version == m.canonical }) { warn.append("\(w): canonical \(m.canonical) is not one of its versions") }
+        for v in m.versions {
+            switch Atlas.check(v, world: store.url) {
+            case .missing: bad.append("\(w) v\(v.version): file \(v.file) is missing")
+            case .changed(let sha): bad.append("\(w) v\(v.version): sha256 of \(v.file) is \(sha), not \(v.sha256)")
+            case .unchanged: break
+            }
+            if v.width <= 0 || v.height <= 0 { bad.append("\(w) v\(v.version): width and height must be the image's size") }
+            if let f = v.from, cal.day(f) == nil && cal.range(f) == nil { bad.append("\(w) v\(v.version) from: \"\(f)\" is not a date") }
+        }
+        for l in m.layers ?? [] { for f in l.features {
+            if let e = f.entity { need(e, "\(w) layer \(l.id) feature \(f.id) entity", owner: m.id) }
+            for (k, d) in [("from", f.from), ("until", f.until)] { if let d, cal.day(d) == nil && cal.range(d) == nil { bad.append("\(w) layer \(l.id) feature \(f.id) \(k): \"\(d)\" is not a date") } }
+        } }
+    }
+    // scenes
+    for (d, n) in dupes(scenes.map(\.id)) { bad.append("scene id \(d) is used by \(n) files") }
+    var undated: [String] = [], placeless: [String] = []
+    for s in scenes {
+        let w = "scene \(s.id)"
+        if s.fileName != "\(s.id).md" { warn.append("\(w): file \(s.fileName), the convention is <id>.md") }
+        if let d = s.date { if cal.day(d) == nil { bad.append("\(w) date: \"\(d)\" is not a day in \(cal.name)") } } else { undated.append(s.id) }
+        if let p = s.place { need(p, "\(w) place") } else { placeless.append(s.id) }
+        need(s.pov, "\(w) pov", kinds: ["person"])
+        for p in s.present { need(p, "\(w) present") }
+        if Scene.parse(s.serialized(), fileName: s.fileName).serialized() != s.serialized() { bad.append("\(w): the Markdown does not read back the same (front matter)") }
+    }
+    if !undated.isEmpty { warn.append("scenes without a date, the Guardian skips them: \(undated.joined(separator: ", "))") }
+    if !placeless.isEmpty { warn.append("scenes without a place: \(placeless.joined(separator: ", "))") }
+    // comments: one bad record and the app shows none
+    var nComments = 0
+    let cURL = store.url.appendingPathComponent("comments.json")
+    if let d = try? Data(contentsOf: cURL) {
+        let dec = JSONDecoder(); dec.dateDecodingStrategy = .iso8601
+        do {
+            let cs = try dec.decode([SceneComment].self, from: d)
+            nComments = cs.count
+            for (id, n) in dupes(cs.map(\.id)) { bad.append("comment id \(id) is used \(n) times") }
+            for c in cs {
+                guard let s = scenes.first(where: { $0.id == c.scene }) else { bad.append("comment \(c.id): scene \(c.scene) does not exist"); continue }
+                if !s.body.contains(c.quote) { bad.append("comment \(c.id): «\(c.quote)» is not in \(c.scene)") }
+            }
+        } catch { bad.append("comments.json does not decode, so the app shows no comments: \(describe(error))") }
+    }
+    // the answer key points at scenes and entries that exist
+    if let d = try? Data(contentsOf: store.url.appendingPathComponent("key.json")), let key = try? JSONDecoder().decode([String: JSONValue].self, from: d) {
+        for part in ["rules", "onPurpose", "traps", "ai"] {
+            for r in (key[part]?.array ?? []).compactMap({ $0.object.map(Record.init) }) {
+                let w = "key.json \(part) \(r.id.isEmpty ? "(no id)" : r.id)"
+                if let s = r["scene"], !s.isEmpty, !sceneIDs.contains(s) { bad.append("\(w): scene \(s) does not exist") }
+                if part != "ai", let e = r["entity"], !e.isEmpty, ents[e] == nil, !events.contains(e), !mapIDs.contains(e), !issues.contains(where: { $0.entity == e }) {
+                    bad.append("\(w): \(e) is not an entry, event or map") }
+                if part != "ai", (r["rule"] ?? "").isEmpty { bad.append("\(w): no rule") }
+            }
+        }
+    }
+    let books = Set((world.raw["books"]?.array ?? []).compactMap { $0.object?["number"]?.number.map(Int.init) })
+    if !books.isEmpty { for b in Set(scenes.map(\.book)).subtracting(books).sorted() { warn.append("book \(b) has scenes but no entry in books") } }
+    print("World integrity: \(bad.isEmpty ? "ok" : "\(bad.count) PROBLEMS") (\(world.entities.count) entries, \(world.facts.count) facts, \(relations.count) relations, \(borders.count) borders, \(world.events.count) events, \(maps.count) of \(rawMaps.count) maps, \(scenes.count) scenes, \(nComments) comments; \(covered.count) left to the Guardian, \(warn.count) warnings)")
+    for b in bad { print("  PROBLEM " + b) }
+    for c in covered { print("  left to the Guardian " + c) }
+    for w in warn { print("  warning " + w) }
+    return bad.isEmpty
+}
+
+/// The world check for any folder: Guardian against the key, report anchoring, integrity, and the outputs asked for.
+func checkWorld(_ url: URL) -> Bool {
+    let store = ProjectStore(url: url)
+    guard FileManager.default.fileExists(atPath: store.worldURL.path) else { usage("\(url.path) has no world.json") }
+    let world: World, scenes: [Scene]
+    do { world = try store.loadWorld() } catch { print("World: CANNOT READ world.json: \(error)"); return false }
+    do { scenes = try store.loadScenes() } catch { print("World: CANNOT READ the manuscript: \(error)"); return false }
+    let t0 = Date()
+    let issues = Guardian.run(world: world, scenes: scenes)
+    let ms = Date().timeIntervalSince(t0) * 1000
+    let words = scenes.reduce(0) { $0 + $1.wordCount }
+    print("World: \(world.entities.count) entries, \(world.facts.count) facts, \(world.events.count) events; manuscript \(scenes.count) scenes, \(words) words.")
+    print("Guardian: \(issues.count) issues in \(String(format: "%.1f", ms)) ms.")
+    var ok = compareKey(url, issues, list: !quiet) ?? { print("No key.json: findings are listed, not compared."); return true }()
+    if !quiet {
+        print("")
+        for i in issues.sorted(by: { ($0.scene ?? "", $0.rule) < ($1.scene ?? "", $1.rule) }) {
+            print("[\(i.rule)] \(i.scene ?? "data"): \(i.message)\(i.onPurpose ? " (marked on purpose)" : "")\(i.quote.map { " «\($0)»" } ?? "")")
+        }
+        print("")
+    }
+    let report = reportCheck(world, scenes, issues)
+    ok = report.ok && ok
+    ok = integrity(store, world, scenes, issues) && ok
+    do {
+        if let f = opt("--report-out") { try report.markdown.write(toFile: f, atomically: true, encoding: .utf8) }
+        if let o = opt("--book-out") {
+            let dir = URL(fileURLWithPath: o, isDirectory: true)
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let b = Book.from(world: world, scenes: scenes, book: 1, author: "Lorewright Sample")
+            for f in PrintFormat.allCases { let r = try Workshop.pdf(b, format: f, to: dir.appendingPathComponent("book-\(f.rawValue).pdf")); print("  \(f.rawValue): \(r.pages) pages, chapters at \(r.chapterPages)") }
+            try Workshop.epub(b).write(to: dir.appendingPathComponent("book.epub"))
+        }
+        if let o = opt("--publish-out") {
+            let out = URL(fileURLWithPath: o, isDirectory: true), all = WorldView(world: world, scenes: scenes)
+            try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+            for f in StaticWiki.files(all) {
+                let u = out.appendingPathComponent("wiki").appendingPathComponent(f.path)
+                try FileManager.default.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try f.data.write(to: u)
+            }
+            _ = try Workshop.pdf(SeriesBible.book(all, author: "Test"), format: .trade, to: out.appendingPathComponent("bible.pdf"))
+            try GameExport.json(all).write(to: out.appendingPathComponent("world-game.json"))
+        }
+    } catch { print("Output: FAILED \(error)"); ok = false }
+    // Optional: run the AI questions from key.json against a real local model.
+    // lw-check <world> --ai ollama:llama3.2:3b   (or apple, or lmstudio:<model>)
+    if let a = opt("--ai") {
+        let spec = a.split(separator: ":", maxSplits: 1).map(String.init)
+        var s = AISettings(); s.enabled = true
+        s.provider = AIProvider(rawValue: spec[0]) ?? .ollama
+        if spec.count > 1 { s.model = spec[1] }
+        let keyData = (try? Data(contentsOf: url.appendingPathComponent("key.json"))) ?? Data()
+        let cases = ((try? JSONDecoder().decode(JSONValue.self, from: keyData))?.object?["ai"]?.array ?? []).compactMap(\.object)
+        if cases.isEmpty { print("AI: no \"ai\" cases in key.json") }
+        for c in cases {
+            guard let id = c["id"]?.string, let sid = c["scene"]?.string, let sc = scenes.first(where: { $0.id == sid }) else { continue }
+            let checks = AIContext.sentenceChecks(world: world, scene: sc, day: world.calendar.day(sc.date))
+            if argv.contains("--ai-dump") { print("--- \(id): \(checks.count) sentences"); continue }
+            let start = Date()
+            let sem = DispatchSemaphore(value: 0)
+            var out = ""
+            Task {
+                do {
+                    let flags = try await AIClient.checkScene(checks, settings: s, confidential: world.raw["confidential"]?.bool ?? false, world: world.name)
+                    out = flags.isEmpty ? "(nothing flagged)" : flags.map { "  * \($0.sentence.prefix(100))\n    -> \($0.reason.prefix(220))" }.joined(separator: "\n")
+                } catch { out = "ERROR \(error)" }
+                sem.signal()
+            }
+            sem.wait()
+            print("=== \(id) \(sid): \(checks.count) sentences, \(String(format: "%.0f", Date().timeIntervalSince(start))) s\nexpected: \(c["why"]?.string ?? "")\n\(out)\n")
+        }
+    }
+    return ok
+}
+
+var ok = true
+if let t = target { ok = checkWorld(URL(fileURLWithPath: t)) }
+if !runSelfTest { print(ok ? "\nlw-check: the world passed (self-tests left out)" : "\nlw-check: FAILED"); exit(ok ? 0 : 1) }
+
+// Self-tests: everything below reads the frozen Saltmarch fixture, never the world given on the command line.
+guard let root else {
+    print("Self-tests: FAILED, \(fixtureName) not found from \(FileManager.default.currentDirectoryPath) or the folder of lw-check (run from the package root)")
+    exit(1)
+}
+print("\nSelf-tests on \(fixtureName):")
+let path = root.appendingPathComponent(fixtureName).path
+let store = ProjectStore(url: URL(fileURLWithPath: path))
+let world = try store.loadWorld()
+let scenes = try store.loadScenes()
+let issues = Guardian.run(world: world, scenes: scenes)
+if compareKey(store.url, issues, list: true) != true { print("Fixture Guardian: WRONG against its key.json"); ok = false }
+ok = reportCheck(world, scenes, issues).ok && ok
+ok = integrity(store, world, scenes, issues) && ok
+
 // Backups self-test (MVP E2) on a temporary copy, never on the world itself.
 func backupSelftest() -> Bool {
     let fm = FileManager.default
@@ -91,7 +425,7 @@ func inboxSelftest() -> Bool {
     let notesURL = store.url.appendingPathComponent("notes-import.md")
     guard let notes = try? String(contentsOf: notesURL, encoding: .utf8) else { return true }
     let found = InboxReader.read(notes, source: "notes-import.md", world: world)
-    if !quiet { for f in found { print("  [\(f.kind.rawValue)] \(f.name) \(f.attribute ?? "") \(f.value ?? "") \(f.canonValue.map { "(canon \($0))" } ?? "")") } }
+    if verbose { for f in found { print("  [\(f.kind.rawValue)] \(f.name) \(f.attribute ?? "") \(f.value ?? "") \(f.canonValue.map { "(canon \($0))" } ?? "")") } }
     func has(_ k: Finding.Kind, _ test: (Finding) -> Bool) -> Bool { found.contains { $0.kind == k && test($0) } }
     let checks: [(String, Bool)] = [
         ("new person Old Mother Kett", has(.entry) { $0.name.contains("Kett") && $0.entityKind == "person" }),
@@ -117,7 +451,7 @@ func inboxSelftest() -> Bool {
 
     // C1: a scanned PDF (no text layer) in the test fixtures is read with OCR.
     var ocrOK = true
-    let scan = URL(fileURLWithPath: "Tests/Fixtures/scanned-notes.pdf")
+    let scan = root.appendingPathComponent("Tests/Fixtures/scanned-notes.pdf")
     if FileManager.default.fileExists(atPath: scan.path) {
         var pages = 0
         let t = InboxReader.pdfText(scan, ocrPages: &pages) ?? ""
@@ -136,7 +470,7 @@ let calOK = [0, 1, 40, std.daysPerYear * 612 + 75].allSatisfy { std.day(std.form
 // B7: months of different length, a week, approximate dates
 let greg = WorldCalendar(name: "G", era: "", months: ["January","February","March","April","May","June","July","August","September","October","November","December"],
                          monthLengths: [31,28,31,30,31,30,31,31,30,31,30,31], weekdays: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"])
-let saltCal = try! ProjectStore(url: URL(fileURLWithPath: CommandLine.arguments[1])).loadWorld().calendar
+let saltCal = world.calendar
 let b7 = [
     greg.daysPerYear == 365, greg.format(greg.day("1 March 2000")!) == "1 March 2000", greg.day("31 February 2000") == nil,
     greg.format(greg.day("31 December 1999")! + 1) == "1 January 2000",
@@ -153,7 +487,7 @@ ok = ok && !b7.contains(false)
 
 // B5: full text (FTS5) and search by meaning, both without the network
 do {
-    let st = ProjectStore(url: URL(fileURLWithPath: CommandLine.arguments[1]))
+    let st = store
     let w = try! st.loadWorld(), scs = try! st.loadScenes()
     let t0 = Date()
     let idx = SearchIndex(docs: SearchIndex.docs(scenes: scs, world: w))
@@ -167,7 +501,7 @@ do {
     let b5 = [idx.available, !reach.isEmpty, idx.docs[reach[0].doc].text.lowercased().contains("grey rea"),
               teo.count >= 3, SearchIndex.meaningAvailable, !mean.isEmpty]
     print("Search B5: \(b5.filter { $0 }.count)/\(b5.count) (FTS5 \(idx.docs.count) documents in \(Int(built)) ms; \"grey rea\" \(reach.count) hits; meaning \(mean.count) hits in \(Int(meanMs)) ms)")
-    if CommandLine.arguments.contains("--verbose") {
+    if verbose {
         print("  checks:", b5, "teo", teo.count)
         for r in idx.meaning("the mountain road is closed by snow", minScore: -1).prefix(8) { print("  meaning:", String(format: "%.2f", r.score), idx.docs[r.doc].ref, idx.docs[r.doc].text.prefix(80)) }
     }
@@ -176,7 +510,7 @@ do {
 
 // E1: the whole-project export is the world folder; opening the copy gives the same Codex and manuscript.
 do {
-    let src = URL(fileURLWithPath: CommandLine.arguments[1])
+    let src = store.url
     let dst = FileManager.default.temporaryDirectory.appendingPathComponent("lw-export-\(UUID().uuidString)")
     try! FileManager.default.copyItem(at: src, to: dst)
     defer { try? FileManager.default.trashItem(at: dst, resultingItemURL: nil) }
@@ -247,27 +581,6 @@ ok = ged.ok && treeOK && dipOK && ok
 let shop = Workshop.selftest(world: world, scenes: scenes)
 print("Workshop: \(shop.ok ? "ok" : "FAILED") (\(shop.detail))\(shop.failures.map { "; FAILED " + $0 }.joined())")
 ok = shop.ok && ok
-if let i = CommandLine.arguments.firstIndex(of: "--book-out"), i + 1 < CommandLine.arguments.count {
-    let dir = URL(fileURLWithPath: CommandLine.arguments[i + 1], isDirectory: true)
-    let b = Book.from(world: world, scenes: scenes, book: 1, author: "Lorewright Sample")
-    for f in PrintFormat.allCases { let r = try Workshop.pdf(b, format: f, to: dir.appendingPathComponent("book-\(f.rawValue).pdf")); print("  \(f.rawValue): \(r.pages) pages, chapters at \(r.chapterPages)") }
-    try Workshop.epub(b).write(to: dir.appendingPathComponent("book.epub"))
-}
-
-// Guardian reports per scope: the whole manuscript holds every finding, chapters split them without loss.
-let scopes = ReportScope.scopes(of: scenes)
-let whole = GuardianReport(world: world, scenes: scenes, issues: issues, scope: .all)
-let chapterSum = scopes.filter { $0.chapter != nil }.map { GuardianReport(world: world, scenes: scenes, issues: issues, scope: $0).open.count }.reduce(0, +)
-let worldData = issues.filter { $0.scene == nil && !$0.onPurpose }.count
-let md = whole.markdown(worldName: world.name, bookTitles: [:])
-let anchored = issues.filter { $0.scene != nil }.allSatisfy { i in i.quote.map { q in scenes.first { $0.id == i.scene }!.body.contains(q) } ?? false }
-let reportOK = whole.open.count == issues.filter { !$0.onPurpose }.count && chapterSum + worldData == whole.open.count
-    && md.contains("Marked on purpose") && anchored
-print("Guardian report: \(reportOK ? "ok" : "WRONG") (\(scopes.count) scopes, \(whole.open.count) open in all, \(chapterSum) across chapters + \(worldData) world data; every scene finding anchored in its text: \(anchored ? "yes" : "NO"))")
-ok = reportOK && ok
-if let i = CommandLine.arguments.firstIndex(of: "--report-out"), i + 1 < CommandLine.arguments.count {
-    try md.write(toFile: CommandLine.arguments[i + 1], atomically: true, encoding: .utf8)
-}
 
 // Mentions on a small corpus: «text|entity» marks what must be found; everything else must not be.
 let corpusEN = """
@@ -361,16 +674,6 @@ do {
     var cw = world; cw.raw["confidential"] = .bool(true)
     try cw.encoded().write(to: conf.appendingPathComponent("world.json"))
     do { _ = try WorldMCP(version: "test", worlds: { [conf] }).call("search_world", ["query": "Ilvane"]); fails.append("MCP read a confidential world") } catch {}
-    if let i = CommandLine.arguments.firstIndex(of: "--publish-out"), i + 1 < CommandLine.arguments.count {
-        let out = URL(fileURLWithPath: CommandLine.arguments[i + 1])
-        for f in wiki {
-            let u = out.appendingPathComponent("wiki").appendingPathComponent(f.path)
-            try? FileManager.default.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try f.data.write(to: u)
-        }
-        try FileManager.default.copyItem(at: tmp.appendingPathComponent("bible.pdf"), to: out.appendingPathComponent("bible.pdf"))
-        try GameExport.json(all).write(to: out.appendingPathComponent("world-game.json"))
-    }
     try? FileManager.default.removeItem(at: tmp)
     let pubOK = fails.isEmpty
     print("Publish: \(pubOK ? "ok" : "WRONG") (bible \(bibleAll.chapters.count) sections, \(pdf.pages) PDF pages, spoilers hidden before 600; wiki \(wiki.count) files; game JSON \(ents.count) entries; MCP 5 tools, bad input and confidential refused)" + fails.map { "; " + $0 }.joined())
@@ -435,7 +738,7 @@ do {
         if w2.maps.first?.layers?.first?.features.count != 2 || w2.maps.first?.versions.first?.from != "1 Thaw 600" { fails.append("round trip") } }
     // Azgaar: the fixture is drawn at half the size of the sample map, in the sample world's own scale
     var azText = "no fixture"
-    let az = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("Fixtures/azgaar/saltmarch-azgaar.json")
+    let az = root.appendingPathComponent("Fixtures/azgaar/saltmarch-azgaar.json")
     if let data = try? Data(contentsOf: az), let a = try? Azgaar.read(data) {
         let sample = world.maps.first
         let fresh = Azgaar.plan(a, image: CGSize(width: 2048, height: 3072), map: nil)
@@ -870,7 +1173,7 @@ do {
 
 // Moving in from other tools: three small exports, each read on its own.
 do {
-    let base = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("Fixtures/migration")
+    let base = root.appendingPathComponent("Fixtures/migration")
     var fails: [String] = []
     let wa = Migration.read(folder: base.appendingPathComponent("worldanvil"))
     let ka = Migration.read(folder: base.appendingPathComponent("kanka"))
@@ -892,32 +1195,5 @@ do {
     ok = migOK && ok
 }
 
-// Optional: run the AI questions from key.json against a real local model.
-// lw-check SampleWorld --ai ollama:llama3.2:3b   (or apple, or lmstudio:<model>)
-if let i = CommandLine.arguments.firstIndex(of: "--ai"), i + 1 < CommandLine.arguments.count {
-    let spec = CommandLine.arguments[i + 1].split(separator: ":", maxSplits: 1).map(String.init)
-    var s = AISettings(); s.enabled = true
-    s.provider = AIProvider(rawValue: spec[0]) ?? .ollama
-    if spec.count > 1 { s.model = spec[1] }
-    let keyData = try Data(contentsOf: URL(fileURLWithPath: path).appendingPathComponent("key.json"))
-    let cases = (try JSONDecoder().decode(JSONValue.self, from: keyData).object?["ai"]?.array ?? []).compactMap(\.object)
-    for c in cases {
-        guard let id = c["id"]?.string, let sid = c["scene"]?.string, let sc = scenes.first(where: { $0.id == sid }) else { continue }
-        let checks = AIContext.sentenceChecks(world: world, scene: sc, day: world.calendar.day(sc.date))
-        if CommandLine.arguments.contains("--ai-dump") { print("--- \(id): \(checks.count) sentences"); continue }
-        let start = Date()
-        let sem = DispatchSemaphore(value: 0)
-        var out = ""
-        Task {
-            do {
-                let flags = try await AIClient.checkScene(checks, settings: s, confidential: world.raw["confidential"]?.bool ?? false, world: world.name)
-                out = flags.isEmpty ? "(nothing flagged)" : flags.map { "  * \($0.sentence.prefix(100))\n    -> \($0.reason.prefix(220))" }.joined(separator: "\n")
-            } catch { out = "ERROR \(error)" }
-            sem.signal()
-        }
-        sem.wait()
-        print("=== \(id) \(sid): \(checks.count) sentences, \(String(format: "%.0f", Date().timeIntervalSince(start))) s\nexpected: \(c["why"]?.string ?? "")\n\(out)\n")
-    }
-}
-
+print(ok ? "\nlw-check: everything passed" : "\nlw-check: FAILED (see WRONG, FAILED, MISSED, UNEXPECTED and PROBLEM above)")
 exit(ok ? 0 : 1)

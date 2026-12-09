@@ -42,7 +42,7 @@ struct LorewrightApp: App {
                 Button("Open Sample World") { model.openSample() }
                 Button("Reset Sample World…") {
                     let a = NSAlert()
-                    a.messageText = "Reset The Saltmarch Cycle?"
+                    a.messageText = "Reset \(AppModel.sampleName)?"
                     a.informativeText = "Your copy of the sample world, with any changes you made to it, goes to the Trash, and a fresh copy opens."
                     a.addButton(withTitle: "Reset"); a.addButton(withTitle: "Cancel")
                     if a.runModal() == .alertFirstButtonReturn { model.openSample(fresh: true) }
@@ -151,7 +151,7 @@ struct RootView: View {
                 // Test: import a map into the open world (if it has none), give it a scale, open the Atlas.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                     if model.world.maps.isEmpty, let root = model.store?.url,
-                       var m = try? Atlas.importImage(URL(fileURLWithPath: png), world: root, into: nil, name: "The Saltmarch", note: "First version", newID: "saltmarch-map") {
+                       var m = try? Atlas.importImage(URL(fileURLWithPath: png), world: root, into: nil, name: model.world.name, note: "First version", newID: "world-map") {
                         let w = Double(m.current?.width ?? 1000), h = Double(m.current?.height ?? 1000)
                         m.milesPerPixel = 400 / w; m.origin = [w * 0.38, h * 0.78]
                         model.world.maps = [m]; model.saveWorld()
@@ -199,12 +199,15 @@ struct RootView: View {
                 }
             }
             if let st = arg("--ai-fake") {
-                // Test of the decision path without a model: one made-up finding on a real sentence of b2-c06-s1.
+                // Test of the decision path without a model: one made-up finding on the first sentence of a real scene
+                // (--scene, else the tour scene).
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                    let sentence = "He had come down through the Grey Reach in the week of the long dark, he said, with two men and four horses, and only the horses had complained."
-                    let item = FlagsResult.Item(scene: "b2-c06-s1", flag: AIClient.Flag(sentence: sentence, reason: "The Grey Reach is closed from 15 Frost to 30 Thaw, so nobody comes down through it in the week of the long dark.", entities: ["grey-reach", "teodor-morrow"]))
-                    if st == "sheet" { model.aiFlags = FlagsResult(scene: "Book 2, chapter 6", flags: [item], asked: 10, provider: "Test, no model") }
-                    else { model.decide(item, st); model.select(scene: "b2-c06-s1"); model.section = .manuscript }
+                    guard let sc = model.scenes.first(where: { $0.id == arg("--scene") }) ?? model.tourScene else { return }
+                    let para = sc.proseBody.components(separatedBy: "\n").first { !$0.trimmingCharacters(in: .whitespaces).isEmpty && !$0.hasPrefix("#") } ?? ""
+                    let sentence = para.range(of: ". ").map { String(para[..<$0.lowerBound]) + "." } ?? para
+                    let item = FlagsResult.Item(scene: sc.id, flag: AIClient.Flag(sentence: sentence, reason: "A made-up finding for the test: this sentence is said to go against the Codex.", entities: Array(sc.present.prefix(2))))
+                    if st == "sheet" { model.aiFlags = FlagsResult(scene: "Book \(sc.book), chapter \(sc.chapter)", flags: [item], asked: 10, provider: "Test, no model") }
+                    else { model.decide(item, st); model.select(scene: sc.id); model.section = .manuscript }
                 }
             }
             if let f = arg("--intent-test") {
@@ -213,16 +216,18 @@ struct RootView: View {
                     Task { @MainActor in
                         var out = ""
                         do {
-                            guard let e = model.world.entity("ilvane-morrow") else { throw IntentProblem.message("no Ilvane") }
-                            var look = LookUpEntryIntent(); look.entry = EntryEntity(e); look.date = "14 Thaw 612"
+                            // the tour's person and dates (world.json "tour", else found in the world)
+                            guard let id = model.tourPerson, let e = model.world.entity(id) else { throw IntentProblem.message("no person in this world") }
+                            var look = LookUpEntryIntent(); look.entry = EntryEntity(e); look.date = model.tourDate
                             out += "lookup: " + ((try await look.perform()).value ?? "") + "\n"
-                            var day = WorldOnDateIntent(); day.date = "1 Rains 602"
+                            var day = WorldOnDateIntent(); day.date = model.tourEarlyDate ?? model.tourDate ?? ""
                             out += "state: " + ((try await day.perform()).value ?? "") + "\n"
                             var note = AddEntryNoteIntent(); note.entry = EntryEntity(e); note.text = "Test note from Shortcuts"
                             out += "note: " + ((try await note.perform()).value ?? "") + "\n"
-                            out += "saved note: " + (model.world.entity("ilvane-morrow")?["note"] ?? "") + "\n"
-                            let found = try await EntryQuery().entities(matching: "heron")
-                            out += "query heron: " + found.map(\.name).joined(separator: ", ") + "\n"
+                            out += "saved note: " + (model.world.entity(id)?["note"] ?? "") + "\n"
+                            let q = String(e.name.split(separator: " ").first ?? "").lowercased()
+                            let found = try await EntryQuery().entities(matching: q)
+                            out += "query \(q): " + found.map(\.name).joined(separator: ", ") + "\n"
                         } catch { out += "error: \(error)\n" }
                         try? out.write(toFile: f, atomically: true, encoding: .utf8)
                     }
@@ -252,20 +257,24 @@ struct RootView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1) { model.conflict = model.proposals.first { $0.kind == .conflict } }
             }
             if let f = arg("--inbox-test") {
-                // End to end: accept, resolve both conflicts, write the state, undo the import, write it again.
+                // End to end: accept, resolve the conflicts (the first replaces canon from the tour date, the others
+                // go to To Decide), write the state, undo the import, write it again.
+                var watched: [(entity: String, attribute: String)] = []
                 func state(_ t: String) -> String {
                     let w = model.world
-                    let seal = w.facts.filter { $0["entity"] == "house-morrow" && $0["attribute"] == "seal" }.map { "\($0["value"] ?? "")[\($0["from"] ?? "-")..\($0["until"] ?? "-")]" }
-                    let share = w.facts.filter { $0["entity"] == "salt-tithe" }.map { "\($0["value"] ?? "") \($0.status) alt=\($0["alternative"] ?? "")" }
-                    return "\(t): entries=\(w.entities.count) facts=\(w.facts.count) kett=\(w.entities.contains { $0.name.contains("Kett") }) seal=\(seal) tithe=\(share) sworn=\(w.facts.first { $0.id == "f-sworn" }?["source"] ?? "") inbox=\(model.openProposals.count)\n"
+                    let facts = watched.map { c in "\(c.entity).\(c.attribute)=" + w.facts.filter { $0["entity"] == c.entity && $0["attribute"] == c.attribute }
+                        .map { "\($0["value"] ?? "") \($0.status)[\($0["from"] ?? "-")..\($0["until"] ?? "-")] alt=\($0["alternative"] ?? "")" }.joined(separator: "; ") }
+                    return "\(t): entries=\(w.entities.count) facts=\(w.facts.count) \(facts.joined(separator: " ")) inbox=\(model.openProposals.count)\n"
                 }
                 var out = state("before")
                 let report = arg("--report") ?? "/dev/null"
                 Importer.importNotes(model, url: URL(fileURLWithPath: f)) {
                 out += "found: " + model.proposals.map { "\($0.kind.rawValue):\($0.name)" }.joined(separator: ", ") + "\n"
+                let conflicts = model.proposals.filter { $0.kind == .conflict }
+                watched = conflicts.compactMap { p in p.entity.flatMap { e in p.attribute.map { (e, $0) } } }
                 for p in model.proposals where p.kind != .conflict { model.accept(p) }
-                for p in model.proposals where p.kind == .conflict {
-                    model.resolve(p, p.attribute == "seal" ? .replace(from: "1 Thaw 612") : .toDecide)
+                for (n, p) in conflicts.enumerated() {
+                    model.resolve(p, n == 0 ? .replace(from: model.tourDate ?? model.calendar.format(model.worldDay)) : .toDecide)
                 }
                 out += state("after")
                 if let b = model.importBatches.first { model.undoImport(b.id) }

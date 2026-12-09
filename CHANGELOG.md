@@ -2,6 +2,24 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.20.0 (2026-12-09)
+
+### Sample world: Blood Legacy
+- The sample world is now Blood Legacy, a sword and sorcery trilogy: three books in parts and chapters, 62 scenes, a thousand years of history and a calendar of its own, with 62 maps, from the whole world down to single places.
+- Two continents, a sea and two oceans, five living kingdoms and nine fallen ones, six houses with their lines back to the old realms, and 18 continuity mistakes left in for the Guardian to find.
+- It shows every part of the app with something in it: the Codex, families and factions, realms and borders over time, History, the Atlas, Cartographer and the Globe.
+- Its Guardian report has findings of every rule, in the books and in the world data: from someone on stage after their death to a border that outlives its realm, a date outside the world's range and a map that does not fit.
+- Open the Sample World copies it to ~/Documents/Lorewright/Blood Legacy.lorewright. A copy of The Saltmarch Cycle from an earlier version stays where it is, as your own world.
+- The tour follows the sample's own scenes, people and dates.
+
+### Large worlds
+- Timeline: the lanes of a large cast scroll, and they span the years of the scenes, so a long history no longer presses every scene into the right edge.
+- Factions: the matrix scrolls sideways when there are more houses and realms than fit the window.
+
+### For developers
+- `lw-check <world folder>` checks any world: the Guardian against its key.json, every scene finding anchored in its text, and the integrity of ids, references, dates, maps and comments, with each problem named. The self-tests of the app's features run on The Saltmarch Cycle, kept as a fixture in Fixtures/saltmarch-world; `--no-self-test` leaves them out, `lw-check` alone runs only them.
+- What a sample world needs, and the optional `tour` settings in world.json, are in docs/SAMPLE-WORLD.md.
+
 ## 0.18.0 (2026-12-09)
 
 ### Globe (World setup)
