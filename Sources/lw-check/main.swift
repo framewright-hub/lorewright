@@ -231,6 +231,7 @@ func integrity(_ store: ProjectStore, _ world: World, _ scenes: [Scene], _ issue
             case .unchanged: break
             }
             if v.width <= 0 || v.height <= 0 { bad.append("\(w) v\(v.version): width and height must be the image's size") }
+            if let p = LandMask.problem(v, world: store.url) { bad.append("\(w) v\(v.version): \(p)") }
             if let f = v.from, cal.day(f) == nil && cal.range(f) == nil { bad.append("\(w) v\(v.version) from: \"\(f)\" is not a date") }
         }
         for l in m.layers ?? [] { for f in l.features {
@@ -1141,6 +1142,166 @@ do {
     if !globeOK { ok = false }
     print("Globe: \(globeOK ? "ok" : "WRONG") (map as a patch and as the whole planet, round trips, \(pins.count) places, \(lines.count) lines on 1 Thaw 600, names in three tiers, city patch, setup)" + fails.map { "; " + $0 }.joined())
 } catch { print("Globe: WRONG (\(error))"); ok = false }
+
+// 0.22 Globe land: a map lies on the planet only through its land mask; frame, cartouche, compass and scale fall off.
+// Read on the maps of the Blood Legacy sample (drawn maps with all of these), points given as shares of the image.
+do {
+    var fails: [String] = []
+    func check(_ c: Bool, _ what: String) { if !c { fails.append(what) } }
+    let sample = root.appendingPathComponent("SampleWorld")
+    let w = try ProjectStore(url: sample).loadWorld()
+    let maps = w.maps
+    func map(_ id: String) throws -> (AtlasMap, LandMaskSource, CGImage, CGImage) {
+        guard let m = maps.first(where: { $0.id == id }), let s = LandMask.source(m, in: w),
+              let img = LandMask.loadImage(sample.appendingPathComponent(s.file), maxSide: LandMask.maxSide),
+              let mask = LandMask.compute(img, s) else { throw CocoaError(.fileReadCorruptFile) }
+        return (m, s, img, mask)
+    }
+    func land(_ mask: CGImage, _ s: LandMaskSource, _ x: Double, _ y: Double) -> Bool {
+        LandMask.isLand(mask, at: CGPoint(x: x * Double(s.width), y: y * Double(s.height)), imageSize: CGSize(width: s.width, height: s.height))
+    }
+    /// Places of the map's own region that have coordinates: how many of them lie on land.
+    var missed: [String] = []
+    func placesOnLand(_ m: AtlasMap, _ s: LandMaskSource, _ mask: CGImage) -> (Int, Int) {
+        let e = Cartography.effective(m, in: maps)
+        var n = 0, on = 0
+        for p in w.entities where p.kind == "place" {
+            guard let c = w.coords(p.id), let px = e.pixel(c),
+                  s.seeds.contains(where: { Globe.contains($0.map { LatLon(Double($0.y), Double($0.x)) }, LatLon(Double(px.y), Double(px.x))) }) else { continue }
+            n += 1
+            // a port on the coastline or a town on a border is on land when land lies within 1% of the map's width
+            let r = Double(s.width) * 0.01, size = CGSize(width: s.width, height: s.height)
+            let near = [(0.0, 0.0), (r, 0), (-r, 0), (0, r), (0, -r)].contains { LandMask.isLand(mask, at: CGPoint(x: Double(px.x) + $0.0, y: Double(px.y) + $0.1), imageSize: size) }
+            if near { on += 1 }
+            else { missed.append(p.id + String(format: " at %.3f,%.3f", Double(px.x) / Double(s.width), Double(px.y) / Double(s.height))) }
+        }
+        return (on, n)
+    }
+    let started = Date()
+    // a state's map: Morvane, with its cartouche (bottom left), compass (bottom right) and scale (top right)
+    let (mv, mvs, mvImg, mvMask) = try map("map-morvane")
+    check(!mvs.point && mvs.seeds.count == 1, "Morvane grows from its own region")
+    check(!land(mvMask, mvs, 0.085, 0.88), "Morvane: the title cartouche is not land")
+    check(!land(mvMask, mvs, 0.94, 0.86), "Morvane: the compass rose is not land")
+    check(!land(mvMask, mvs, 0.89, 0.08), "Morvane: the scale bar is not land")
+    check(!land(mvMask, mvs, 0.005, 0.5) && !land(mvMask, mvs, 0.5, 0.995), "Morvane: the frame is not land")
+    check(land(mvMask, mvs, 0.5, 0.5) && land(mvMask, mvs, 0.3, 0.3), "Morvane: the heartland is land")
+    let mvShare = LandMask.landShare(mvMask)
+    check(mvShare > 0.5 && mvShare < 0.85, "Morvane land share \(mvShare)")
+    let (mvOn, mvN) = placesOnLand(mv, mvs, mvMask)
+    check(mvN >= 5 && Double(mvOn) >= Double(mvN) * 0.9, "Morvane: places on land \(mvOn)/\(mvN), off: \(missed.joined(separator: ", "))")
+    // a continent's map: Tharn, three realms in one shape
+    let (_, ths, _, thMask) = try map("map-tharn")
+    check(!land(thMask, ths, 0.93, 0.1), "Tharn: the title cartouche is not land")
+    check(!land(thMask, ths, 0.9, 0.92), "Tharn: the scale bar is not land")
+    check(!land(thMask, ths, 0.05, 0.88), "Tharn: the compass rose is not land")
+    check(land(thMask, ths, 0.3, 0.3) && land(thMask, ths, 0.3, 0.65) && land(thMask, ths, 0.75, 0.55), "Tharn: Skarngard, Morvane and Ushtar are land")
+    let thShare = LandMask.landShare(thMask)
+    check(thShare > 0.4 && thShare < 0.75, "Tharn land share \(thShare)")
+    // the world map: two continents on parchment
+    let (_, wds, _, wdMask) = try map("map-world")
+    check(!land(wdMask, wds, 0.1, 0.9) && !land(wdMask, wds, 0.92, 0.8) && !land(wdMask, wds, 0.25, 0.45), "world: cartouche, compass and ocean are not land")
+    check(land(wdMask, wds, 0.45, 0.35) && land(wdMask, wds, 0.53, 0.65), "world: Tharn and Ymar are land")
+    let wdShare = LandMask.landShare(wdMask)
+    check(wdShare > 0.03 && wdShare < 0.2, "world land share \(wdShare)")
+    // rough regions that cross the coast must not drag the sea in: Velisse's isles region spans the Sundered Sea,
+    // Skarngard's region reaches past its north-east coast and over its scale bar
+    let (_, vls, _, vlMask) = try map("map-velisse")
+    check(!land(vlMask, vls, 0.5, 0.15) && !land(vlMask, vls, 0.3, 0.12) && land(vlMask, vls, 0.5, 0.6), "Velisse: the Sundered Sea is not land, the mainland is")
+    let (_, sks, _, skMask) = try map("map-skarngard")
+    check(!land(skMask, sks, 0.88, 0.12) && !land(skMask, sks, 0.08, 0.08) && !land(skMask, sks, 0.08, 0.93) && land(skMask, sks, 0.5, 0.5), "Skarngard: north-east sea, cartouche and scale are not land, the heartland is")
+    // a town's map: a soft disc without the corners
+    let (_, als, _, alMask) = try map("map-aldermere")
+    check(als.point && land(alMask, als, 0.5, 0.5) && !land(alMask, als, 0.08, 0.08) && !land(alMask, als, 0.82, 0.88), "Aldermere: town map as a disc, compass and cartouche out")
+    // the mask in use: clear where it is not land; a child cut by its parent's mask
+    if let rgba = LandMask.apply(mvImg, mask: mvMask), let a = LandMask.rgba(rgba, background: false) {
+        let W = rgba.width
+        func alpha(_ px: [UInt8], _ x: Double, _ y: Double) -> UInt8 { px[(min(rgba.height - 1, Int(y * Double(rgba.height))) * W + min(W - 1, Int(x * Double(W)))) * 4 + 3] }
+        check(alpha(a, 0.085, 0.88) == 0 && alpha(a, 0.5, 0.5) == 255, "masked image: cartouche clear, land opaque")
+        // Morvane lies on Tharn: cut by Tharn's mask, what is sea on Tharn stays clear in Morvane too
+        let full = LandMask.gray([UInt8](repeating: 255, count: mvImg.width * mvImg.height), mvImg.width, mvImg.height)!
+        if let r = mv.rect, r.count == 3,
+           let clipped = LandMask.apply(mvImg, mask: full, clip: (thMask, CGRect(x: r[0], y: r[1], width: r[2], height: r[2] * Double(mvs.height) / Double(mvs.width)), CGSize(width: ths.width, height: ths.height))),
+           let b = LandMask.rgba(clipped, background: false) {
+            check(alpha(b, 0.5, 0.5) > 200 && alpha(b, 0.5, 0.99) < 60, "child cut by the parent's mask: inland kept (\(alpha(b, 0.5, 0.5))), the parent's sea clear (\(alpha(b, 0.5, 0.99)))")
+        } else { check(false, "clip by the parent") }
+    } else { check(false, "apply the mask") }
+    // cache: made once, the same file the second time, a mask corrected by hand wins
+    let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("lw-landmask-\(getpid())", isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: tmp) }
+    try FileManager.default.createDirectory(at: tmp.appendingPathComponent("maps"), withIntermediateDirectories: true)
+    try? FileManager.default.removeItem(at: LandMask.cacheURL(als))
+    let u1 = LandMask.ensure(als, world: sample), u2 = LandMask.ensure(als, world: sample)
+    check(u1 != nil && u1 == u2 && u1 == LandMask.cacheURL(als), "automatic mask kept in Caches")
+    _ = LandMask.write(alMask, to: tmp.appendingPathComponent("maps/aldermere-mask.png"))
+    var edited = als; edited.edited = "maps/aldermere-mask.png"
+    check(LandMask.ensure(edited, world: tmp) == tmp.appendingPathComponent("maps/aldermere-mask.png"), "a corrected mask in the world wins")
+    // the world check: a corrected mask must exist, lie in maps/ and have its map's proportions
+    func ver(_ mask: String?, _ wd: Int = 1200, _ h: Int = 1200) -> MapVersion { MapVersion(version: 1, file: "f", sha256: "s", width: wd, height: h, bytes: 1, note: "", added: "", landMask: mask) }
+    check(LandMask.problem(ver(nil), world: tmp) == nil && LandMask.problem(ver("maps/aldermere-mask.png"), world: tmp) == nil, "a good corrected mask passes")
+    check(LandMask.problem(ver("maps/none.png"), world: tmp)?.contains("missing") == true, "a missing mask is found")
+    check(LandMask.problem(ver("../x.png"), world: tmp)?.contains("maps folder") == true, "a mask outside maps/ is refused")
+    check(LandMask.problem(ver("maps/aldermere-mask.png", 2400, 1200), world: tmp)?.contains("proportions") == true, "a mask in other proportions is found")
+    var moved = als; moved.seeds = [[CGPoint(x: 1, y: 1), CGPoint(x: 9, y: 1), CGPoint(x: 9, y: 9)]]
+    check(LandMask.cacheURL(moved) != LandMask.cacheURL(als), "a new seed makes a new mask")
+    // correcting by hand (Cartographer › Land for Globe): brush, box, save into the world, back to automatic
+    if var c = LandMaskCanvas(alMask) {
+        let mid = CGPoint(x: c.width / 2, y: c.height / 2), corner = CGPoint(x: 10, y: 10)
+        let before = c.landShare
+        c.stroke(from: corner, to: CGPoint(x: 60, y: 10), radius: 8, land: true)
+        check(c.pixels[10 * c.width + 30] == 255 && c.landShare > before, "brush adds land along the stroke")
+        c.fill(CGRect(x: mid.x - 20, y: mid.y - 20, width: 40, height: 40), land: false)
+        check(c.pixels[Int(mid.y) * c.width + Int(mid.x)] == 0, "a box takes land out")
+        c.stroke(from: mid, to: mid, radius: 5, land: true)
+        check(c.pixels[Int(mid.y) * c.width + Int(mid.x)] == 255 && c.pixels[Int(mid.y - 15) * c.width + Int(mid.x)] == 0, "a dab gives back only what it covers")
+        check(c.overlay() != nil && c.image()?.width == c.width, "overlay and image of the canvas")
+        var w2 = w
+        let rel = try LandMask.saveEdited(c, map: "map-aldermere", in: &w2, world: tmp)
+        let v2 = w2.maps.first { $0.id == "map-aldermere" }!.current!
+        check(v2.landMask == rel && FileManager.default.fileExists(atPath: tmp.appendingPathComponent(rel).path) && LandMask.problem(v2, world: tmp) == nil, "a saved correction lies in the world and passes the check")
+        let s2 = LandMask.source(w2.maps.first { $0.id == "map-aldermere" }!, in: w2)!
+        if let u = LandMask.ensure(s2, world: tmp), let back = LandMask.loadImage(u, maxSide: 4096), let cb = LandMaskCanvas(back) {
+            check(u.path.hasSuffix(rel) && cb.pixels[Int(mid.y) * cb.width + Int(mid.x)] == 255 && cb.pixels[10 * cb.width + 30] == 255, "the globe uses the correction")
+        } else { check(false, "read the correction back") }
+        // hand-drawn land stays where the parent shows sea; the rest of the map is still cut by the parent
+        if let auto = LandMask.automatic(w.maps.first { $0.id == "map-aldermere" }!, in: w, world: tmp), let edit = c.image(),
+           let drawn = LandMask.drawnLand(edit, automatic: auto), let dc = LandMaskCanvas(drawn) {
+            check(dc.pixels[10 * dc.width + 30] > 200 && dc.pixels[Int(mid.y) * dc.width + Int(mid.x)] < 30 && LandMask.drawnLand(auto, automatic: auto) == nil, "drawn land is what the correction added, nothing for an unchanged mask")
+            let img = LandMask.gray([UInt8](repeating: 200, count: c.width * c.height), c.width, c.height)!
+            let sea = LandMask.gray([UInt8](repeating: 0, count: 100 * 100), 100, 100)!
+            let cut = (mask: sea, rect: CGRect(x: 0, y: 0, width: 100, height: 100), parentSize: CGSize(width: 100, height: 100))
+            let a1 = LandMask.apply(img, mask: edit, clip: cut).flatMap { LandMask.rgba($0, background: false) }, a2 = LandMask.apply(img, mask: edit, clip: cut, drawn: drawn).flatMap { LandMask.rgba($0, background: false) }
+            let at = { (px: [UInt8], x: Int, y: Int) in px[(y * c.width + x) * 4 + 3] }
+            if let a1, let a2 { check(at(a1, 30, 10) < 30 && at(a2, 30, 10) > 200 && at(a2, c.width / 2 + 30, c.height / 2 + 30) < 30, "over the parent's sea only the drawn land shows") }
+            else { check(false, "apply with drawn land") }
+        } else { check(false, "drawn land from a correction") }
+        let rel2 = try LandMask.saveEdited(c, map: "map-aldermere", in: &w2, world: tmp)
+        check(rel2 != rel && !FileManager.default.fileExists(atPath: tmp.appendingPathComponent(rel).path), "a new save replaces the old file")
+        LandMask.dropEdited(map: "map-aldermere", in: &w2, world: tmp)
+        check(w2.maps.first { $0.id == "map-aldermere" }!.current!.landMask == nil && !FileManager.default.fileExists(atPath: tmp.appendingPathComponent(rel2).path), "back to automatic removes the correction")
+        check((try? LandMask.saveEdited(c, map: "no-such-map", in: &w2, world: tmp)) == nil, "no correction for a map that is not there")
+    } else { check(false, "canvas from a mask") }
+    // taking a world out of the Universum: only a world folder moves, and it moves whole (to a stand-in Trash here)
+    do {
+        let bin = tmp.appendingPathComponent("trash-bin", isDirectory: true), doomed = tmp.appendingPathComponent("Doomed.lorewright", isDirectory: true)
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: doomed.appendingPathComponent("manuscript"), withIntermediateDirectories: true)
+        try Data("{}".utf8).write(to: doomed.appendingPathComponent("world.json"))
+        let fake: (URL) throws -> URL? = { u in let to = bin.appendingPathComponent(u.lastPathComponent); try FileManager.default.moveItem(at: u, to: to); return to }
+        let went = try ProjectStore.moveToTrash(doomed, trash: fake)
+        check(went.map { FileManager.default.fileExists(atPath: $0.appendingPathComponent("world.json").path) && FileManager.default.fileExists(atPath: $0.appendingPathComponent("manuscript").path) } == true && !FileManager.default.fileExists(atPath: doomed.path), "a world moves whole to the Trash")
+        let plain = tmp.appendingPathComponent("not-a-world", isDirectory: true)
+        try FileManager.default.createDirectory(at: plain, withIntermediateDirectories: true)
+        check((try? ProjectStore.moveToTrash(plain, trash: fake)) == nil && FileManager.default.fileExists(atPath: plain.path), "a folder without world.json is left alone")
+        check((try? ProjectStore.moveToTrash(tmp.appendingPathComponent("world.json"), trash: fake)) == nil, "a file is left alone")
+        let viaLink = bin.path.hasPrefix("/private/") ? String(bin.path.dropFirst(8)) : "/private" + bin.path
+        check(ProjectStore.samePlace(URL(fileURLWithPath: bin.path + "/"), bin) && ProjectStore.samePlace(URL(fileURLWithPath: viaLink), bin) && !ProjectStore.samePlace(bin, plain), "the same world whatever its slash or link")
+    } catch { check(false, "world to the Trash: \(error)") }
+    let secs = Date().timeIntervalSince(started)
+    let landOK = fails.isEmpty
+    if !landOK { ok = false }
+    print("Globe land: \(landOK ? "ok" : "WRONG") (Morvane \(Int(mvShare * 100))%, Tharn \(Int(thShare * 100))%, world \(Int(wdShare * 100))% land; cartouches, compasses, scales and frames off; \(mvOn)/\(mvN) places on land; town as a disc; parent cut; cache; correction by hand; world to the Trash; \(String(format: "%.1f", secs)) s)" + fails.map { "; " + $0 }.joined())
+} catch { print("Globe land: WRONG (\(error))"); ok = false }
 
 // Audit 0.12: an export folder with links in it is read without following them; a restore swaps files whole.
 do {

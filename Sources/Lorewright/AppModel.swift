@@ -125,6 +125,7 @@ final class AppModel: ObservableObject {
             comments = s.loadComments()
             worldOpenedForTasks()
             autoBackup(reason: "on open", minAge: 3600)
+            LandMask.warm(world, world: url)
             backupTimer?.invalidate()
             backupTimer = Timer.scheduledTimer(withTimeInterval: 20 * 60, repeats: true) { [weak self] _ in
                 guard let self, self.dirty else { return }
@@ -435,6 +436,7 @@ final class AppModel: ObservableObject {
         guard let s = store else { return }
         do { try s.save(world: world); lastSaved = Date(); dirty = true } catch { message = "Could not save the world: \(error.localizedDescription)" }
         rebuild()
+        LandMask.warm(world, world: s.url)   // masks for the globe, made in the background when maps change
     }
 
     // MARK: manuscript structure
@@ -562,6 +564,10 @@ enum Recents {
         a.removeAll { $0 == u.path }
         a.insert(u.path, at: 0)
         UserDefaults.standard.set(Array(a.prefix(8)), forKey: key)
+    }
+    static func remove(_ u: URL) {
+        let a = (UserDefaults.standard.stringArray(forKey: key) ?? []).filter { !ProjectStore.samePlace(URL(fileURLWithPath: $0), u) && FileManager.default.fileExists(atPath: $0) }   // gone folders go too
+        UserDefaults.standard.set(a, forKey: key)
     }
 }
 

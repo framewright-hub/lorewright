@@ -130,3 +130,31 @@ public final class ProjectStore {
         return s
     }
 }
+
+// MARK: removing a world from the Universum
+
+public extension ProjectStore {
+    enum TrashError: LocalizedError {
+        case notAWorld
+        public var errorDescription: String? { "This folder is not a Lorewright world (it has no world.json), so it was left alone." }
+    }
+
+    /// Whether two paths name the same world folder, whatever their trailing slash or links (/tmp is /private/tmp).
+    static func samePlace(_ a: URL, _ b: URL) -> Bool {
+        a.standardizedFileURL.resolvingSymlinksInPath().path == b.standardizedFileURL.resolvingSymlinksInPath().path
+    }
+
+    /// Moves a whole world folder (manuscript, maps, backups) to the Trash, where it can be put back from.
+    /// Only a folder holding a world.json is moved. Returns where it went. `trash` is the system Trash; tests pass their own.
+    @discardableResult
+    static func moveToTrash(_ url: URL, trash: (URL) throws -> URL? = { u in
+        var out: NSURL?
+        try FileManager.default.trashItem(at: u, resultingItemURL: &out)
+        return out as URL?
+    }) throws -> URL? {
+        var dir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &dir), dir.boolValue,
+              FileManager.default.fileExists(atPath: url.appendingPathComponent("world.json").path) else { throw TrashError.notAWorld }
+        return try trash(url)
+    }
+}
