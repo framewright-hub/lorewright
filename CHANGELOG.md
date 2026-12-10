@@ -2,6 +2,15 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.20.1 (2026-12-10)
+
+### Privacy Center
+- The connection to Claude and ChatGPT has a row of its own: it says whether Lorewright is added to Claude Desktop or to the ChatGPT app and Codex, what those apps can read, and opens the settings for it. The old line said the connection was not in this version.
+- The introduction names all three channels: the AI Helper, the update check and the connection to Claude and ChatGPT. All three are off until you turn them on.
+
+### Documentation
+- The README opens with the tour film, a table of what Lorewright solves, screenshots of the sample world and the feature list by area.
+
 ## 0.20.0 (2026-12-09)
 
 ### Sample world: Blood Legacy

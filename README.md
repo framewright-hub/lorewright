@@ -1,4 +1,4 @@
-# Lorewright 0.20.0
+# Lorewright 0.20.1
 
 A macOS app for writers of long fiction: the manuscript and the world it happens in, in one place. Everything stays on this Mac. The only requests that can leave it are the update check and the AI Helper when you choose your ChatGPT or Claude plan or an API key; both are off until you turn them on, and a confidential project never leaves this Mac.
 
@@ -48,8 +48,8 @@ The screens show Blood Legacy, the made up sample world that ships with the app.
 Download the zip or the disk image from the [latest release](https://github.com/framewright-hub/lorewright/releases/latest), or build from source:
 
 1. **Installed copy:** `~/Applications/Lorewright.app` (open it from Finder or Spotlight).
-2. **Disk image:** `dist/Lorewright-0.20.0.dmg`, drag the app to Applications.
-3. **Zip:** `dist/Lorewright-0.20.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
+2. **Disk image:** `dist/Lorewright-0.20.1.dmg`, drag the app to Applications.
+3. **Zip:** `dist/Lorewright-0.20.1.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
 4. **From source:** `scripts/build-app.sh` builds `dist/Lorewright.app` (release, ad hoc signature, Hardened Runtime).
 
 The app is not notarized. If macOS refuses to open a downloaded copy, right click the app and choose Open.

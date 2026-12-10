@@ -208,7 +208,7 @@ struct PrivacyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Privacy Center").font(LW.serif(26, .bold)).foregroundStyle(LW.text)
-                Text("Your world stays on this Mac. Everything that could ever send data is listed here. In this version that is the AI Helper (on this Mac, your ChatGPT or Claude plan, or an API key) and the update check, and both are off until you turn them on.").foregroundStyle(LW.text2)
+                Text("Your world stays on this Mac. Everything that could ever send data is listed here. In this version that is the AI Helper (on this Mac, your ChatGPT or Claude plan, or an API key), the update check and the connection to Claude and ChatGPT, and all three are off until you turn them on.").foregroundStyle(LW.text2)
                 HStack(alignment: .top, spacing: 12) {
                     HeroCard {
                         VStack(alignment: .leading, spacing: 6) {
@@ -223,25 +223,37 @@ struct PrivacyView: View {
                 }
                 AIPrivacyCard()
                 UpdatesCard()
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Other channels").font(.headline)
-                        channel("Access for other apps (MCP)", "Lets Claude or ChatGPT read the Codex.", "Not in this version (stage 4).")
-                    }
-                }
+                ConnectPrivacyCard()
             }.padding(16)
         }
     }
+}
 
-    func channel(_ t: String, _ what: String, _ state: String) -> some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(t).font(.callout.weight(.semibold))
-                Text(what).font(.caption).foregroundStyle(LW.text2)
-            }
-            Spacer()
-            Text(state).font(.caption).foregroundStyle(LW.text3).multilineTextAlignment(.trailing).frame(width: 220, alignment: .trailing)
-            Toggle("", isOn: .constant(false)).toggleStyle(.switch).disabled(true).labelsHidden()
+/// Privacy Center row for the read-only MCP connection (Settings › Claude & ChatGPT): says where Lorewright is added
+/// and what those apps can read.
+struct ConnectPrivacyCard: View {
+    @EnvironmentObject var model: AppModel
+
+    static func state(claude: Bool, codex: Bool) -> String {
+        let apps = [claude ? "Claude Desktop" : nil, codex ? "the ChatGPT app and Codex" : nil].compactMap { $0 }
+        if apps.isEmpty { return "Off. Lorewright is not added to Claude Desktop or the ChatGPT app, so they read nothing." }
+        return "Added to \(apps.joined(separator: " and ")). Read-only tools: only what a tool returns goes to that app."
+    }
+
+    var body: some View {
+        Card {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Claude and ChatGPT (MCP)").font(.callout.weight(.semibold))
+                    Text(Self.state(claude: MCPInstall.claudeInstalled, codex: MCPInstall.codexInstalled))
+                        .font(.caption).foregroundStyle(LW.text2)
+                    if model.store != nil && model.confidential {
+                        Text("This project is confidential: it answers nothing to those apps.").font(.caption).foregroundStyle(LW.accent)
+                    }
+                }
+                Spacer()
+                Button("Claude & ChatGPT Settings") { SettingsNav.open(.connect) }.controlSize(.small)
+            }.frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

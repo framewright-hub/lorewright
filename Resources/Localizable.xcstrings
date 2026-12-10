@@ -6,7 +6,7 @@
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
-    "14 Thaw 612": {
+    "12 Bloodbloom 1009": {
       "comment": "Used in MainView.swift, PublishViews.swift",
       "extractionState": "manual"
     },
@@ -390,12 +390,20 @@
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
+    "Claude & ChatGPT Settings": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
     "Claude Desktop, inside \"mcpServers\" in claude_desktop_config.json:": {
       "comment": "Used in PublishViews.swift",
       "extractionState": "manual"
     },
     "Claude and ChatGPT": {
       "comment": "Used in PublishViews.swift",
+      "extractionState": "manual"
+    },
+    "Claude and ChatGPT (MCP)": {
+      "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
     "Clear": {
@@ -1262,10 +1270,6 @@
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
-    "Other channels": {
-      "comment": "Used in OtherViews.swift",
-      "extractionState": "manual"
-    },
     "Outline": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
@@ -1686,10 +1690,6 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
-    "Teodor, the Heron": {
-      "comment": "Used in CodexView.swift",
-      "extractionState": "manual"
-    },
     "Test Connection": {
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
@@ -1766,6 +1766,10 @@
       "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
+    "This project is confidential: it answers nothing to those apps.": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
     "This project is confidential: only a model on this Mac may read it.": {
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
@@ -1784,6 +1788,10 @@
     },
     "To Decide": {
       "comment": "Used in CodexView.swift, FamiliesView.swift, GeographyView.swift, WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Torvak, the Northman": {
+      "comment": "Used in CodexView.swift",
       "extractionState": "manual"
     },
     "Turn Off": {
@@ -1950,7 +1958,7 @@
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
-    "Your world stays on this Mac. Everything that could ever send data is listed here. In this version that is the AI Helper (on this Mac, your ChatGPT or Claude plan, or an API key) and the update check, and both are off until you turn them on.": {
+    "Your world stays on this Mac. Everything that could ever send data is listed here. In this version that is the AI Helper (on this Mac, your ChatGPT or Claude plan, or an API key), the update check and the connection to Claude and ChatGPT, and all three are off until you turn them on.": {
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
@@ -1990,6 +1998,10 @@
       "comment": "Used in FamilyCard.swift",
       "extractionState": "manual"
     },
+    "date": {
+      "comment": "Used in Onboarding.swift",
+      "extractionState": "manual"
+    },
     "date (empty: always)": {
       "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
@@ -2014,8 +2026,16 @@
       "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
     },
+    "guardian": {
+      "comment": "Used in Onboarding.swift",
+      "extractionState": "manual"
+    },
     "https://example.com/v1": {
       "comment": "Used in AISettingsUI.swift",
+      "extractionState": "manual"
+    },
+    "inbox": {
+      "comment": "Used in Onboarding.swift",
       "extractionState": "manual"
     },
     "lat": {
@@ -2038,6 +2058,10 @@
       "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
     },
+    "margin": {
+      "comment": "Used in Onboarding.swift",
+      "extractionState": "manual"
+    },
     "married ": {
       "comment": "Used in FamilyCard.swift",
       "extractionState": "manual"
@@ -2052,6 +2076,10 @@
     },
     "miles apart": {
       "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "names": {
+      "comment": "Used in Onboarding.swift",
       "extractionState": "manual"
     },
     "none": {
