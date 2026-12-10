@@ -1195,5 +1195,154 @@ do {
     ok = migOK && ok
 }
 
+// 0.21 to 0.23 Tasks: quick add, groups, closing by itself, file round trip, the Dashboard numbers, and two-way sync
+// with a Reminders list in memory (the writer's Reminders are never touched by lw-check).
+do {
+    var fails: [String] = []
+    func check(_ c: Bool, _ what: String) { if !c { fails.append(what) } }
+    var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "UTC")!
+    let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 8))! // a Thursday
+    func at(_ d: Int, _ h: Int? = nil, _ m: Int = 0) -> Date { cal.date(from: DateComponents(year: 2026, month: 12, day: d, hour: h ?? 0, minute: h == nil ? 0 : m))! }
+    let sc = [(id: "b1-c08-s3", title: "Sablemouth"), (id: "b1-c08-s2", title: "The Iron Maw"), (id: "x", title: "The Iron")]
+    // quick add
+    var q = QuickAdd.parse("Revise The Iron Maw tomorrow 9am #revise", now: now, calendar: cal, scenes: sc)
+    check(q.title == "Revise The Iron Maw" && q.kind == .revise && q.due == at(11, 9) && q.dueHasTime && q.link?.id == "b1-c08-s2", "quick add 1: \(q)")
+    q = QuickAdd.parse("Fix ring date in Sablemouth friday 7:30 #continuity !high", now: now, calendar: cal, scenes: sc)
+    check(q.kind == .continuity && q.due == at(11, 7, 30) && q.priority == 1 && q.link?.label == "Sablemouth" && q.title == "Fix ring date in Sablemouth", "quick add 2: \(q)")
+    q = QuickAdd.parse("Draft chapter 9 on thursday", now: now, calendar: cal)
+    check(q.due == at(17) && !q.dueHasTime && q.link == nil, "the same weekday means next week: \(String(describing: q.due))")
+    q = QuickAdd.parse("Call the editor at 7:00", now: now, calendar: cal)
+    check(q.due == at(11, 7) && q.title == "Call the editor", "a time already past today goes to tomorrow: \(q)")
+    q = QuickAdd.parse("Book I to beta readers 31 Dec #milestone", now: now, calendar: cal)
+    check(q.kind == .milestone && q.due == at(31) && q.title == "Book I to beta readers", "day and month: \(q)")
+    q = QuickAdd.parse("Research galley benches next week #research", now: now, calendar: cal)
+    check(q.due == at(14) && q.kind == .research, "next week is Monday: \(String(describing: q.due))")
+    // groups
+    var t1 = WorldTask(title: "a", due: at(9), now: now), t2 = WorldTask(title: "b", due: at(10, 6), dueHasTime: true, now: now)
+    let t3 = WorldTask(title: "c", due: at(12), now: now), t4 = WorldTask(title: "d", now: now)
+    check([t1, t2, t3, t4].map { TaskGroup.of($0, now: now, calendar: cal) } == [.overdue, .today, .upcoming, .someday], "groups")
+    t1.setDone(true, now: now); check(TaskGroup.of(t1, now: now, calendar: cal) == .done && t1.completed == now, "done")
+    t2.priority = 1
+    check(TaskBook(tasks: [t4, t3, t1, t2]).sorted.map(\.title) == ["b", "c", "d", "a"], "order")
+    // closing by itself
+    var book = TaskBook(tasks: [
+        WorldTask(id: "i", title: "fix", kind: .continuity, link: TaskLink(kind: "issue", id: "range|s1|x|", label: "f"), now: now),
+        WorldTask(id: "b", title: "review", kind: .importReview, link: TaskLink(kind: "batch", id: "B1", label: "b"), now: now),
+        WorldTask(id: "c", title: "name", link: TaskLink(kind: "comment", id: "C1", label: "c"), now: now),
+        WorldTask(id: "g", title: "draft", link: TaskLink(kind: "chapter", id: "1:9", label: "Ch. 9"), now: now),
+        WorldTask(id: "k", title: "keep", link: TaskLink(kind: "issue", id: "still", label: "s"), now: now)])
+    book.tasks[3].wordGoal = 2000; book.tasks[3].wordStart = 100
+    var closed = TaskAutoClose.apply(&book, open: .init(issues: ["still"], batches: ["B1"], comments: ["C1"], words: ["chapter:1:9": 1500]), now: now)
+    check(closed == ["i"] && book.tasks[0].closedBy == "guardian", "a fixed finding closes its task: \(closed)")
+    closed = TaskAutoClose.apply(&book, open: .init(issues: ["still"], batches: [], comments: [], words: ["chapter:1:9": 2100]), now: now)
+    check(Set(closed) == ["b", "c", "g"] && !book.tasks[4].done, "batch, comment and word goal close theirs: \(closed)")
+    // file round trip
+    let tmpT = FileManager.default.temporaryDirectory.appendingPathComponent("lw-tasks-\(getpid())", isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: tmpT) }
+    try FileManager.default.createDirectory(at: tmpT, withIntermediateDirectories: true)
+    let ts = ProjectStore(url: tmpT)
+    check(ts.loadTasks() == TaskBook(), "no tasks.json is an empty book")
+    try ts.save(tasks: book)
+    check(ts.loadTasks().tasks.map(\.id) == book.tasks.map(\.id) && ts.loadTasks().tasks[3].wordGoal == 2000, "tasks.json round trip")
+    // dashboard numbers: goal 1000; 7, 8, 9 Dec met, 6 Dec not; today 640 so far
+    let base = ["2026-12-05": 1000, "2026-12-06": 2500, "2026-12-07": 2700, "2026-12-08": 3800, "2026-12-09": 5000, "2026-12-10": 6100]
+    let st = WritingStats.make(baselines: base, total: 6740, goal: 1000, now: now, days: 7, calendar: cal)
+    check(st.days == [0, 1500, 200, 1100, 1200, 1100, 640] && st.today == 640 && st.streak == 3 && st.best == 3, "writing stats \(st)")
+    let st2 = WritingStats.make(baselines: base, total: 7200, goal: 1000, now: now, days: 7, calendar: cal)
+    check(st2.streak == 4 && st2.best == 4, "today's goal met adds to the streak \(st2)")
+    // sync
+    let rem = MemoryReminderStore()
+    var sb = TaskBook(tasks: [WorldTask(id: "t1", title: "Revise Sablemouth", due: at(10, 9), dueHasTime: true, now: now),
+                              WorldTask(id: "t2", title: "Research benches", now: now)])
+    var r = TaskSync.run(&sb, store: rem, now: now)
+    check(r.created == 2 && rem.items.count == 2 && sb.tasks.allSatisfy { $0.reminderID != nil && $0.synced == $0.fields }, "first sync creates reminders: \(r.summary)")
+    check(rem.items.values.contains { $0.url == URL(string: "lorewright://task/t1") }, "the reminder links back to the task")
+    r = TaskSync.run(&sb, store: rem, now: now)
+    check(r.summary == "Up to date", "second sync changes nothing: \(r.summary)")
+    // done on the iPhone, title changed here: both kept
+    let id1 = sb.tasks[0].reminderID!, id2 = sb.tasks[1].reminderID!
+    rem.edit(id1, at: now.addingTimeInterval(60)) { $0.done = true }
+    sb.tasks[0].title = "Revise “Sablemouth”"; sb.tasks[0].modified = now.addingTimeInterval(30)
+    r = TaskSync.run(&sb, store: rem, now: now.addingTimeInterval(90))
+    check(sb.tasks[0].done && sb.tasks[0].completed != nil && rem.items[id1]?.fields.title == "Revise “Sablemouth”" && rem.items[id1]?.fields.done == true, "fields from both sides merge: \(r.summary)")
+    // the same field on both sides: the newer wins
+    rem.edit(id2, at: now.addingTimeInterval(200)) { $0.notes = "from the iPhone" }
+    sb.tasks[1].notes = "from Lorewright"; sb.tasks[1].modified = now.addingTimeInterval(100)
+    _ = TaskSync.run(&sb, store: rem, now: now.addingTimeInterval(300))
+    check(sb.tasks[1].notes == "from the iPhone" && rem.items[id2]?.fields.notes == "from the iPhone", "newer remote change wins")
+    sb.tasks[1].notes = "later here"; sb.tasks[1].modified = now.addingTimeInterval(500)
+    rem.edit(id2, at: now.addingTimeInterval(400)) { $0.notes = "earlier there" }
+    _ = TaskSync.run(&sb, store: rem, now: now.addingTimeInterval(600))
+    check(sb.tasks[1].notes == "later here" && rem.items[id2]?.fields.notes == "later here", "newer local change wins")
+    // a due date with a time moved in Reminders
+    rem.edit(id2, at: now.addingTimeInterval(700)) { $0.due = at(12, 10); $0.dueHasTime = true }
+    _ = TaskSync.run(&sb, store: rem, now: now.addingTimeInterval(800))
+    check(sb.tasks[1].due == at(12, 10) && sb.tasks[1].dueHasTime, "due date and time come back")
+    // deleted in Reminders: the task stays, marked
+    try rem.delete(id: id2)
+    r = TaskSync.run(&sb, store: rem, now: now.addingTimeInterval(900))
+    check(sb.tasks.count == 2 && sb.tasks[1].removedRemotely && sb.tasks[1].reminderID == nil && r.removedRemotely == 1, "a reminder deleted in Reminders keeps the task")
+    _ = TaskSync.run(&sb, store: rem, now: now.addingTimeInterval(950))
+    check(rem.items.count == 1, "a task marked removed is not sent again")
+    // an empty list that several tasks point at (a new Mac, iCloud still loading) marks nothing removed
+    do {
+        var nb = TaskBook(tasks: [WorldTask(title: "A", now: now), WorldTask(title: "B", now: now)])
+        let full = MemoryReminderStore()
+        _ = TaskSync.run(&nb, store: full, now: now)
+        let rEmpty = TaskSync.run(&nb, store: MemoryReminderStore(), now: now.addingTimeInterval(10))
+        check(!nb.tasks.contains { $0.removedRemotely } && nb.tasks.allSatisfy { $0.reminderID != nil } && !rEmpty.errors.isEmpty, "an empty Reminders list does not mark every task removed")
+    }
+    // added on the iPhone: a new task without a link
+    _ = rem.add(title: "Map Sablemouth harbour", at: now.addingTimeInterval(1000))
+    r = TaskSync.run(&sb, store: rem, now: now.addingTimeInterval(1100))
+    check(r.imported == 1 && sb.tasks.last?.fromReminders == true && sb.tasks.last?.title == "Map Sablemouth harbour" && sb.tasks.last?.link == nil, "a reminder made in Reminders becomes a task")
+    // deleted here with "also delete from Reminders"
+    let gone = sb.tasks.removeLast()
+    sb.pendingRemoteDeletes = [gone.reminderID!]
+    r = TaskSync.run(&sb, store: rem, now: now.addingTimeInterval(1200))
+    check(r.deleted == 1 && rem.items[gone.reminderID!] == nil && sb.pendingRemoteDeletes.isEmpty, "deleting here deletes the reminder when asked")
+    // a restored backup lost the reminder ids: matched again by the lorewright:// link, no duplicate
+    sb.tasks[0].reminderID = nil; sb.tasks[0].synced = nil
+    r = TaskSync.run(&sb, store: rem, now: now.addingTimeInterval(1300))
+    check(r.created == 0 && rem.items.count == 1 && sb.tasks[0].reminderID == id1, "matched by link after a restore: \(r.summary)")
+    // a failing create keeps the task and reports
+    sb.tasks.append(WorldTask(id: "t3", title: "new", now: now))
+    rem.failNext = true
+    r = TaskSync.run(&sb, store: rem, now: now.addingTimeInterval(1400))
+    check(r.errors.count == 1 && sb.tasks[2].reminderID == nil, "a failed create is reported and retried later")
+    r = TaskSync.run(&sb, store: rem, now: now.addingTimeInterval(1500))
+    check(r.created == 1 && sb.tasks[2].reminderID != nil, "and the retry works")
+    // writing sessions: Mon, Wed, Fri at 07:00 from 10 to 31 Dec
+    let starts = SessionPlan.starts(weekdays: [2, 4, 6], hour: 7, minute: 0, from: now, until: at(31), calendar: cal)
+    check(starts.count == 9 && starts.first == at(11, 7) && starts.last == at(30, 7), "session plan \(starts.count)")
+    // the sample world's tasks: every link points at something in the sample, dates move to the day of the copy
+    let sw = URL(fileURLWithPath: "SampleWorld")
+    if FileManager.default.fileExists(atPath: sw.appendingPathComponent("tasks.json").path) {
+        let st = ProjectStore(url: sw)
+        var sbk = st.loadTasks()
+        let w = try st.loadWorld()
+        let sceneIDs = Set(((try? FileManager.default.contentsOfDirectory(atPath: sw.appendingPathComponent("manuscript").path)) ?? []).map { ($0 as NSString).deletingPathExtension })
+        let cj = (try? JSONSerialization.jsonObject(with: Data(contentsOf: sw.appendingPathComponent("comments.json"))))
+        let commentIDs = Set(((cj as? [[String: Any]]) ?? ((cj as? [String: Any])?["comments"] as? [[String: Any]]) ?? []).compactMap { $0["id"] as? String })
+        let bad = sbk.tasks.compactMap(\.link).filter { l in
+            switch l.kind {
+            case "scene": return !sceneIDs.contains(l.id)
+            case "comment": return !commentIDs.contains(l.id)
+            case "entry": return w.entity(l.id) == nil
+            case "chapter": return !sceneIDs.contains { $0.hasPrefix("b\(l.id.split(separator: ":").first ?? "")-c" + String(format: "%02d", Int(l.id.split(separator: ":").last ?? "") ?? 0)) }
+            default: return false
+            }
+        }
+        check(sbk.tasks.count >= 5 && sbk.sampleAnchor != nil && bad.isEmpty, "sample tasks: \(sbk.tasks.count), broken links \(bad.map(\.id))")
+        let firstDue = sbk.tasks.first { $0.id == "sample-kingshowe-date" }?.due
+        sbk.rebaseSample(to: at(20), calendar: cal)
+        let moved = sbk.tasks.first { $0.id == "sample-kingshowe-date" }?.due
+        check(sbk.sampleAnchor == nil && firstDue != nil && moved.map { cal.isDate($0, inSameDayAs: at(20)) } == true, "sample task dates move to the day of the copy")
+    }
+    let tasksOK = fails.isEmpty
+    print("Tasks: \(tasksOK ? "ok" : "WRONG") (quick add, groups, closing by Guardian, Inbox, comment and word goal, tasks.json, writing streak, two-way sync with a list in memory, writing sessions)" + fails.map { "; " + $0 }.joined())
+    ok = tasksOK && ok
+} catch { print("Tasks: WRONG (\(error))"); ok = false }
+
 print(ok ? "\nlw-check: everything passed" : "\nlw-check: FAILED (see WRONG, FAILED, MISSED, UNEXPECTED and PROBLEM above)")
 exit(ok ? 0 : 1)

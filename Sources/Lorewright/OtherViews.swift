@@ -180,6 +180,7 @@ struct GuardianView: View {
                                 Button(i.scene == nil ? "Open" : "Go to Text") { model.goTo(issue: i) }
                                 Button(i.onPurpose ? "Not on Purpose" : "It Is on Purpose") { model.markOnPurpose(i, !i.onPurpose) }
                                     .help("Keeps a deliberate contradiction (a lie, a forgery, a mistake of the character) out of the report.")
+                                Button("Make a Task") { model.task(forIssue: i) }.help("A task in Tasks, linked to this finding. It closes by itself when the finding is gone.")
                                 if i.rule == "ai" { Button("Dismiss") { model.setAINote(i, status: "dismissed") }.help("The model was wrong here.") }
                             }.controlSize(.small)
                         }
@@ -208,7 +209,7 @@ struct PrivacyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Privacy Center").font(LW.serif(26, .bold)).foregroundStyle(LW.text)
-                Text("Your world stays on this Mac. Everything that could ever send data is listed here. In this version that is the AI Helper (on this Mac, your ChatGPT or Claude plan, or an API key), the update check and the connection to Claude and ChatGPT, and all three are off until you turn them on.").foregroundStyle(LW.text2)
+                Text("Your world stays on this Mac. Everything that could ever send data is listed here. In this version that is the AI Helper (on this Mac, your ChatGPT or Claude plan, or an API key), the update check, the connection to Claude and ChatGPT, and tasks in Reminders and Calendar, and all four are off until you turn them on.").foregroundStyle(LW.text2)
                 HStack(alignment: .top, spacing: 12) {
                     HeroCard {
                         VStack(alignment: .leading, spacing: 6) {
@@ -224,6 +225,7 @@ struct PrivacyView: View {
                 AIPrivacyCard()
                 UpdatesCard()
                 ConnectPrivacyCard()
+                TaskSyncCard()
             }.padding(16)
         }
     }

@@ -2,7 +2,7 @@
 # Builds dist/Lorewright.app (release, ad hoc signed, Hardened Runtime) with the sample world inside.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.20.1}"
+VERSION="${VERSION:-0.21.0}"
 # the version lands in file names, rm patterns and Info.plist: only digits and dots
 VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+$'   # in a variable: works the same under bash and zsh
 [[ "$VERSION" =~ $VERSION_RE ]] || { echo "VERSION must look like 1.2.3, not '$VERSION'" >&2; exit 1; }
@@ -48,7 +48,7 @@ fi
 # never the answer key (key.json), a test oracle (check.py) or backups
 SAMPLE="$APP/Contents/Resources/SampleWorld"
 mkdir -p "$SAMPLE"
-for f in world.json manuscript comments.json maps notes-import.md README.md; do
+for f in world.json manuscript comments.json tasks.json maps notes-import.md README.md; do
   if [[ -e "SampleWorld/$f" ]]; then
     cp -R "SampleWorld/$f" "$SAMPLE/"
   elif [[ "$f" == "world.json" || "$f" == "manuscript" ]]; then
@@ -82,11 +82,28 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>NSHighResolutionCapable</key><true/>
   <key>LorewrightUpdateKey</key><string>$(tr -d ' \n' < docs/release-key.pub)</string>
   <key>NSHumanReadableCopyright</key><string>Framewright. Apache License 2.0.</string>
+  <key>NSRemindersFullAccessUsageDescription</key><string>Lorewright keeps the tasks of a world in a Reminders list of its own, when you turn this on in the Privacy Center.</string>
+  <key>NSCalendarsFullAccessUsageDescription</key><string>Lorewright adds writing sessions and milestones to a calendar named Lorewright and, if you allow it, shows other calendars as Busy on the Dashboard.</string>
+  <key>CFBundleURLTypes</key><array><dict>
+    <key>CFBundleURLName</key><string>com.framewright.lorewright</string>
+    <key>CFBundleURLSchemes</key><array><string>lorewright</string></array>
+  </dict></array>
 </dict></plist>
 PLIST
 
+# Reminders and Calendar under the hardened runtime need this entitlement (0.21)
+ENT="$(mktemp -t lorewright-ent).plist"
+cat > "$ENT" <<ENTPLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>com.apple.security.personal-information.calendars</key><true/>
+</dict></plist>
+ENTPLIST
+
 codesign --force --options runtime --timestamp=none -s - "$APP/Contents/MacOS/lorewright-mcp"
-codesign --force --options runtime --timestamp=none -s - "$APP"
+codesign --force --options runtime --timestamp=none --entitlements "$ENT" -s - "$APP"
+rm -f "$ENT"
 codesign --verify --strict "$APP" && echo "Built $APP ($VERSION)"
 
 # distributables: zip and dmg next to the app

@@ -174,6 +174,7 @@ struct InboxView: View {
                 HStack {
                     Text("Import Inbox").font(LW.serif(26, .bold)).foregroundStyle(LW.text)
                     Spacer()
+                    if !model.openProposals.isEmpty { Button("Remind Me to Review") { model.taskReviewInbox() }.help("A task for tomorrow. It closes when the Inbox is empty.") }
                     Button("Scan My Manuscript") { Importer.scanManuscript(model) }
                     Button("Import Notes…") { Importer.importNotes(model) }.buttonStyle(.borderedProminent).tint(LW.accent)
                 }

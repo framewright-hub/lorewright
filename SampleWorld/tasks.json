@@ -1,0 +1,76 @@
+{
+  "sampleAnchor" : "2026-12-10T09:00:00Z",
+  "tasks" : [
+    {
+      "id" : "sample-kingshowe-date",
+      "title" : "Fix the date of “Kingshowe”",
+      "notes" : "He cannot reach the howes in five days from Carathel. Move the scene or give him a ship.",
+      "kind" : "continuity",
+      "link" : { "kind" : "comment", "id" : "c8", "label" : "Comment in “Kingshowe”" },
+      "due" : "2026-12-10T12:00:00Z",
+      "priority" : 1,
+      "created" : "2026-12-08T09:00:00Z",
+      "modified" : "2026-12-08T09:00:00Z"
+    },
+    {
+      "id" : "sample-ishara-age",
+      "title" : "Decide Ishara's age: 37 or 44",
+      "kind" : "continuity",
+      "link" : { "kind" : "comment", "id" : "c6", "label" : "Comment in Book 2, chapter 6" },
+      "due" : "2026-12-09T12:00:00Z",
+      "created" : "2026-12-07T09:00:00Z",
+      "modified" : "2026-12-07T09:00:00Z"
+    },
+    {
+      "id" : "sample-chapter-5",
+      "title" : "Finish chapter 5, 4,000 words",
+      "kind" : "write",
+      "link" : { "kind" : "chapter", "id" : "3:5", "label" : "The Last Blood · Ch. 5" },
+      "due" : "2026-12-11T08:00:00Z",
+      "dueHasTime" : true,
+      "alert" : "2026-12-11T08:00:00Z",
+      "wordGoal" : 4000,
+      "closeAtGoal" : true,
+      "created" : "2026-12-08T09:00:00Z",
+      "modified" : "2026-12-08T09:00:00Z"
+    },
+    {
+      "id" : "sample-sablemouth",
+      "title" : "Research: Sablemouth harbour",
+      "notes" : "How many ships can winter there? It decides the fleet in chapter 7.",
+      "kind" : "research",
+      "link" : { "kind" : "entry", "id" : "sablemouth", "label" : "Sablemouth" },
+      "due" : "2026-12-13T12:00:00Z",
+      "created" : "2026-12-08T09:00:00Z",
+      "modified" : "2026-12-08T09:00:00Z"
+    },
+    {
+      "id" : "sample-book-3",
+      "title" : "Book III first draft done",
+      "kind" : "milestone",
+      "link" : { "kind" : "book", "id" : "3", "label" : "The Last Blood" },
+      "due" : "2026-12-31T12:00:00Z",
+      "created" : "2026-12-01T09:00:00Z",
+      "modified" : "2026-12-01T09:00:00Z"
+    },
+    {
+      "id" : "sample-grey-eyes",
+      "title" : "Search Book 3 for grey eyes",
+      "kind" : "continuity",
+      "link" : { "kind" : "comment", "id" : "c7", "label" : "Comment in Book 2, chapter 8" },
+      "created" : "2026-12-09T09:00:00Z",
+      "modified" : "2026-12-09T09:00:00Z"
+    },
+    {
+      "id" : "sample-carathel",
+      "title" : "Revise “Carathel Burning”",
+      "kind" : "revise",
+      "link" : { "kind" : "scene", "id" : "b3-c03-s1", "label" : "Carathel Burning" },
+      "due" : "2026-12-09T12:00:00Z",
+      "done" : true,
+      "completed" : "2026-12-09T17:30:00Z",
+      "created" : "2026-12-06T09:00:00Z",
+      "modified" : "2026-12-09T17:30:00Z"
+    }
+  ]
+}

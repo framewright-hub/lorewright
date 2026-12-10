@@ -212,6 +212,7 @@ struct CorkBoard: View {
             }
             Divider()
             Button("New Scene After") { model.select(scene: sc.id); model.addScene() }
+            Button("Add Task for This Scene…") { model.task(forScene: sc.id) }
         }
         .help("Drag to reorder, also into another chapter. Double-click to write.")
     }
@@ -362,6 +363,7 @@ struct CommentsCard: View {
             HStack(spacing: 10) {
                 Text(c.created, format: .dateTime.day().month().hour().minute()).font(.caption2).foregroundStyle(LW.text3)
                 Spacer()
+                if !c.resolved { Button("Task") { model.task(forComment: c) }.buttonStyle(.link).font(.caption).help("Turn this comment into a task. Resolving the comment closes it.") }
                 Button(c.resolved ? "Reopen" : "Resolve") { set(c.id) { $0.resolved.toggle() } }.buttonStyle(.link).font(.caption)
                 Button { model.comments.removeAll { $0.id == c.id }; model.saveComments() } label: { Image(systemName: "trash") }
                     .buttonStyle(.plain).foregroundStyle(LW.text3).help("Delete comment")

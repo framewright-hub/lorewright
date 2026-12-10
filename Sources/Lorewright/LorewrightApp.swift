@@ -23,6 +23,8 @@ struct LorewrightApp: App {
                 .onAppear { AppModel.current = model }
                 .frame(minWidth: 1100, minHeight: 680)
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in model.flushSaves() }
+                .onOpenURL { model.handle(url: $0) }
+                .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
                 .task { if !CommandLine.arguments.contains("--shot") { Updater.shared.checkAutomaticallyIfDue() } }
         }
         .defaultSize(width: 1440, height: 900)
@@ -37,6 +39,8 @@ struct LorewrightApp: App {
                 Button("New Part") { model.addPart() }.disabled(model.store == nil)
                 Button("New Book") { model.addBook() }.disabled(model.store == nil)
                 Button("New Codex Entry…") { model.newEntryName = ""; model.showNewEntry = true }.keyboardShortcut("e", modifiers: [.command, .shift]).disabled(model.store == nil)
+                Button("New Task") { model.addTask(WorldTask(title: "New Task", link: model.section == .manuscript ? model.selectedScene.map { TaskLink(kind: "scene", id: $0.id, label: $0.title) } : nil)) }
+                    .keyboardShortcut("t", modifiers: [.command, .control]).disabled(model.store == nil)
                 Divider()
                 Button("Open World…") { model.openPanel() }.keyboardShortcut("o")
                 Button("Open Sample World") { model.openSample() }
@@ -106,6 +110,8 @@ struct LorewrightApp: App {
             }
             CommandMenu("World") {
                 Button("Search…") { model.section = .search }.keyboardShortcut("f", modifiers: [.command, .shift])
+                Button("Dashboard") { model.section = .dashboard }.keyboardShortcut("1", modifiers: [.command, .shift])
+                Button("Tasks") { model.section = .tasks }.keyboardShortcut("2", modifiers: [.command, .shift])
                 Button("Manuscript") { model.section = .manuscript }.keyboardShortcut("1")
                 Button("Codex") { model.section = .codex }.keyboardShortcut("2")
                 Button("Timeline") { model.section = .timeline }.keyboardShortcut("3")
@@ -186,6 +192,9 @@ struct RootView: View {
             if a.contains("--sample") { model.openSample(fresh: a.contains("--fresh")); model.tourStep = nil }
             if let n = arg("--create-world") { model.createWorld(name: n, calendar: .standard, startYear: 1) }
             if let s = arg("--section"), let sec = Section.allCases.first(where: { $0.rawValue.lowercased().hasPrefix(s.lowercased()) }) { model.section = sec }
+            if let t = arg("--task") { model.selectedTaskID = t; model.section = .tasks }
+            if let f = arg("--sync-test") { let keep = a.contains("--sync-keep"); Task { @MainActor in try? await Task.sleep(nanoseconds: 1_500_000_000); await model.runSyncTest(report: f, keep: keep) } }
+            if let f = arg("--sync-status") { model.writeSyncStatus(f) }
             if let e = arg("--entity") { model.selectedEntityID = e; model.inspectedEntityID = e }
             if let p = arg("--families-person") { model.familiesFocus = p; model.section = .families }
             if let sc = arg("--scene") { model.select(scene: sc) }
@@ -228,6 +237,9 @@ struct RootView: View {
                             let q = String(e.name.split(separator: " ").first ?? "").lowercased()
                             let found = try await EntryQuery().entities(matching: q)
                             out += "query \(q): " + found.map(\.name).joined(separator: ", ") + "\n"
+                            var task = AddTaskIntent(); task.text = "Revise the siege lifted tomorrow 9am #revise !high"
+                            out += "task: " + ((try await task.perform()).value ?? "") + "\n"
+                            if let t = model.tasks.tasks.last { out += "saved task: \(t.title) | \(t.kind.rawValue) | priority \(t.priority) | link \(t.link?.label ?? "none")\n" }
                         } catch { out += "error: \(error)\n" }
                         try? out.write(toFile: f, atomically: true, encoding: .utf8)
                     }

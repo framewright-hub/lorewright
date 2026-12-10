@@ -20,7 +20,7 @@ struct WorldsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Worlds").font(.system(size: 11, weight: .semibold)).foregroundStyle(LW.text3).padding(.horizontal, 18)
+            Text("Universum").font(.system(size: 11, weight: .semibold)).foregroundStyle(LW.text3).padding(.horizontal, 18)
             Button { model.showWorlds.toggle() } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "globe.europe.africa").foregroundStyle(LW.accent).frame(width: 18)
@@ -34,7 +34,7 @@ struct WorldsSection: View {
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 10)
-            .help("Switch to another world")
+            .help("Switch to another world in your Universum")
             .accessibilityLabel("World: \(model.world.name). Switch world")
             .popover(isPresented: $model.showWorlds, arrowEdge: .trailing) { WorldsPopover(close: { model.showWorlds = false }) }
         }
@@ -63,7 +63,7 @@ struct WorldsPopover: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Worlds").font(.headline).padding(.horizontal, 8).padding(.bottom, 2)
+            Text("Universum").font(.headline).padding(.horizontal, 8).padding(.bottom, 2)
             ForEach(items) { it in
                 let current = it.url.standardizedFileURL == model.store?.url.standardizedFileURL
                 Button {

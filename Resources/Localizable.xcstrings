@@ -2,6 +2,10 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "!": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "0 turns the daily goal off. A goal for one scene is set in the scene inspector.": {
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
@@ -18,6 +22,10 @@
       "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
     },
+    "A calendar named “Lorewright”, shared by your worlds.": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "A fact holds from a date until a date. The card on the right shows what is true on the world date.": {
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
@@ -32,6 +40,14 @@
     },
     "A relation runs from its date until the next one replaces it or its end date. Only Canon ones count for the Guardian.": {
       "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "A task for tomorrow. It closes when the Inbox is empty.": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "A task in Tasks, linked to this finding. It closes by itself when the finding is gone.": {
+      "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
     "A world folder is created in Documents › Lorewright. You can change the calendar later in World setup › Time & Calendar.": {
@@ -122,6 +138,14 @@
       "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
     },
+    "Add Task for This Entry…": {
+      "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Add Task for This Scene…": {
+      "comment": "Used in MainView.swift, WorkshopViews.swift",
+      "extractionState": "manual"
+    },
     "Add a fact": {
       "comment": "Used in CodexView.swift",
       "extractionState": "manual"
@@ -130,8 +154,16 @@
       "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
+    "Add a task: Revise Sablemouth tomorrow 9am #revise": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "Add at least two houses or groups to the Codex (kind Family or Group) to see how they stand.": {
       "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "Add to Calendar": {
+      "comment": "Used in DashboardView.swift",
       "extractionState": "manual"
     },
     "Address": {
@@ -144,6 +176,10 @@
     },
     "Aliases": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "All": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "All books": {
@@ -200,6 +236,10 @@
     },
     "Asks the model about each sentence that names a Codex entry, with only those entries. Findings wait for your decision.": {
       "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "At a time, with an alert": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "Atlas": {
@@ -294,8 +334,12 @@
       "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
+    "Calendar · Lorewright · all day": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "Cancel": {
-      "comment": "Used in AIHelper.swift, AtlasView.swift, CalendarSetupView.swift, FamiliesView.swift, FamilyCard.swift, Features.swift, GeographyView.swift, HistoryView.swift, PublishViews.swift, WelcomeView.swift, WorkshopViews.swift",
+      "comment": "Used in AIHelper.swift, AtlasView.swift, CalendarSetupView.swift, DashboardView.swift, FamiliesView.swift, FamilyCard.swift, Features.swift, GeographyView.swift, HistoryView.swift, PublishViews.swift, WelcomeView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Canon": {
@@ -430,6 +474,10 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Close when reached": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "Codex": {
       "comment": "Used in CodexView.swift, LorewrightApp.swift",
       "extractionState": "manual"
@@ -454,6 +502,10 @@
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
+    "Confidential world: tasks stay in Lorewright.": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "Conflict with canon": {
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
@@ -470,6 +522,10 @@
       "comment": "Used in Onboarding.swift",
       "extractionState": "manual"
     },
+    "Continue Writing ⏎": {
+      "comment": "Used in DashboardView.swift",
+      "extractionState": "manual"
+    },
     "Copy Sign-in Command": {
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
@@ -480,6 +536,10 @@
     },
     "Create World": {
       "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Dashboard": {
+      "comment": "Used in DashboardView.swift, LorewrightApp.swift",
       "extractionState": "manual"
     },
     "Date": {
@@ -534,8 +594,12 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
+    "Deleted in Reminders. The task stays here.": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "Delete…": {
-      "comment": "Used in GeographyView.swift",
+      "comment": "Used in GeographyView.swift, TasksView.swift",
       "extractionState": "manual"
     },
     "Discard Changes": {
@@ -582,8 +646,16 @@
       "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
+    "Due": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "EPUB 3 with a table of contents, for Apple Books, Kobo and most stores' upload forms.": {
       "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Each square is a chapter, full when it reaches its word goal. A book bar is brass when its goal is met.": {
+      "comment": "Used in DashboardView.swift",
       "extractionState": "manual"
     },
     "Earth Size": {
@@ -686,6 +758,10 @@
       "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
+    "Focus": {
+      "comment": "Used in DashboardView.swift",
+      "extractionState": "manual"
+    },
     "Format": {
       "comment": "Used in LorewrightApp.swift, PublishViews.swift",
       "extractionState": "manual"
@@ -730,6 +806,10 @@
       "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
     },
+    "Goes to Reminders at the next sync": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "Grid": {
       "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
@@ -752,6 +832,14 @@
     },
     "Heading": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Hide Tile": {
+      "comment": "Used in DashboardView.swift",
+      "extractionState": "manual"
+    },
+    "High": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "History": {
@@ -838,12 +926,20 @@
       "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
+    "Keep Only Here": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "Keep in Guardian": {
       "comment": "Used in AIHelper.swift",
       "extractionState": "manual"
     },
     "Keeps a deliberate contradiction (a lie, a forgery, a mistake of the character) out of the report.": {
       "comment": "Used in GuardianMargin.swift, OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Kept only in Lorewright": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "Key": {
@@ -894,8 +990,16 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
+    "Low": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "Lunar (new moon to new moon)": {
       "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Made in Reminders": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "Make Canon": {
@@ -904,6 +1008,10 @@
     },
     "Make This Canonical": {
       "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "Make a Task": {
+      "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
     "Male": {
@@ -940,6 +1048,10 @@
     },
     "Measure": {
       "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "Medium": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "Mentioned in the text": {
@@ -1094,6 +1206,10 @@
       "comment": "Used in MainView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
+    "New Task": {
+      "comment": "Used in DashboardView.swift, LorewrightApp.swift",
+      "extractionState": "manual"
+    },
     "New Version…": {
       "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
@@ -1114,8 +1230,16 @@
       "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
     },
+    "Next Week": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "Night side": {
       "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
+    "No Date": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "No Rank": {
@@ -1132,6 +1256,14 @@
     },
     "No realms yet. Give houses and groups a place under each other with Move Under, or add Part of relations.": {
       "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "No scenes yet.": {
+      "comment": "Used in DashboardView.swift",
+      "extractionState": "manual"
+    },
+    "No tasks yet. Type one above, or use Add Task in the menu of a scene, a Codex entry, a Guardian finding or a comment.": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "No week: dates have no weekday.": {
@@ -1151,7 +1283,7 @@
       "extractionState": "manual"
     },
     "None": {
-      "comment": "Used in CodexView.swift, Stage1.swift",
+      "comment": "Used in CodexView.swift, Stage1.swift, TasksView.swift",
       "extractionState": "manual"
     },
     "None yet": {
@@ -1194,6 +1326,10 @@
       "comment": "Used in CodexView.swift, FamiliesView.swift, GeographyView.swift, HistoryView.swift",
       "extractionState": "manual"
     },
+    "Notes": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "Nothing dated yet. Add an event or a change of realm.": {
       "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
@@ -1230,6 +1366,10 @@
       "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
+    "Only in Lorewright. Reminders sync is off.": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "Only what the reader knows by a world date": {
       "comment": "Used in PublishViews.swift",
       "extractionState": "manual"
@@ -1264,6 +1404,10 @@
     },
     "Open in Write": {
       "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Open worlds on": {
+      "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
     "Optional. The helper answers questions about the scene you are in and checks a scene against the Codex. It reads only that scene and the Codex entries it names. Choose how it runs:": {
@@ -1306,6 +1450,10 @@
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
+    "Plan Writing Sessions": {
+      "comment": "Used in DashboardView.swift",
+      "extractionState": "manual"
+    },
     "Planet": {
       "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
@@ -1328,6 +1476,10 @@
     },
     "Publish…": {
       "comment": "Used in PublishViews.swift",
+      "extractionState": "manual"
+    },
+    "Put Back in Reminders": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "Quote": {
@@ -1374,6 +1526,14 @@
       "comment": "Used in Updater.swift",
       "extractionState": "manual"
     },
+    "Remind Me to Review": {
+      "comment": "Used in InboxView.swift",
+      "extractionState": "manual"
+    },
+    "Reminders and Calendar": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "Remove": {
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
@@ -1382,8 +1542,16 @@
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
+    "Remove Lorewright Items from Reminders and Calendar…": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "Remove as Parent": {
       "comment": "Used in FamilyCard.swift",
+      "extractionState": "manual"
+    },
+    "Remove the link": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "Remove this bond": {
@@ -1404,6 +1572,10 @@
     },
     "Remove this month": {
       "comment": "Used in CalendarSetupView.swift",
+      "extractionState": "manual"
+    },
+    "Removed from Reminders": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "Rename Part…": {
@@ -1526,12 +1698,20 @@
       "comment": "Used in FamilyCard.swift",
       "extractionState": "manual"
     },
+    "Select a task to see and edit it.": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "Select words and press ⌥⌘M to leave yourself a note on them. Comments never go into an export.": {
       "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Send": {
       "comment": "Used in AIHelper.swift",
+      "extractionState": "manual"
+    },
+    "Send to Reminders": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "Sent out": {
@@ -1562,6 +1742,10 @@
       "comment": "Used in AtlasView.swift, GeographyView.swift",
       "extractionState": "manual"
     },
+    "Set a daily goal": {
+      "comment": "Used in DashboardView.swift",
+      "extractionState": "manual"
+    },
     "Settings": {
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
@@ -1582,6 +1766,10 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Show All Tiles": {
+      "comment": "Used in DashboardView.swift",
+      "extractionState": "manual"
+    },
     "Show World in Finder": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
@@ -1592,6 +1780,10 @@
     },
     "Show in Finder": {
       "comment": "Used in AtlasView.swift, OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Show other calendars as Busy on the Dashboard": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "Show the Whole Planet": {
@@ -1666,12 +1858,24 @@
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
     },
-    "Switch to another world": {
+    "Switch to another world in your Universum": {
       "comment": "Used in WorldSwitcher.swift",
       "extractionState": "manual"
     },
     "Sworn siblings": {
       "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "Sync Now": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
+    "Sync tasks with Reminders": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
+    "Sync with Reminders…": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "Synopsis": {
@@ -1687,6 +1891,14 @@
       "extractionState": "manual"
     },
     "Take Scene Snapshot": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Task": {
+      "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Tasks": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
@@ -1774,6 +1986,14 @@
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
+    "This world is confidential: its tasks never go to Reminders or Calendar. Items already there stay until you remove them.": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
+    "Time": {
+      "comment": "Used in DashboardView.swift",
+      "extractionState": "manual"
+    },
     "Time & Calendar": {
       "comment": "Used in CalendarSetupView.swift, LorewrightApp.swift",
       "extractionState": "manual"
@@ -1783,11 +2003,19 @@
       "extractionState": "manual"
     },
     "Title": {
-      "comment": "Used in HistoryView.swift",
+      "comment": "Used in HistoryView.swift, TasksView.swift",
       "extractionState": "manual"
     },
     "To Decide": {
       "comment": "Used in CodexView.swift, FamiliesView.swift, GeographyView.swift, WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Today": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
+    "Tomorrow": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "Torvak, the Northman": {
@@ -1796,6 +2024,10 @@
     },
     "Turn Off": {
       "comment": "Used in AISettingsUI.swift",
+      "extractionState": "manual"
+    },
+    "Turn this comment into a task. Resolving the comment closes it.": {
+      "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Turns this calendar into a Custom one with the same months, which you can then rename and resize": {
@@ -1830,8 +2062,12 @@
       "comment": "Used in InboxView.swift",
       "extractionState": "manual"
     },
+    "Universum": {
+      "comment": "Used in WorldSwitcher.swift",
+      "extractionState": "manual"
+    },
     "Until": {
-      "comment": "Used in FamiliesView.swift, FamilyCard.swift",
+      "comment": "Used in DashboardView.swift, FamiliesView.swift, FamilyCard.swift",
       "extractionState": "manual"
     },
     "Update": {
@@ -1854,12 +2090,20 @@
       "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
+    "WHERE THE STORY STANDS": {
+      "comment": "Used in DashboardView.swift",
+      "extractionState": "manual"
+    },
     "Week": {
       "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
     "What it is like, in a sentence or two": {
       "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
+    "What leaves this Mac with iCloud: the titles, notes and dates of tasks you write, session times, milestones and, if the last switch is on, a word count. Never scene text, Codex entries or maps. With an On My Mac account nothing leaves.": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "What the model will read": {
@@ -1922,10 +2166,6 @@
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
-    "Worlds": {
-      "comment": "Used in WorldSwitcher.swift",
-      "extractionState": "manual"
-    },
     "Worlds you open appear here.": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
@@ -1936,6 +2176,10 @@
     },
     "Write one scene, see the whole book as index cards, or read it as an outline.": {
       "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Write today's word count into finished writing sessions": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "Write your book inside the world it happens in.": {
@@ -1950,6 +2194,10 @@
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
+    "Writing sessions and milestones in Calendar": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "Your name as it goes on the title page": {
       "comment": "Used in PublishViews.swift, WorkshopViews.swift",
       "extractionState": "manual"
@@ -1958,7 +2206,7 @@
       "comment": "Used in Stage1.swift",
       "extractionState": "manual"
     },
-    "Your world stays on this Mac. Everything that could ever send data is listed here. In this version that is the AI Helper (on this Mac, your ChatGPT or Claude plan, or an API key), the update check and the connection to Claude and ChatGPT, and all three are off until you turn them on.": {
+    "Your world stays on this Mac. Everything that could ever send data is listed here. In this version that is the AI Helper (on this Mac, your ChatGPT or Claude plan, or an API key), the update check, the connection to Claude and ChatGPT, and tasks in Reminders and Calendar, and all four are off until you turn them on.": {
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
@@ -2078,12 +2326,16 @@
       "comment": "Used in AtlasView.swift",
       "extractionState": "manual"
     },
+    "missing": {
+      "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
     "names": {
       "comment": "Used in Onboarding.swift",
       "extractionState": "manual"
     },
     "none": {
-      "comment": "Used in MainView.swift",
+      "comment": "Used in MainView.swift, TasksView.swift",
       "extractionState": "manual"
     },
     "not a date in this calendar": {
@@ -2132,6 +2384,10 @@
     },
     "your own": {
       "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
+    "⏎": {
+      "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
     "♀": {

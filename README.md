@@ -1,6 +1,6 @@
-# Lorewright 0.20.1
+# Lorewright 0.21.0
 
-A macOS app for writers of long fiction: the manuscript and the world it happens in, in one place. Everything stays on this Mac. The only requests that can leave it are the update check and the AI Helper when you choose your ChatGPT or Claude plan or an API key; both are off until you turn them on, and a confidential project never leaves this Mac.
+A macOS app for writers of long fiction: the manuscript and the world it happens in, in one place. Everything stays on this Mac. The only things that can leave it are the update check, the AI Helper when you choose your ChatGPT or Claude plan or an API key, and tasks and writing sessions in Reminders and Calendar when those use iCloud; all are off until you turn them on, and a confidential project never leaves this Mac.
 
 [![Lorewright 0.20, a tour of every step: watch the film on YouTube](docs/screenshots/readme/tutorial-film.jpg)](https://youtu.be/YfrFse4iKnk)
 
@@ -48,8 +48,8 @@ The screens show Blood Legacy, the made up sample world that ships with the app.
 Download the zip or the disk image from the [latest release](https://github.com/framewright-hub/lorewright/releases/latest), or build from source:
 
 1. **Installed copy:** `~/Applications/Lorewright.app` (open it from Finder or Spotlight).
-2. **Disk image:** `dist/Lorewright-0.20.1.dmg`, drag the app to Applications.
-3. **Zip:** `dist/Lorewright-0.20.1.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
+2. **Disk image:** `dist/Lorewright-0.21.0.dmg`, drag the app to Applications.
+3. **Zip:** `dist/Lorewright-0.21.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
 4. **From source:** `scripts/build-app.sh` builds `dist/Lorewright.app` (release, ad hoc signature, Hardened Runtime).
 
 The app is not notarized. If macOS refuses to open a downloaded copy, right click the app and choose Open.
@@ -60,6 +60,9 @@ Requires macOS 14 or later (built for the host architecture).
 
 ### Write
 
+- **Dashboard:** the start screen of a world. Today's words against the daily goal and the writing streak, where the story stands (world date, book, chapter, scene, one click to continue), what needs you (Guardian findings by rule, the Import Inbox, open comments), the next tasks, the week with tasks and writing sessions, each book's words against its goal chapter by chapter, and the scenes changed last. Settings › General chooses whether a world opens on the Dashboard or on the last section.
+- **Tasks:** a to-do list for the world, grouped like Reminders (overdue, today, upcoming, someday, done). Quick add reads “Revise Sablemouth tomorrow 9am #revise !high”. A task can link to a scene, chapter, book, Codex entry, Guardian finding, the Import Inbox or a comment, and closes by itself when the finding is gone, the Inbox is empty, the comment is resolved or a chapter reaches its word goal. Add Task is in the menu of a scene and a Codex entry, on Guardian findings and on comments, and as a Shortcuts action.
+- **Reminders and Calendar** (off until you turn them on in the Privacy Center, never for a confidential world): each world's tasks in a Reminders list of their own, kept in step both ways, so a task ticked off on the iPhone is done in Lorewright too; writing sessions and milestones in a calendar named Lorewright, with today's word count written into a finished session; other calendars shown as Busy on the Dashboard if you allow it.
 - **Manuscript:** books, chapters and scenes in a binder; TextKit 2 editor with Codex names highlighted (Draft names with a dashed underline); click a name to see its card for the scene's world date; "Add to Codex as Draft" in the editor's context menu; autosave and a snapshot of each scene before its first edit in a session.
 - **Writer's workshop:** the manuscript as a cork board of index cards (drag to reorder, also between chapters) or as an outline with synopses, POV, world date, place and status; comments anchored to the words they are about; typewriter mode; book export as a print PDF (6 × 9 in, A5, or standard manuscript) and as EPUB 3.
 - **Parts, goals and custom fields:** parts inside books, words a day and per scene, your own fields on Codex entries.
@@ -100,11 +103,12 @@ Requires macOS 14 or later (built for the host architecture).
 
 - **AI Helper** (off until you turn it on): ask about a scene or check it against the Codex with a model on this Mac (Apple Intelligence, Ollama, LM Studio), your ChatGPT or Claude plan through your own signed-in Codex or Claude Code, or an API key (OpenAI, Anthropic, DeepSeek, OpenRouter, Gemini, Groq, Mistral or your own server). Keys stay in the Keychain, you are asked once before anything leaves the Mac, and a confidential project only ever goes to a model on this Mac.
 - **Settings** (button at the bottom of the sidebar, or Command-comma): theme, daily goal, updates, the AI Helper, and the Privacy Center with where the world is stored and which channels exist (all off until you turn them on). A sun and moon button next to the world date switches light and dark.
+- **Reminders and Calendar:** what goes there is the titles, notes and dates of the tasks you write, session times, milestones and, if you allow it, a word count; never scene text, Codex entries or maps. With an On My Mac account nothing leaves the Mac. The app is signed ad hoc, so macOS asks for access again after each update.
 
 ## What it does not do
 
 - It runs only on a Mac, and the interface is in English. There is no Windows, phone or tablet version.
-- It is for one writer on one computer. There is no shared editing and no sync service.
+- It is for one writer on one computer. There is no shared editing and no sync service for the world itself; only tasks and writing sessions can go to Reminders and Calendar.
 - The Guardian knows its rules and the facts in your Codex, and nothing more. It does not understand plot, and a fact that was never written down cannot be checked.
 - The print PDF and the EPUB are clean and readable. They have not been tested against the requirements of every store or printer.
 - Imports were checked on test projects, not on every real one, so keep your original files.
@@ -112,14 +116,14 @@ Requires macOS 14 or later (built for the host architecture).
 
 ## Files
 
-A world is a folder `Name.lorewright` in `~/Documents/Lorewright`: `world.json` (Codex, facts, events, calendar), `manuscript/*.md` (one scene per file with front matter) and `snapshots/`. You can read and edit them without the app.
+A world is a folder `Name.lorewright` in `~/Documents/Lorewright`: `world.json` (Codex, facts, events, calendar), `manuscript/*.md` (one scene per file with front matter), `tasks.json`, `comments.json` and `snapshots/`. You can read and edit them without the app.
 
 ## Development
 
 - `swift build` builds the core library, the app and `lw-check`.
 - `.build/release/lw-check SampleWorld` checks the sample world (Blood Legacy): the Guardian against `SampleWorld/key.json`, every scene finding anchored in its text, and world integrity (ids, references, dates, maps, comments), then runs the self-tests of the app's features on the fixture `Fixtures/saltmarch-world` (The Saltmarch Cycle). Any world folder works in place of `SampleWorld`. `--no-self-test` leaves the self-tests out, `lw-check` alone runs only them, `--quiet` hides the list of findings. Exit code 0 when everything passed.
 - `docs/SAMPLE-WORLD.md` lists what a sample world needs and what `scripts/build-app.sh` ships of it (never `key.json`).
-- Test launch arguments: `--sample [--fresh]`, `--section codex|timeline|guardian|import`, `--settings general|privacy`, `--perf-typing N`, `--perf-date N`, `--scene <id>`, `--entity <id>`, `--scan`, `--shot` (window 1440×900).
+- Test launch arguments: `--sample [--fresh]`, `--section codex|timeline|guardian|import`, `--settings general|privacy`, `--perf-typing N`, `--perf-date N`, `--scene <id>`, `--entity <id>`, `--scan`, `--shot` (window 1440×900), `--task <id>`, `--tasks-fake-store` (sync against a list in memory), `--sync-test <report> [--sync-keep]` (sync end to end against the real Reminders and Calendar; use a copy of a world), `--sync-status <report>`.
 
 ## Checking a download
 

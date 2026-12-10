@@ -12,6 +12,8 @@ struct MainView: View {
             ZStack {
                 LW.canvas.ignoresSafeArea()
                 switch model.section {
+                case .dashboard: DashboardView()
+                case .tasks: TasksView()
                 case .search: SearchView()
                 case .manuscript: ManuscriptView()
                 case .codex: CodexView()
@@ -57,6 +59,8 @@ struct Sidebar: View {
 
             List(selection: Binding(get: { model.section }, set: { if let s = $0 { model.section = s } })) {
                 SwiftUI.Section("Write") {
+                    row(.dashboard, badge: nil)
+                    row(.tasks, badge: model.openTasks.filter { TaskGroup.of($0) == .overdue || TaskGroup.of($0) == .today }.count, lamp: model.openTasks.contains { TaskGroup.of($0) == .overdue })
                     if model.isVisible(.manuscript) { row(.manuscript, badge: model.scenes.count) }
                     if model.isVisible(.search) { row(.search, badge: nil) }
                 }
@@ -84,8 +88,7 @@ struct Sidebar: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(model.lastSaved.map { "Saved on this Mac, \($0.formatted(date: .omitted, time: .shortened))" } ?? "Saved on this Mac").font(.caption)
-                let ai = model.aiSettings
-                Text(ai.enabled && ai.provider.company != nil && !model.confidential ? "AI questions leave this Mac" : "Nothing leaves this Mac")
+                Text(model.leavesMacLine)
                     .font(.caption.weight(.semibold)).foregroundStyle(LW.accent)
             }
             .foregroundStyle(LW.text2)
@@ -218,6 +221,7 @@ struct Binder: View {
                                     .tag(sc.id)
                                     .contextMenu {
                                         Button("New Scene After") { model.select(scene: sc.id); model.addScene() }
+                                        Button("Add Task for This Scene…") { model.task(forScene: sc.id) }
                                         Divider()
                                         Button("Move Up") { model.move(scene: sc.id, by: -1) }
                                         Button("Move Down") { model.move(scene: sc.id, by: 1) }

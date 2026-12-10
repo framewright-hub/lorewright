@@ -95,6 +95,7 @@ struct CodexView: View {
                             Spacer()
                             StatusPill(status: e.status)
                         }.tag(e.id)
+                        .contextMenu { Button("Add Task for This Entry…") { model.task(forEntry: e.id) } }
                     }
                 }.scrollContentBackground(.hidden)
             }

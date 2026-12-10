@@ -107,6 +107,7 @@ enum SettingsNav {
 struct GeneralSettings: View {
     @EnvironmentObject var model: AppModel
     @AppStorage("appearance") private var appearance = Appearance.system.rawValue
+    @AppStorage("openOn") private var openOn = OpenOn.dashboard.rawValue
 
     var body: some View {
         ScrollView {
@@ -121,6 +122,9 @@ struct GeneralSettings: View {
                         .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 360)
                         .onChange(of: appearance) { _, v in Appearance.apply(Appearance(rawValue: v) ?? .system) }
                         Text("The sun and moon button next to the world date switches between light and dark.").font(.caption).foregroundStyle(LW.text2)
+                        Picker("Open worlds on", selection: $openOn) {
+                            ForEach(OpenOn.allCases, id: \.self) { Text($0.title).tag($0.rawValue) }
+                        }.pickerStyle(.segmented).frame(maxWidth: 360)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
                 Card {

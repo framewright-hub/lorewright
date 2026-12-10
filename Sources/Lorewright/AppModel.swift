@@ -3,6 +3,7 @@ import AppKit
 import LorewrightCore
 
 enum Section: String, CaseIterable, Identifiable {
+    case dashboard = "Dashboard", tasks = "Tasks"
     case search = "Search"
     case calendar = "Time & Calendar", geography = "Geography", history = "History", cartographer = "Cartographer", globe = "Globe"
     case manuscript = "Manuscript", codex = "Codex", timeline = "Timeline", atlas = "Atlas", families = "Families", factions = "Factions", guardian = "Guardian", inbox = "Import Inbox"
@@ -10,6 +11,8 @@ enum Section: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var symbol: String {
         switch self {
+        case .dashboard: return "rectangle.3.group"
+        case .tasks: return "checklist"
         case .search: return "magnifyingglass"
         case .manuscript: return "book.closed"
         case .codex: return "square.grid.2x2"
@@ -38,8 +41,14 @@ final class AppModel: ObservableObject {
     @Published var store: ProjectStore?
     @Published var world = World.empty(name: "Untitled World", calendar: .standard)
     @Published var scenes: [Scene] = []
-    @Published var issues: [Issue] = []
+    @Published var issues: [Issue] = [] { didSet { if store != nil { autoCloseTasks() } } }
     @Published var section: Section = .manuscript
+    /// The world's tasks (tasks.json) and the task open in Tasks.
+    @Published var tasks = TaskBook()
+    @Published var selectedTaskID: String?
+    @Published var taskSyncStatus: String?
+    @Published var taskSyncing = false
+    @Published var calendarEvents: [CalendarItem] = []
     @Published var selectedSceneID: String?
     @Published var selectedEntityID: String?
     @Published var inspectedEntityID: String?
@@ -73,7 +82,7 @@ final class AppModel: ObservableObject {
     @Published var newEntryName = ""
     @Published var editorScroll: NSRange?
     @Published var reloadToken = 0
-    @Published var comments: [SceneComment] = []
+    @Published var comments: [SceneComment] = [] { didSet { if store != nil { autoCloseTasks() } } }
     @Published var commentFocus: String?
     @Published var showWorlds = false
     @Published var bookExport: String?
@@ -109,9 +118,12 @@ final class AppModel: ObservableObject {
             selectedSceneID = sortedScenes.first?.id
             if let sc = selectedScene, let d = calendar.day(sc.date) { worldDay = d } else { worldDay = dateRange.upperBound }
             selectedEntityID = world.entities.first?.id
-            section = scenes.isEmpty ? .manuscript : section
+            section = scenes.isEmpty ? .manuscript : (OpenOn.current == .dashboard ? .dashboard : section)
             importBatches = s.importBatches()
+            tasks = s.loadTasks()
+            selectedTaskID = nil
             comments = s.loadComments()
+            worldOpenedForTasks()
             autoBackup(reason: "on open", minAge: 3600)
             backupTimer?.invalidate()
             backupTimer = Timer.scheduledTimer(withTimeInterval: 20 * 60, repeats: true) { [weak self] _ in
@@ -182,6 +194,12 @@ final class AppModel: ObservableObject {
                 if changed { try? a.save(world: mine) }
             }
         }
+        // Tasks (0.21): the sample's, unless the copy has its own, with their dates moved to this week.
+        let t = dst.appendingPathComponent("tasks.json")
+        if !fm.fileExists(atPath: t.path) { try? fm.copyItem(at: src.appendingPathComponent("tasks.json"), to: t) }
+        let ts = ProjectStore(url: dst)
+        var book = ts.loadTasks()
+        if book.sampleAnchor != nil { book.rebaseSample(to: Date()); try? ts.save(tasks: book) }
         open(dst)
         if fresh || !UserDefaults.standard.bool(forKey: "tourDone") { startTour() }
     }
@@ -212,6 +230,7 @@ final class AppModel: ObservableObject {
         if dirty { autoBackup(reason: "on close", minAge: 0) }
         backupTimer?.invalidate()
         store = nil; scenes = []; issues = []; proposals = []; importBatches = []
+        tasks = TaskBook(); selectedTaskID = nil; calendarEvents = []; taskSyncStatus = nil
     }
 
     // MARK: derived

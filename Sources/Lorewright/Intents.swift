@@ -119,6 +119,32 @@ struct OpenEntryIntent: AppIntent {
     }
 }
 
+struct AddTaskIntent: AppIntent {
+    static let title: LocalizedStringResource = "Add Lorewright Task"
+    static let description = IntentDescription("Adds a task to the world open in Lorewright. The text is read like quick add in Tasks: “Revise Sablemouth tomorrow 9am #revise !high”. It goes to Reminders at the next sync if sync is on.")
+    @Parameter(title: "Task", requestValueDialog: "What is the task?") var text: String
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<String> {
+        guard let u = IntentWorld.url else { throw IntentProblem.message("Open a world in Lorewright first.") }
+        let q = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { throw IntentProblem.message("The task is empty.") }
+        let t: WorldTask
+        if let m = AppModel.current, m.store?.url == u {
+            t = QuickAdd.parse(q, scenes: m.scenes.map { ($0.id, $0.title) }).task()
+            m.addTask(t, open: false)
+        } else {
+            let s = ProjectStore(url: u)
+            let scenes = (try? s.loadScenes()) ?? []
+            t = QuickAdd.parse(q, scenes: scenes.map { ($0.id, $0.title) }).task()
+            var book = s.loadTasks()
+            book.tasks.append(t)
+            try s.save(tasks: book)
+        }
+        let when = t.due.map { ", " + $0.formatted(date: .abbreviated, time: t.dueHasTime ? .shortened : .omitted) } ?? ""
+        return .result(value: "Added: \(t.title)\(when)")
+    }
+}
+
 struct LorewrightShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: LookUpEntryIntent(), phrases: ["Look up \(\.$entry) in \(.applicationName)", "Look up in \(.applicationName)"],
@@ -129,5 +155,7 @@ struct LorewrightShortcuts: AppShortcutsProvider {
                     shortTitle: "Add Note to Entry", systemImageName: "note.text.badge.plus")
         AppShortcut(intent: OpenEntryIntent(), phrases: ["Open \(\.$entry) in \(.applicationName)"],
                     shortTitle: "Open Entry", systemImageName: "arrow.up.forward.app")
+        AppShortcut(intent: AddTaskIntent(), phrases: ["Add a task in \(.applicationName)", "New \(.applicationName) task"],
+                    shortTitle: "Add Task", systemImageName: "checklist")
     }
 }

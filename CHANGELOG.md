@@ -2,6 +2,34 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.21.0 (2026-12-10)
+
+### Dashboard
+- A new start screen for each world, first in the Write group (Command-Shift-1). Seven tiles: Today (words against the daily goal, the streak and the last two weeks), Where the story stands (the world date, book, chapter and scene you were in, with Continue Writing), Needs you (Guardian findings by rule, the Import Inbox, open comments), Up next, This week, Books (words against each book's goal, chapter by chapter) and Recently changed.
+- Every tile opens the section it comes from. A tile can be hidden from its context menu, and Show All Tiles brings them back.
+- Settings › General › Open worlds on: the Dashboard, or the section you were in last.
+
+### Tasks
+- A to-do list for each world (Command-Shift-2), kept in `tasks.json` in the world folder, so it travels with backups. Groups as in Reminders: overdue, today, upcoming, someday and done.
+- Quick add reads dates, times, priority and kind: “Revise Sablemouth tomorrow 9am #revise !high” is a revision task for tomorrow at 9:00, high priority, linked to the scene named Sablemouth.
+- A task can link to a scene, chapter, book, Codex entry, Guardian finding, the Import Inbox or a comment, and it closes by itself when the finding is gone, the Inbox is empty, the comment is resolved or the chapter reaches its word goal.
+- Add Task is in the context menu of scenes and Codex entries, on Guardian findings (Make a Task), on comments (Task) and in the Import Inbox (Remind Me to Review). New Task is Control-Command-T.
+- Shortcuts action Add Lorewright Task, with the same quick add.
+
+### Reminders and Calendar
+- Off until you turn it on in the Privacy Center, and never for a confidential world.
+- Each world's tasks go to a Reminders list of their own, “Lorewright · <world>”, both ways: done, dates, notes and priority changed on an iPhone come back, and a task made in that list becomes a task in Lorewright. When both sides changed the same field, the newer change wins. A reminder deleted in Reminders leaves the task in Lorewright, marked, for you to decide.
+- Writing sessions and milestones go to a calendar named Lorewright, shared by your worlds. Plan Sessions on the Dashboard adds sessions on chosen weekdays; each links back to the Dashboard or a scene with a lorewright:// link. A finished session can carry today's word count, never a scene title.
+- Other calendars can show as Busy on the Dashboard. Only the time is read.
+- Remove Lorewright Items takes the list, the milestones and the sessions out of Reminders and Calendar. The tasks stay in Lorewright.
+- The app is signed ad hoc, so macOS forgets the access after each update. Opening a world with sync on asks again.
+- Tested end to end against Reminders and Calendar with iCloud.
+
+### Other
+- The world switcher at the top of the sidebar is headed Universum.
+- The sample world has tasks of its own, with their dates moved to the week you open it.
+- The sidebar footer names what leaves the Mac: AI questions, tasks, sessions, or nothing.
+
 ## 0.20.1 (2026-12-10)
 
 ### Privacy Center
