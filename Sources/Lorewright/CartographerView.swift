@@ -11,6 +11,7 @@ struct CartographerView: View {
     @State private var selected: String?
     @State private var framing: String?      // child map being placed on its parent
     @State private var showProposals = true
+    @State private var editingLand: String?  // map whose land for the globe is being corrected
 
     var w: World { model.world }
 
@@ -28,9 +29,10 @@ struct CartographerView: View {
             let args = ProcessInfo.processInfo.arguments
             if let i = args.firstIndex(of: "--cartographer"), i + 1 < args.count { selected = args[i + 1] }
             if let f = model.cartographerFocus { selected = f; model.cartographerFocus = nil }
+            if let i = args.firstIndex(of: "--land-for-globe"), i + 1 < args.count { editingLand = args[i + 1] }   // test hook
             if selected == nil { selected = "__world" }
         }
-        .onChange(of: model.cartographerFocus) { _, f in if let f { selected = f; framing = nil; model.cartographerFocus = nil } }
+        .onChange(of: model.cartographerFocus) { _, f in if let f { selected = f; framing = nil; editingLand = nil; model.cartographerFocus = nil } }
     }
 
     // MARK: tree
@@ -44,7 +46,7 @@ struct CartographerView: View {
             }.padding(14)
             Text("Places by where they lie on \(model.calendar.format(model.worldDay)). A map icon marks the ones with a map.")
                 .font(.caption).foregroundStyle(LW.text3).padding(.horizontal, 14).padding(.bottom, 6)
-            List(selection: Binding(get: { selected }, set: { selected = $0; framing = nil })) {
+            List(selection: Binding(get: { selected }, set: { selected = $0; framing = nil; editingLand = nil })) {
                 Label("World", systemImage: "globe").tag(Optional("__world"))
                 ForEach(nodes) { n in
                     HStack(spacing: 6) {
@@ -69,14 +71,19 @@ struct CartographerView: View {
     var pathBar: some View {
         let path = place.map { Cartography.path(to: $0, on: model.worldDay, in: w) } ?? []
         return HStack(spacing: 6) {
-            Button("World") { selected = "__world"; framing = nil }.buttonStyle(.link)
+            Button("World") { selected = "__world"; framing = nil; editingLand = nil }.buttonStyle(.link)
             ForEach(path, id: \.self) { id in
                 Image(systemName: "chevron.right").font(.caption2).foregroundStyle(LW.text3)
-                Button(w.entity(id)?.name ?? id) { selected = id; framing = nil }
+                Button(w.entity(id)?.name ?? id) { selected = id; framing = nil; editingLand = nil }
                     .buttonStyle(.link).fontWeight(id == place ? .bold : .regular)
                 if Cartography.map(of: id, in: w) != nil { Image(systemName: "map").font(.caption2).foregroundStyle(LW.text3) }
             }
             Spacer()
+            if let m = place.map({ Cartography.map(of: $0, in: w) }) ?? Cartography.worldMaps(w).first {
+                Button { framing = nil; editingLand = editingLand == m.id ? nil : m.id } label: { Label("Land for Globe", systemImage: "globe.europe.africa") }
+                    .disabled(model.store == nil)
+                    .help("What of this map lies on the globe: take out a frame, cartouche or compass, or give back land")
+            }
             if let p = place {
                 if let m = Cartography.map(of: p, in: w) {
                     Button { framing = m.id } label: { Label(m.parent == nil ? "Place on Parent Map" : "Move on Parent Map", systemImage: "rectangle.dashed") }
@@ -95,7 +102,9 @@ struct CartographerView: View {
     // MARK: content
 
     @ViewBuilder var content: some View {
-        if let framing, let child = w.maps.first(where: { $0.id == framing }), let parent = child.place.flatMap(parentMap(for:)) {
+        if let editingLand, w.maps.contains(where: { $0.id == editingLand }) {
+            LandMaskEditor(mapID: editingLand) { self.editingLand = nil }.id("land-\(editingLand)")
+        } else if let framing, let child = w.maps.first(where: { $0.id == framing }), let parent = child.place.flatMap(parentMap(for:)) {
             AtlasView(pinned: parent.id, frameChild: framing, framed: { self.framing = nil })
                 .id("frame-\(framing)")
         } else if let p = place {

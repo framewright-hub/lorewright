@@ -38,6 +38,7 @@ struct WelcomeView: View {
                                     Spacer()
                                 }.padding(8).contentShape(Rectangle())
                             }.buttonStyle(.plain)
+                            .contextMenu { Button("Move to Trash…", role: .destructive) { model.trashWorld(u, name: u.deletingPathExtension().lastPathComponent) } }
                         }
                         Spacer()
                     }
