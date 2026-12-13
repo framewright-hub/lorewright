@@ -2,6 +2,15 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.22.1 (2026-12-13)
+
+### Globe and Cartographer
+
+- Islands and offshore maps now appear where the parent map shows open water. In Blood Legacy, try Saltgallows and the submerged ruins of Valmyr.
+- Scroll or pinch over a place to zoom through nested maps. Choose Zoom to Map in Globe or Show on Globe in Cartographer to go straight to a placed map.
+- To build a planet from separate maps, choose Create World Grid in Cartographer, then use Place on Parent Map for each level. You can set the scale in miles later.
+- Transparent maps keep separate islands. Use Land for Globe to adjust coastlines on illustrated maps.
+
 ## 0.22.0 (2026-12-13)
 
 ### Workshop

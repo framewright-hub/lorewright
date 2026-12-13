@@ -75,6 +75,22 @@ public enum Cartography {
     /// Maps that lie on a map.
     public static func children(of mapID: String, in w: World) -> [AtlasMap] { w.maps.filter { $0.parent == mapID }.sorted { $0.name < $1.name } }
 
+    public static let gridNote = "Globe placement grid"
+
+    /// A calibrated 2:1 frame for authors starting with separate maps. The grid
+    /// stays in the Atlas. On the globe only maps placed on it supply terrain.
+    public static func placementGrid(in w: World, folder: URL) throws -> AtlasMap {
+        guard worldMaps(w).isEmpty else { throw Geography.Refusal("This world already has a base map.") }
+        let sheet = try blankSheet(named: "World Grid", width: 4096, height: 2048)
+        defer { try? FileManager.default.removeItem(at: sheet.deletingLastPathComponent()) }
+        var id = "map-world-grid"
+        while w.maps.contains(where: { $0.id == id }) { id += "-1" }
+        var grid = try Atlas.importImage(sheet, world: folder, into: nil, name: "World Grid", note: gridNote, newID: id)
+        grid.milesPerPixel = Globe.setup(w).circumference / 4096
+        grid.origin = [2048, 1024]
+        return grid
+    }
+
     /// A plain sheet to draw on when there is no image of a place yet: parchment with a faint grid. Written to a
     /// temporary PNG that the Atlas import then locks like any other map.
     public static func blankSheet(named name: String = "Sheet", width: Int = 2400, height: Int = 1600) throws -> URL {

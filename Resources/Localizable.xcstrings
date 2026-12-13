@@ -334,6 +334,10 @@
       "comment": "Used in LandMaskEditor.swift",
       "extractionState": "manual"
     },
+    "Build a world from separate maps": {
+      "comment": "Used in CartographerView.swift",
+      "extractionState": "manual"
+    },
     "Calendar": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
@@ -556,6 +560,10 @@
     },
     "Create World": {
       "comment": "Used in WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Create World Grid": {
+      "comment": "Used in CartographerView.swift",
       "extractionState": "manual"
     },
     "Dashboard": {
@@ -842,6 +850,10 @@
       "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
     },
+    "Go straight to any map placed in Cartographer": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
     "Go to Section Bar": {
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
@@ -940,10 +952,6 @@
     },
     "Import from World Anvil, Campfire or Kanka…": {
       "comment": "Used in LorewrightApp.swift",
-      "extractionState": "manual"
-    },
-    "Import one in the Atlas first; maps of places then lie on it.": {
-      "comment": "Used in CartographerView.swift",
       "extractionState": "manual"
     },
     "In ": {
@@ -1586,6 +1594,14 @@
       "comment": "Used in AtlasView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
+    "Place this map on a parent connected to the world to see it on Globe.": {
+      "comment": "Used in CartographerView.swift",
+      "extractionState": "manual"
+    },
+    "Placed on ": {
+      "comment": "Used in CartographerView.swift",
+      "extractionState": "manual"
+    },
     "Places": {
       "comment": "Used in AtlasView.swift, FamiliesView.swift, GlobeView.swift",
       "extractionState": "manual"
@@ -1942,6 +1958,10 @@
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
+    "Show on Globe": {
+      "comment": "Used in CartographerView.swift",
+      "extractionState": "manual"
+    },
     "Show other calendars as Busy on the Dashboard": {
       "comment": "Used in TasksView.swift",
       "extractionState": "manual"
@@ -2012,6 +2032,10 @@
     },
     "Start a New World…": {
       "comment": "Used in WorldSwitcher.swift",
+      "extractionState": "manual"
+    },
+    "Start with an empty globe and position each map on a grid, or import a world image in Atlas. The grid spans the full planet and stays invisible on Globe.": {
+      "comment": "Used in CartographerView.swift",
       "extractionState": "manual"
     },
     "State": {
@@ -2136,10 +2160,6 @@
     },
     "The two short forms must differ.": {
       "comment": "Used in CalendarSetupView.swift",
-      "extractionState": "manual"
-    },
-    "The world map is twice as wide as it is high, so it covers the whole planet, pole to pole.": {
-      "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
     },
     "The world map lies on the planet as one region. Its size comes from its scale; here you say how big the planet is and where the map's middle lies.": {
@@ -2435,6 +2455,10 @@
       "extractionState": "manual"
     },
     "Zoom out": {
+      "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
+    "Zoom to Map": {
       "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
     },

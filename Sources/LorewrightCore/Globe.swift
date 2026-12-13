@@ -113,8 +113,49 @@ public enum Globe {
     static func latLon(pixel p: CGPoint, on e: AtlasMap, _ f: Frame) -> LatLon? {
         guard let base = f.base else { return nil }
         if e.id == base.id { return latLon(pixel: p, base: base, setup: f.setup) }
+        // A frame is a pixel transform, even before the author calibrates the world in miles.
+        if let location = basePixel(p, on: e, frame: f) {
+            return latLon(pixel: location, base: base, setup: f.setup)
+        }
         guard let c = e.coords(p), let bp = base.pixel(c) else { return nil }
         return latLon(pixel: bp, base: base, setup: f.setup)
+    }
+
+    public static func basePixel(_ p: CGPoint, on map: AtlasMap, frame f: Frame) -> CGPoint? {
+        var q = p, current = map, visited = Set<String>()
+        while current.id != f.base?.id {
+            guard visited.insert(current.id).inserted, let parent = current.parent,
+                  let next = f.maps.first(where: { $0.id == parent }),
+                  let v = current.current, v.width > 0, let rect = Cartography.frame(of: current),
+                  rect.size.width > 0 else { return nil }
+            let scale = rect.width / Double(v.width)
+            q = CGPoint(x: rect.minX + q.x * scale, y: rect.minY + q.y * scale)
+            current = next
+        }
+        return q
+    }
+
+    /// Intersect a camera ray with the unit globe. Moving the camera, rather than a texture,
+    /// keeps the same geographical point under the pointer across every map level.
+    public static func ground(center: LatLon, altitude: Double, slope: CGPoint) -> LatLon? {
+        let c = 1 + altitude, u = Double(slope.x), v = Double(slope.y)
+        let discriminant = 1 - (u*u + v*v) * (c*c - 1)
+        guard discriminant >= 0 else { return nil }
+        let t = (c*c - 1) / (c + sqrt(discriminant))
+        let a = center.lat * .pi / 180, b = center.lon * .pi / 180
+        let up = (c-t)*sin(a) + t*v*cos(a), forward = (c-t)*cos(a) - t*v*sin(a)
+        return latLon(vector: (forward*sin(b) + t*u*cos(b), up, forward*cos(b) - t*u*sin(b)))
+    }
+
+    public static func zoomCenter(_ center: LatLon, from old: Double, to new: Double, slope: CGPoint) -> LatLon {
+        guard let target = ground(center: center, altitude: old, slope: slope) else { return center }
+        var result = center
+        for _ in 0..<6 {
+            guard let actual = ground(center: result, altitude: new, slope: slope) else { return center }
+            result.lat = min(89.99, max(-89.99, result.lat + target.lat - actual.lat))
+            result.lon = wrap(result.lon + wrap(target.lon - actual.lon))
+        }
+        return result
     }
 
     public static func wrap(_ lon: Double) -> Double {
@@ -160,24 +201,31 @@ public enum Globe {
     public static func patches(_ f: Frame, n: Int = 24) -> [Patch] {
         guard let base = f.base else { return [] }
         var out: [Patch] = []
-        func add(_ m: AtlasMap, depth: Int) {
-            guard let v = m.current, v.width > 0, v.height > 0 else { return }
+        guard n > 0 else { return [] }
+        let children = Dictionary(grouping: f.maps, by: { $0.parent ?? "" })
+        var seen = Set<String>()
+        func add(_ m: AtlasMap, depth: Int, origin: CGPoint, scale: Double) {
+            guard seen.insert(m.id).inserted, let v = m.current, v.width > 0, v.height > 0 else { return }
             if depth > 0 || !isWholePlanet(m) {
-                let e = Cartography.effective(m, in: f.maps)
                 var g: [LatLon] = []
                 g.reserveCapacity((n + 1) * (n + 1))
                 for j in 0...n {
                     for i in 0...n {
-                        let p = CGPoint(x: Double(v.width) * Double(i) / Double(n), y: Double(v.height) * Double(j) / Double(n))
-                        guard let ll = latLon(pixel: p, on: e, f) else { return }
+                        let p = CGPoint(x: origin.x + scale * Double(v.width) * Double(i) / Double(n),
+                                        y: origin.y + scale * Double(v.height) * Double(j) / Double(n))
+                        guard let ll = latLon(pixel: p, base: base, setup: f.setup) else { return }
                         g.append(ll)
                     }
                 }
                 out.append(Patch(id: m.id, name: m.name, file: v.file, place: m.place, depth: depth, grid: g, n: n))
             }
-            if depth < 6 { for c in f.maps.filter({ $0.parent == m.id && $0.rect != nil }).sorted(by: { $0.name < $1.name }) { add(c, depth: depth + 1) } }
+            for child in (children[m.id] ?? []).sorted(by: { $0.id < $1.id }) {
+                guard let r = Cartography.frame(of: child), r.size.width > 0, let cv = child.current, cv.width > 0 else { continue }
+                add(child, depth: depth + 1, origin: CGPoint(x: origin.x + scale*r.minX, y: origin.y + scale*r.minY),
+                    scale: scale * r.width / Double(cv.width))
+            }
         }
-        add(base, depth: 0)
+        add(base, depth: 0, origin: .zero, scale: 1)
         return out
     }
 
@@ -327,4 +375,23 @@ public enum Globe {
         guard let a = latLon(pixel: .zero, base: m, setup: s), let b = latLon(pixel: CGPoint(x: v.width, y: v.height), base: m, setup: s) else { return 360 }
         return angle(a, b)
     }
+}
+
+
+extension Globe.Patch {
+    public var center: LatLon { grid[(n / 2) * (n + 1) + n / 2] }
+
+    /// Sum sampled arcs so broad maps and maps crossing 180° keep their actual footprint.
+    public var spanDegrees: Double {
+        let mid = n / 2
+        var width = 0.0, height = 0.0
+        for i in 0..<n {
+            let a = mid * (n + 1) + i, b = i * (n + 1) + mid
+            width += Globe.angle(grid[a], grid[a + 1])
+            height += Globe.angle(grid[b], grid[b + n + 1])
+        }
+        return max(width, height)
+    }
+
+    public var fitAltitude: Double { min(2.6, max(0.00004, spanDegrees * .pi / 180 * 1.55)) }
 }

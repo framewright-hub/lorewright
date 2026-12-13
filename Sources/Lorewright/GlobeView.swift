@@ -24,12 +24,12 @@ struct GlobeData: Equatable {
     var land: [[LatLon]]          // regions of continents and states, filled when there is no map image
     var extent: Double            // degrees the world map reaches
     var home: LatLon
-    /// 0.22: what each map's land mask is made from (map id; the world map too), and for a map placed on another
-    /// where it lies there, so its mask is cut by the parent's.
     var masks: [String: LandMaskSource] = [:]
-    var clips: [String: Clip] = [:]
+    var parents: [String: String] = [:]
+    var baseID: String?
+    var baseName: String?
+    var gridOnly = false
 
-    struct Clip: Equatable { var parent: String; var rect: CGRect; var parentSize: CGSize }
 }
 
 /// Lets SwiftUI buttons move the camera of the AppKit view.
@@ -60,22 +60,16 @@ struct GlobeView: View {
         let s = Globe.setup(w)
         let land = lines.filter { l in l.closed && ["continent", "state"].contains(w.entity(l.entity)?.kind ?? "") }.map(\.points)
         let patches = Globe.patches(w), maps = w.maps
-        var masks: [String: LandMaskSource] = [:], clips: [String: GlobeData.Clip] = [:]
-        for id in Set(patches.map(\.id) + [base?.id].compactMap { $0 }) {
-            guard let m = maps.first(where: { $0.id == id }), let src = LandMask.source(m, in: w) else { continue }
-            masks[id] = src
-            if let p = m.parent, let r = m.rect, r.count == 3, let pm = maps.first(where: { $0.id == p }), let pv = pm.current, src.width > 0 {
-                clips[id] = GlobeData.Clip(parent: p, rect: CGRect(x: r[0], y: r[1], width: r[2], height: r[2] * Double(src.height) / Double(src.width)),
-                                           parentSize: CGSize(width: pv.width, height: pv.height))
-            }
-        }
-        for c in clips.values where masks[c.parent] == nil {
-            if let pm = maps.first(where: { $0.id == c.parent }), let src = LandMask.source(pm, in: w) { masks[c.parent] = src }
+        var masks: [String: LandMaskSource] = [:], parents: [String: String] = [:]
+        for m in maps {
+            masks[m.id] = LandMask.source(m, in: w)
+            parents[m.id] = m.parent
         }
         return GlobeData(folder: model.store?.url, whole: Globe.isWholePlanet(base), baseFile: base?.current?.file,
                          patches: patches, lines: lines, pins: Globe.pins(w, on: day), labels: Globe.labels(w, on: day),
                          land: land, extent: Globe.extent(w), home: Globe.isWholePlanet(base) ? LatLon(20, 0) : LatLon(s.lat, s.lon),
-                         masks: masks, clips: clips)
+                         masks: masks, parents: parents, baseID: base?.id, baseName: base?.name,
+                         gridOnly: base?.current?.note == Cartography.gridNote && base?.current?.landMask == nil)
     }
 
     var body: some View {
@@ -91,8 +85,8 @@ struct GlobeView: View {
                     Button { controller.home() } label: { Image(systemName: "globe") }.help("Show the whole planet").accessibilityLabel("Show the Whole Planet")
                 }
                 .buttonStyle(.bordered).controlSize(.small).padding(12)
-                if Globe.baseMap(w) == nil || Globe.baseMap(w)?.calibrated == false {
-                    Text(Globe.baseMap(w) == nil ? "No world map yet. Add one in the Atlas; the globe shows it and the places pinned on it." : "The world map has no scale yet. Set it in the Atlas so places can lie on the planet.")
+                if d.baseID == nil || Globe.baseMap(w)?.calibrated == false {
+                    Text(Globe.baseMap(w) == nil ? "Create a World Grid in Cartographer or import a world map in Atlas." : "The world map has no scale yet. Set it in the Atlas so places can lie on the planet.")
                         .font(.callout).padding(10).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
                         .padding(.top, 12).padding(.leading, 60)
                 }
@@ -102,11 +96,18 @@ struct GlobeView: View {
         }
         .onAppear {
             loadSetup()
+            if let id = model.globeMapFocus {
+                model.globeMapFocus = nil
+                if let patch = d.patches.first(where: { $0.id == id }) {
+                    selected = patch.place
+                    DispatchQueue.main.async { controller.fly(to: patch.center, alt: patch.fitAltitude, animated: false) }
+                }
+            }
             let args = ProcessInfo.processInfo.arguments
             if let i = args.firstIndex(of: "--globe"), i + 1 < args.count {
                 let id = args[i + 1]
                 selected = id
-                var alt = 0.02
+                var alt = d.patches.first(where: { $0.place == id })?.fitAltitude ?? 0.02
                 if let j = args.firstIndex(of: "--globe-alt"), j + 1 < args.count, let a = Double(args[j + 1]) { alt = a }
                 if let p = data.pins.first(where: { $0.id == id }) { DispatchQueue.main.async { controller.fly(to: p.at, alt: alt, animated: false) } }
             }
@@ -127,6 +128,17 @@ struct GlobeView: View {
                 Text("Globe").font(LW.serif(22, .bold))
                 Text("The world on \(model.calendar.format(model.worldDay)). Drag to turn, scroll or pinch to zoom, double click to go closer. Click a place or a realm.")
                     .font(.caption).foregroundStyle(LW.text3)
+                if !d.patches.isEmpty {
+                    Menu {
+                        ForEach(d.patches.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }) { patch in
+                            Button(patch.name) {
+                                selected = patch.place
+                                controller.fly(to: patch.center, alt: patch.fitAltitude)
+                            }
+                        }
+                    } label: { Label("Zoom to Map", systemImage: "scope") }
+                    .help("Go straight to any map placed in Cartographer")
+                }
                 if let id = selected, let e = w.entity(id) { card(e, d) }
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Layers").font(.headline)
@@ -147,6 +159,16 @@ struct GlobeView: View {
         .background(LW.side)
     }
 
+    private func mapRoute(_ patch: Globe.Patch, _ d: GlobeData) -> [Globe.Patch] {
+        var path = [patch], here = patch
+        while let parent = d.parents[here.id], parent != d.baseID,
+              let next = d.patches.first(where: { $0.id == parent }), path.count < d.patches.count {
+            path.append(next)
+            here = next
+        }
+        return path.reversed()
+    }
+
     func card(_ e: Record, _ d: GlobeData) -> some View {
         let day = model.worldDay
         return VStack(alignment: .leading, spacing: 6) {
@@ -159,6 +181,19 @@ struct GlobeView: View {
             if e.kind == "state" {
                 let ruler = Geography.ruler(of: e.id, on: day, in: w).flatMap { w.entity($0["value"])?.name }
                 Text([e["rank"], ruler.map { "ruled by \($0)" }].compactMap { $0 }.joined(separator: ", ")).font(.caption).foregroundStyle(LW.text2)
+            }
+            if let patch = d.patches.first(where: { $0.place == e.id }) {
+                let route = mapRoute(patch, d)
+                VStack(alignment: .leading, spacing: 4) {
+                    if let title = d.baseName {
+                        Button(title) { controller.fitMap() }.buttonStyle(.link)
+                    }
+                    ForEach(route) { level in
+                        Button { controller.fly(to: level.center, alt: level.fitAltitude) } label: {
+                            Label(level.name, systemImage: "scope")
+                        }.buttonStyle(.link).padding(.leading, CGFloat(min(6, level.depth)) * 8)
+                    }
+                }
             }
             let path = Cartography.path(to: e.id, on: day, in: w).dropLast().compactMap { w.entity($0)?.name }
             if !path.isEmpty { Text("In " + path.joined(separator: " › ")).font(.caption).foregroundStyle(LW.text2) }
@@ -173,7 +208,11 @@ struct GlobeView: View {
             }.controlSize(.small)
             HStack {
                 Button("History") { model.historyFocus = e.id; model.section = .history }
-                if let p = d.pins.first(where: { $0.id == e.id }) { Button("Go There") { controller.fly(to: p.at, alt: 0.01) } }
+                if let patch = d.patches.first(where: { $0.place == e.id }) {
+                    Button("Go There") { controller.fly(to: patch.center, alt: patch.fitAltitude) }
+                } else if let p = d.pins.first(where: { $0.id == e.id }) {
+                    Button("Go There") { controller.fly(to: p.at, alt: 0.01) }
+                }
             }.controlSize(.small)
         }
         .padding(10).background(LW.accentBg, in: RoundedRectangle(cornerRadius: 10))
@@ -183,7 +222,7 @@ struct GlobeView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Planet").font(.headline)
             if d.whole {
-                Text("The world map is twice as wide as it is high, so it covers the whole planet, pole to pole.").font(.caption).foregroundStyle(LW.text2)
+                Text(d.gridOnly ? "World Grid positions your maps. Only the maps you place in Cartographer appear on the globe." : "The world map is twice as wide as it is high, so it covers the whole planet, pole to pole.").font(.caption).foregroundStyle(LW.text2)
             } else {
                 Text("The world map lies on the planet as one region. Its size comes from its scale; here you say how big the planet is and where the map's middle lies.").font(.caption).foregroundStyle(LW.text2)
             }
@@ -281,7 +320,7 @@ final class GlobeSCNView: SCNView, SCNSceneRendererDelegate {
         cameraNode.camera = cam
         s.rootNode.addChildNode(cameraNode)
         planet.name = "planet"
-        planet.geometry = Self.sphere(segments: 96)
+        planet.geometry = Self.sphere(segments: 384)
         let m = SCNMaterial(); m.lightingModel = .lambert; m.diffuse.contents = Self.ocean(land: []); m.isDoubleSided = false
         planet.geometry?.firstMaterial = m
         for n in [planet, patchRoot, gridRoot, lineRoot, pinRoot] { s.rootNode.addChildNode(n) }
@@ -301,7 +340,7 @@ final class GlobeSCNView: SCNView, SCNSceneRendererDelegate {
     func apply(data d: GlobeData, layers l: GlobeLayers, selected sel: String?) {
         let old = data
         data = d; layers = l; selected = sel
-        let key = ([d.whole ? "whole" : "patch", d.baseFile ?? "", d.folder?.path ?? ""] + d.patches.map { "\($0.id)|\($0.file)|\($0.grid.first?.lat ?? 0)|\($0.grid.last?.lon ?? 0)" } + d.land.map { "\($0.count)" } + d.masks.values.map { LandMask.key($0) + ($0.edited ?? "") }.sorted()).joined(separator: ";")
+        let key = ([d.whole ? "whole" : "patch", d.baseFile ?? "", d.folder?.path ?? ""] + d.patches.map { "\($0.id)|\($0.file)|\(String(describing: $0.grid.first))|\(String(describing: $0.grid.last))" } + d.land.map { "\($0.count)" } + d.masks.values.map { $0.mapID + LandMask.key($0) + ($0.edited ?? "") }.sorted()).joined(separator: ";")
         if key != patchKey { patchKey = key; rebuildSurface(d); if !moved { fitMap(animated: false); moved = false } }
         if old?.lines != d.lines || old == nil { rebuildLines(d) }
         if old?.pins != d.pins || old == nil { rebuildPins(d) }
@@ -324,44 +363,98 @@ final class GlobeSCNView: SCNView, SCNSceneRendererDelegate {
         mat?.diffuse.contents = sea
         let gen = surfaceGeneration &+ 1
         surfaceGeneration = gen
-        if d.whole, let f = d.baseFile, let folder = d.folder, let src = d.masks.values.first(where: { $0.file == f }) {
-            Self.work.async { [weak self] in
+        if d.whole, !d.gridOnly, let f = d.baseFile, let folder = d.folder, let id = d.baseID, let src = d.masks[id] {
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
                 guard let img = LandMask.loadImage(folder.appendingPathComponent(f), maxSide: 8192) else { return }
                 let masked = LandMask.ensure(src, world: folder).flatMap { LandMask.loadImage($0, maxSide: LandMask.maxSide) }.flatMap { LandMask.apply(img, mask: $0) }
                 let out = masked.flatMap { Self.over(sea, $0) } ?? img
                 DispatchQueue.main.async { if self?.surfaceGeneration == gen { mat?.diffuse.contents = out } }
             }
         }
+        tiles.removeAll()
         for p in d.patches {
-            let node = SCNNode(geometry: Self.patchGeometry(p, radius: 1 + 0.00001 * Double(p.depth + 1)))
+            let node = SCNNode(geometry: Self.patchGeometry(p, radius: 1.000002))
             node.name = "patch"
-            node.renderingOrder = 10 + p.depth
-            node.setValue(p.depth, forKey: "depth")
-            node.setValue(Globe.angle(p.grid[0], p.grid[p.grid.count - 1]), forKey: "span")
-            let m = SCNMaterial(); m.lightingModel = .lambert; m.isDoubleSided = true
+            node.renderingOrder = 10 + 2 * p.depth
+            let m = SCNMaterial()
+            m.lightingModel = .lambert
             m.diffuse.contents = NSColor.clear
-            m.transparencyMode = .aOne; m.blendMode = .alpha; m.writesToDepthBuffer = false
+            m.diffuse.mipFilter = .linear
+            m.diffuse.minificationFilter = .linear
+            m.diffuse.magnificationFilter = .linear
+            // Render front faces in placement order. Comparing the depth of independently
+            // triangulated meshes cuts holes in patches where chords dip below the globe.
+            m.isDoubleSided = false
+            m.transparencyMode = .aOne; m.blendMode = .alpha
+            m.writesToDepthBuffer = false; m.readsFromDepthBuffer = false
             node.geometry?.firstMaterial = m
             node.opacity = 0
             patchRoot.addChildNode(node)
-            guard let folder = d.folder, let src = d.masks[p.id] else { continue }
-            let clip = d.clips[p.id].flatMap { c in d.masks[c.parent].map { (c, $0) } }
-            Self.work.async { [weak self] in
-                guard let img = LandMask.loadImage(folder.appendingPathComponent(p.file), maxSide: 4096),
-                      let mask = LandMask.ensure(src, world: folder).flatMap({ LandMask.loadImage($0, maxSide: LandMask.maxSide) }) else { return }
-                let parent = clip.flatMap { c, ps in LandMask.ensure(ps, world: folder).flatMap { LandMask.loadImage($0, maxSide: LandMask.maxSide) }.map { ($0, c.rect, c.parentSize) } }
-                var drawn: CGImage?
-                if parent != nil, src.edited != nil {
-                    var auto = src; auto.edited = nil
-                    drawn = LandMask.ensure(auto, world: folder).flatMap { LandMask.loadImage($0, maxSide: LandMask.maxSide) }.flatMap { LandMask.drawnLand(mask, automatic: $0) }
+            if let src = d.masks[p.id] { tiles.append(Tile(node, p, src)) }
+        }
+    }
+
+    private final class Tile {
+        let node: SCNNode
+        let patch: Globe.Patch
+        let source: LandMaskSource
+        let span: Double
+        var loaded = 0, requested = 0
+        var backdrop: SCNNode?
+        var priority = 0.0
+        init(_ node: SCNNode, _ patch: Globe.Patch, _ source: LandMaskSource) {
+            self.node = node; self.patch = patch; self.source = source
+            span = max(0.0000001, patch.spanDegrees * .pi / 180)
+        }
+    }
+    private var tiles: [Tile] = []
+    private var loading = false
+
+    /// Only one image is in flight. Re-evaluate the next request after every completion
+    /// so a quick zoom does not wait for dozens of now invisible town maps.
+    private func loadNext() {
+        guard !loading, let folder = data?.folder,
+              let tile = tiles.filter({ $0.requested > 0 && $0.loaded != $0.requested })
+                .max(by: { $0.priority < $1.priority }) else { return }
+        loading = true
+        let size = tile.requested, src = tile.source, gen = surfaceGeneration
+        Self.work.async { [weak self] in
+            // A tiny copy supplies the local ground colour when the printed symbols
+            // on a parent map grow larger than the town plan itself.
+            let backdrop = size >= 512 && (!src.point || src.outlineFromImage)
+                ? LandMask.loadImage(folder.appendingPathComponent(src.file), maxSide: 32) : nil
+            let texture: CGImage? = autoreleasepool {
+                guard let img = LandMask.loadImage(folder.appendingPathComponent(src.file), maxSide: size),
+                      let url = LandMask.ensure(src, world: folder),
+                      let mask = LandMask.loadImage(url, maxSide: LandMask.maxSide) else { return nil }
+                // A placed map contributes its own geography. Multiplying its alpha by
+                // the parent's coastline erased entire islands, ports and offshore ruins.
+                return LandMask.apply(img, mask: mask)
+            }
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.loading = false
+                if self.surfaceGeneration == gen, tile.requested > 0 {
+                    tile.loaded = size
+                    if let texture {
+                        tile.node.geometry?.firstMaterial?.diffuse.contents = texture
+                        tile.backdrop?.removeFromParentNode()
+                        tile.backdrop = nil
+                        if let backdrop,
+                           let geometry = tile.node.geometry?.copy() as? SCNGeometry,
+                           let material = geometry.firstMaterial?.copy() as? SCNMaterial {
+                            material.diffuse.contents = backdrop
+                            // Keep the coastline and any user edits at full resolution.
+                            material.transparent.contents = texture
+                            geometry.firstMaterial = material
+                            let overlay = SCNNode(geometry: geometry)
+                            overlay.renderingOrder = tile.node.renderingOrder + 1
+                            tile.node.addChildNode(overlay)
+                            tile.backdrop = overlay
+                        }
+                    }
                 }
-                guard let out = LandMask.apply(img, mask: mask, clip: parent, drawn: drawn) else { return }
-                DispatchQueue.main.async {
-                    guard let self, self.surfaceGeneration == gen else { return }
-                    m.diffuse.contents = out
-                    node.setValue(true, forKey: "ready")
-                    self.updateScale()
-                }
+                self.updateScale()
             }
         }
     }
@@ -389,8 +482,10 @@ final class GlobeSCNView: SCNView, SCNSceneRendererDelegate {
                 var v: [SCNVector3] = [], idx: [Int32] = []
                 for l in group {
                     let start = Int32(v.count)
-                    for p in l.points { let q = Globe.vector(p, radius: 1.00004); v.append(SCNVector3(q.x, q.y, q.z)) }
-                    let n = Int32(l.points.count)
+                    // A two-degree chord dips through the surface between its endpoints.
+                    let points = Globe.densify(l.points, closed: l.closed, step: 0.45)
+                    for p in points { let q = Globe.vector(p, radius: 1.00001); v.append(SCNVector3(q.x, q.y, q.z)) }
+                    let n = Int32(points.count)
                     guard n >= 2 else { continue }
                     for i in 0..<(n - 1) { idx += [start + i, start + i + 1] }
                     if l.closed { idx += [start + n - 1, start] }
@@ -398,7 +493,7 @@ final class GlobeSCNView: SCNView, SCNSceneRendererDelegate {
                 let g = SCNGeometry(sources: [SCNGeometrySource(vertices: v)], elements: [SCNGeometryElement(indices: idx, primitiveType: .line)])
                 let m = SCNMaterial(); m.lightingModel = .constant; m.diffuse.contents = NSColor(hex: color)
                 g.firstMaterial = m
-                let node = SCNNode(geometry: g); node.name = kind == .border ? "border" : "road"
+                let node = SCNNode(geometry: g); node.renderingOrder = 500; node.name = kind == .border ? "border" : "road"
                 lineRoot.addChildNode(node)
             }
         }
@@ -413,7 +508,8 @@ final class GlobeSCNView: SCNView, SCNSceneRendererDelegate {
             let m = SCNMaterial(); m.lightingModel = .constant; m.diffuse.contents = NSColor.white
             g.firstMaterial = m
             let n = SCNNode(geometry: g)
-            let q = Globe.vector(p.at, radius: 1.00005)
+            n.renderingOrder = 510
+            let q = Globe.vector(p.at, radius: 1.000004)
             n.position = SCNVector3(q.x, q.y, q.z)
             n.setValue(p.hasMap, forKey: "hasMap")
             pinRoot.addChildNode(n); pinNodes[p.id] = n
@@ -426,31 +522,77 @@ final class GlobeSCNView: SCNView, SCNSceneRendererDelegate {
         let p = Globe.vector(LatLon(camLat, camLon), radius: 1 + alt)
         cameraNode.position = SCNVector3(p.x, p.y, p.z)
         cameraNode.look(at: SCNVector3(0, 0, 0), up: SCNVector3(0, 1, 0), localFront: SCNVector3(0, 0, -1))
-        cameraNode.camera?.zNear = max(0.00005, alt * 0.2)
+        cameraNode.camera?.zNear = max(0.000001, alt * 0.2)
         cameraNode.camera?.zFar = 1 + alt + 2
         updateScale()
     }
 
     private func updateScale() {
-        // 0.22: a map shows once it is big enough on screen to be read (about 64 points across), fully at twice that;
-        // the world map always shows. Below that the parent's own drawing of the place is enough.
         let fov = Double(cameraNode.camera?.fieldOfView ?? 40) * .pi / 180
         let seen = 2 * alt * tan(fov / 2)
-        for n in patchRoot.childNodes {
-            guard n.value(forKey: "ready") as? Bool == true else { n.opacity = 0; continue }
-            if (n.value(forKey: "depth") as? Int ?? 0) == 0 { n.opacity = 1; continue }
-            let span = (n.value(forKey: "span") as? Double ?? 0) * .pi / 180
-            let points = span / max(1e-9, seen) * Double(bounds.height)
-            n.opacity = CGFloat(max(0, min(1, (points - 64) / 64)))
+        let center = LatLon(camLat, camLon)
+        let halfDiagonal = hypot(Double(bounds.width), Double(bounds.height)) / max(1, Double(bounds.height)) / 2
+        let visibleRadius = min(acos(1 / (1 + alt)), seen * halfDiagonal * 2)
+        var pinScale: [String: Double] = [:]
+        var localDetail = 0.0
+        var planSpan = 0.0
+        for tile in tiles {
+            let p = tile.patch
+            let distance = Globe.angle(center, p.center) * .pi / 180
+            let points = tile.span / seen * Double(bounds.height)
+            let visible = distance <= visibleRadius + tile.span && points >= 0.75
+            if !visible {
+                tile.node.isHidden = true
+                tile.requested = 0
+                if tile.loaded > 0 {
+                    tile.node.geometry?.firstMaterial?.diffuse.contents = NSColor.clear
+                    tile.backdrop?.removeFromParentNode()
+                    tile.backdrop = nil
+                    tile.loaded = 0
+                }
+                continue
+            }
+            let limit = max(tile.source.width, tile.source.height)
+            let pixels = points * Double(window?.backingScaleFactor ?? 2)
+            let resolution = pixels < 180 ? 256 : pixels < 720 ? 1024 : pixels < 1500 ? 2048 : 4096
+            tile.requested = min(limit, resolution)
+            // Prefer detail at the gaze point over an enormous off-centre parent.
+            let coverage = min(points, Double(bounds.height))
+            tile.priority = coverage / (1 + distance / max(seen, 0.000001)) + (p.place == selected && selected != nil ? 2000 : 0)
+            tile.node.isHidden = tile.loaded == 0
+            // Small islands need their silhouette even at overview scale. Bring the
+            // larger regional illustrations in gradually over the parent map.
+            let geographic = tile.source.outlineFromImage || !tile.source.point
+            let t = min(1, max(0, (points - 120) / 420))
+            let floor = p.depth == 0 || tile.source.point ? 1.0 : 0.38
+            tile.node.opacity = CGFloat(floor + (1 - floor) * t*t*(3 - 2*t))
+            if let id = p.place, tile.loaded > 0 {
+                pinScale[id] = min(1, max(0.23, points / 45), max(0.2, 150 / points))
+                if !geographic && distance < tile.span * 0.35 {
+                    planSpan = max(planSpan, tile.span)
+                    localDetail = max(localDetail, min(1, max(0, (points - 35) / 150)))
+                }
+            }
         }
-        let s = CGFloat(max(0.000001, alt * 0.0035))
-        for (id, n) in pinNodes { let k = id == selected ? s * 1.6 : s; n.scale = SCNVector3(k, k, k) }
+        for tile in tiles where tile.backdrop != nil {
+            let fade = min(1, max(0, (tile.span / seen - 6) / 14))
+            tile.backdrop?.opacity = tile.span > planSpan * 8 ? CGFloat(localDetail * fade) : 0
+        }
+        // World-scale routes should not obscure the streets on a town plan.
+        lineRoot.opacity = CGFloat(1 - 0.92 * localDetail)
+        // Coalesce initial layout, saved camera position and Go There in the same run loop.
+        if !loading { DispatchQueue.main.async { [weak self] in self?.loadNext() } }
+        let s = max(0.0000001, alt * 0.0035)
+        for (id, n) in pinNodes {
+            let k = CGFloat(s * (id == selected ? 1.3 : 1) * (pinScale[id] ?? 1))
+            n.scale = SCNVector3(k, k, k)
+        }
         refreshLabels()
     }
 
     func zoom(by f: Double) {
         moved = true
-        alt = max(0.0004, min(4, alt * f))
+        alt = max(0.00004, min(4, alt * f))
         SCNTransaction.begin(); SCNTransaction.animationDuration = 0.25; placeCamera(); SCNTransaction.commit()
     }
 
@@ -471,8 +613,8 @@ final class GlobeSCNView: SCNView, SCNSceneRendererDelegate {
 
     func fly(to ll: LatLon, alt a: Double? = nil, animated: Bool = true) {
         moved = true
-        camLat = max(-85, min(85, ll.lat)); camLon = ll.lon
-        if let a { alt = max(0.0004, min(4, a)) }
+        camLat = max(-89.99, min(89.99, ll.lat)); camLon = ll.lon
+        if let a { alt = max(0.00004, min(4, a)) }
         if animated { SCNTransaction.begin(); SCNTransaction.animationDuration = 0.45; SCNTransaction.completionBlock = { [weak self] in self?.refreshLabels() } }
         placeCamera()
         if animated { SCNTransaction.commit() }
@@ -493,7 +635,7 @@ final class GlobeSCNView: SCNView, SCNSceneRendererDelegate {
         lastDrag = p
         let k = min(0.4, alt * 40 / max(200, Double(bounds.height)))
         camLon -= dx * k / max(0.2, cos(camLat * .pi / 180))
-        camLat = max(-85, min(85, camLat + dy * k))
+        camLat = max(-89.99, min(89.99, camLat + dy * k))
         camLon = Globe.wrap(camLon)
         dragged = true
         placeCamera()
@@ -511,25 +653,31 @@ final class GlobeSCNView: SCNView, SCNSceneRendererDelegate {
         onSelect?(pick(at: p))
     }
 
-    func scroll(_ e: NSEvent) {
+    private func raySlope(at p: CGPoint) -> CGPoint {
+        let k = 2 * tan(Double(cameraNode.camera?.fieldOfView ?? 40) * .pi / 360) / max(1, bounds.height)
+        return CGPoint(x: (p.x - bounds.midX) * k, y: (p.y - bounds.midY) * k)
+    }
+
+    private func zoom(at event: NSEvent, factor: Double) {
         moved = true
-        let dy = e.hasPreciseScrollingDeltas ? Double(e.scrollingDeltaY) : Double(e.scrollingDeltaY) * 8
-        alt = max(0.0004, min(4, alt * exp(-dy * 0.01)))
+        let new = max(0.00004, min(4, alt * factor))
+        let p = convert(event.locationInWindow, from: nil)
+        let c = Globe.zoomCenter(LatLon(camLat, camLon), from: alt, to: new, slope: raySlope(at: p))
+        camLat = c.lat; camLon = c.lon; alt = new
         placeCamera()
+    }
+
+    func scroll(_ e: NSEvent) {
+        let dy = Double(e.scrollingDeltaY) * (e.hasPreciseScrollingDeltas ? 1 : 8)
+        zoom(at: e, factor: exp(-dy * 0.01))
     }
 
     func pinch(_ e: NSEvent) {
-        moved = true
-        alt = max(0.0004, min(4, alt / (1 + Double(e.magnification))))
-        placeCamera()
+        zoom(at: e, factor: 1 / max(0.1, 1 + Double(e.magnification)))
     }
 
-    /// Latitude and longitude under a point of the view, if the planet is there.
     func latLon(at p: CGPoint) -> LatLon? {
-        let hits = hitTest(p, options: [.searchMode: SCNHitTestSearchMode.all.rawValue, .ignoreHiddenNodes: true])
-        guard let h = hits.first(where: { $0.node.name == "planet" || $0.node.name == "patch" }) else { return nil }
-        let c = h.worldCoordinates
-        return Globe.latLon(vector: (Double(c.x), Double(c.y), Double(c.z)))
+        Globe.ground(center: LatLon(camLat, camLon), altitude: alt, slope: raySlope(at: p))
     }
 
     /// A pin within a few points of the click, or the realm whose region holds the clicked spot.
@@ -552,7 +700,7 @@ final class GlobeSCNView: SCNView, SCNSceneRendererDelegate {
     private func span(_ p: [LatLon]) -> Double { (p.map(\.lat).max() ?? 0) - (p.map(\.lat).min() ?? 0) }
 
     /// Where a point of the planet shows in the view, or nil when it is behind the planet or off the view.
-    func screen(_ ll: LatLon, radius r: Double = 1.00005) -> CGPoint? {
+    func screen(_ ll: LatLon, radius r: Double = 1.000004) -> CGPoint? {
         let q = Globe.vector(ll, radius: r)
         let c = Globe.vector(LatLon(camLat, camLon), radius: 1 + alt)
         // facing the camera: the point is on the near side of the horizon
@@ -562,7 +710,7 @@ final class GlobeSCNView: SCNView, SCNSceneRendererDelegate {
         return CGPoint(x: s.x, y: s.y)
     }
 
-    override func layout() { super.layout(); refreshLabels() }
+    override func layout() { super.layout(); updateScale() }
 
     /// Names follow the frame actually drawn: after a resize or a camera move (also an animated one).
     nonisolated func renderer(_ renderer: SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {

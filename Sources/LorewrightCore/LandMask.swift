@@ -42,13 +42,16 @@ public struct LandMaskSource: Equatable, Sendable {
         self.seeds = seeds; self.edited = edited
     }
 
+    /// A named island or an unoutlined regional map can supply land the base image lacks.
+    public var outlineFromImage = false
+
     /// A map of a point: no region of its own to grow land from.
     public var point: Bool { seeds.isEmpty }
 }
 
 public enum LandMask {
     /// Raised when the way masks are worked out changes, so old automatic masks are made again.
-    public static let algorithm = 6
+    public static let algorithm = 7
     /// Long side of a computed mask in pixels; the globe stretches it over the image. The steps are tuned at this
     /// size (a coastline is a few pixels wide here), so a larger image is read at this size too.
     public static let maxSide = 1000
@@ -73,15 +76,22 @@ public enum LandMask {
             let cont = regions.filter { w.entity($0.entity)?.kind == "continent" }
             own = cont.isEmpty ? regions.filter { $0.until == nil && landKinds.contains(w.entity($0.entity)?.kind ?? "") } : cont
         }
-        return LandMaskSource(mapID: m.id, name: m.name, file: v.file, sha256: v.sha256, width: v.width, height: v.height,
+        var source = LandMaskSource(mapID: m.id, name: m.name, file: v.file, sha256: v.sha256, width: v.width, height: v.height,
                               seeds: own.map(\.cgPoints), edited: v.landMask)
+        if let entity = w.entity(m.place), own.isEmpty {
+            let type = entity.raw["fields"]?.object?["Type"]?.string?.lowercased() ?? ""
+            source.outlineFromImage = ["continent", "state", "region"].contains(entity.kind)
+                || ["island", "archipelago", "region", "province"].contains(type)
+        }
+        return source
     }
 
     // MARK: cache
 
     public static func key(_ s: LandMaskSource) -> String {
         var h = SHA256()
-        h.update(data: Data("\(algorithm)|\(s.sha256)|\(s.width)x\(s.height)|\(s.name)".utf8))
+        if s.point && !s.outlineFromImage { h.update(data: Data("soft-point".utf8)) }
+        h.update(data: Data("\(algorithm)|\(s.outlineFromImage)|\(s.sha256)|\(s.width)x\(s.height)|\(s.name)".utf8))
         for p in s.seeds { for q in p { h.update(data: Data(String(format: "%.1f,%.1f;", q.x, q.y).utf8)) }; h.update(data: Data("|".utf8)) }
         return h.finalize().prefix(16).map { String(format: "%02x", $0) }.joined()
     }
@@ -164,7 +174,31 @@ public enum LandMask {
         guard W > 8, H > 8, let px = rgba(image) else { return nil }
         let sc = Double(W) / Double(max(1, s.width))
         // a map whose land cannot be grown (no seed inside the image, no land colour) is treated as a map of a point
-        var m = s.point ? disc(W, H) : (grow(px, W, H, seeds: s.seeds.map { $0.map { CGPoint(x: Double($0.x) * sc, y: Double($0.y) * sc) } }) ?? disc(W, H))
+        // A cut-out already carries its own coastline. Keep even disconnected islands.
+        if image.alphaInfo != .none, let original = rgba(image, background: false),
+           stride(from: 3, to: original.count, by: 4).contains(where: { original[$0] < 16 }) {
+            return gray(stride(from: 3, to: original.count, by: 4).map { original[$0] == 0 ? 0 : 255 }, W, H)
+        }
+        // A town plan has no coastline. Fade its margins into the surrounding
+        // countryside without bringing the legend or the border onto the globe.
+        if s.point && !s.outlineFromImage {
+            let space = CGColorSpaceCreateDeviceGray()
+            guard let c = CGContext(data: nil, width: W, height: H, bitsPerComponent: 8,
+                                    bytesPerRow: 0, space: space, bitmapInfo: 0),
+                  let ramp = CGGradient(colorSpace: space, colorComponents: [1, 1, 0.5, 1, 0, 1],
+                                        locations: [0, 0.45, 1], count: 3) else { return nil }
+            c.scaleBy(x: CGFloat(W), y: CGFloat(H))
+            let center = CGPoint(x: 0.5, y: 0.5)
+            c.drawRadialGradient(ramp, startCenter: center, startRadius: 0.23,
+                                 endCenter: center, endRadius: 0.365, options: [.drawsBeforeStartLocation])
+            return c.makeImage()
+        }
+        var seeds = s.seeds.map { $0.map { CGPoint(x: Double($0.x) * sc, y: Double($0.y) * sc) } }
+        if seeds.isEmpty && s.outlineFromImage {
+            seeds = [[CGPoint(x: W*4/10, y: H*4/10), CGPoint(x: W*6/10, y: H*4/10),
+                      CGPoint(x: W*6/10, y: H*6/10), CGPoint(x: W*4/10, y: H*6/10)]]
+        }
+        var m = seeds.isEmpty ? disc(W, H) : (grow(px, W, H, seeds: seeds) ?? disc(W, H))
         for r in decorations(image, title: s.name) { cut(&m, W, H, r) }
         var soft = blur(m.map { $0 ? UInt8(255) : 0 }, W, H, radius: max(1, W / 600))
         // land cut off by the edge of the image fades out over 3% of the width, so a cropped map melts into its parent

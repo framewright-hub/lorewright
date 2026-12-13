@@ -78,6 +78,7 @@ final class AppModel: ObservableObject {
     /// An object whose chronicle History opens.
     @Published var historyFocus: String?
     /// A place whose map Cartographer opens.
+    @Published var globeMapFocus: String?
     @Published var cartographerFocus: String?
     @Published var worldDay: Int = 0
     @Published var pinned = false

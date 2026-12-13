@@ -1,4 +1,4 @@
-# Lorewright 0.22.0
+# Lorewright 0.22.1
 
 A macOS app for writers of long fiction: the manuscript and the world it happens in, in one place. Everything stays on this Mac. The only things that can leave it are the update check, the AI Helper when you choose your ChatGPT or Claude plan or an API key, and tasks and writing sessions in Reminders and Calendar when those use iCloud; all are off until you turn them on, and a confidential project never leaves this Mac.
 
@@ -58,8 +58,8 @@ The screens show Blood Legacy, the made up sample world that ships with the app.
 Download the zip or the disk image from the [latest release](https://github.com/framewright-hub/lorewright/releases/latest), or build from source:
 
 1. **Installed copy:** `~/Applications/Lorewright.app` (open it from Finder or Spotlight).
-2. **Disk image:** `dist/Lorewright-0.22.0.dmg`, drag the app to Applications.
-3. **Zip:** `dist/Lorewright-0.22.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
+2. **Disk image:** `dist/Lorewright-0.22.1.dmg`, drag the app to Applications.
+3. **Zip:** `dist/Lorewright-0.22.1.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
 4. **From source:** `scripts/build-app.sh` builds `dist/Lorewright.app` (release, ad hoc signature, Hardened Runtime).
 
 The app is not notarized. If macOS refuses to open a downloaded copy, right click the app and choose Open.
@@ -96,7 +96,7 @@ Requires macOS 14 or later (built for the host architecture).
 - **Geography:** continents, seas and oceans, and states as objects of their own (a house can rule a state), with type, rulers over time, capital, terrain, climate, borders shown on both sides and relations from Factions.
 - **History:** the lineage of realms on a time axis and the chronicle of any state, house, place or continent, filtered by kind, type or object; changes of realm (founded, fell, merged, split, conquered, renamed, succeeded) write the relations the realm tree reads, and can be undone.
 - **Cartographer:** a map for every place, from continent to building, placed on the map above it so scale and coordinates pass down; pins with a map of their own open it, a path leads back, and touching regions of two states propose a border.
-- **Globe:** use Land for Globe in Cartographer to adjust which parts of each map appear on the planet. Explore the world as a planet built from the world map, or from the drawn continents when there is no image; turn and zoom from the whole planet to a town, borders, roads and places on the world date, names by distance, and a card that opens the Codex, the map and the history.
+- **Globe** combines the maps you place in Cartographer. Start with a world image or choose **Create World Grid**. Set **Part of** for each place, then use **Place on Parent Map** to mark its position and width. A child map can add islands even where its parent shows open water. Transparent images keep their cutouts. Use **Land for Globe** to correct a coastline. Choose **Show on Globe**, then scroll or pinch over a place to move from continent to country, region and town. **Zoom to Map** jumps to a placed map.
 
 ### Check
 

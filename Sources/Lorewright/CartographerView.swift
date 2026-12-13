@@ -79,7 +79,7 @@ struct CartographerView: View {
                 if Cartography.map(of: id, in: w) != nil { Image(systemName: "map").font(.caption2).foregroundStyle(LW.text3) }
             }
             Spacer()
-            if let m = place.map({ Cartography.map(of: $0, in: w) }) ?? Cartography.worldMaps(w).first {
+            if let m = place.map({ Cartography.map(of: $0, in: w) }) ?? Globe.baseMap(w) {
                 Button { framing = nil; editingLand = editingLand == m.id ? nil : m.id } label: { Label("Land for Globe", systemImage: "globe.europe.africa") }
                     .disabled(model.store == nil)
                     .help("What of this map lies on the globe: take out a frame, cartouche or compass, or give back land")
@@ -109,25 +109,56 @@ struct CartographerView: View {
                 .id("frame-\(framing)")
         } else if let p = place {
             if let m = Cartography.map(of: p, in: w) {
+                if Globe.baseMap(w) == nil {
+                    gridPrompt.frame(maxHeight: 180)
+                } else if Globe.patches(w, n: 1).contains(where: { $0.id == m.id }) {
+                    HStack {
+                        Image(systemName: "globe")
+                        Text("Placed on " + (w.maps.first { $0.id == m.parent }?.name ?? "World"))
+                        Spacer()
+                        Button("Show on Globe") { model.globeMapFocus = m.id; model.section = .globe }
+                    }.font(.callout).padding(.horizontal, 14)
+                } else {
+                    Text("Place this map on a parent connected to the world to see it on Globe.").padding(.horizontal, 14)
+                }
                 AtlasView(pinned: m.id, drill: { selected = $0 }).id(m.id)
             } else {
                 noMap(p)
             }
-        } else if let m = Cartography.worldMaps(w).first {
+        } else if let m = Globe.baseMap(w) {
             VStack(spacing: 0) {
                 proposals
                 AtlasView(pinned: m.id, drill: { selected = $0 }).id(m.id)
             }
         } else {
-            ContentUnavailableView("No world map yet", systemImage: "map", description: Text("Import one in the Atlas first; maps of places then lie on it."))
+            gridPrompt
         }
+    }
+
+    var gridPrompt: some View {
+        VStack(spacing: 12) {
+            Label("Build a world from separate maps", systemImage: "globe").font(.headline)
+            Text("Start with an empty globe and position each map on a grid, or import a world image in Atlas. The grid spans the full planet and stays invisible on Globe.")
+                .frame(maxWidth: 420).multilineTextAlignment(.center)
+            Button("Create World Grid") {
+                guard let folder = model.store?.url else { return }
+                do {
+                    let grid = try Cartography.placementGrid(in: w, folder: folder)
+                    var maps = w.maps
+                    maps.append(grid)
+                    model.world.maps = maps
+                    model.saveWorld()
+                    if let p = place, let child = Cartography.map(of: p, in: w) { framing = child.id }
+                } catch { model.message = error.localizedDescription }
+            }.disabled(model.store == nil)
+        }.padding().frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     /// The map a place's map lies on: the nearest map above the place.
     func parentMap(for place: String) -> AtlasMap? {
         let path = Cartography.path(to: place, on: model.worldDay, in: w).dropLast()
         for id in path.reversed() { if let m = Cartography.map(of: id, in: w) { return m } }
-        return Cartography.worldMaps(w).first.flatMap { $0.place == nil && Cartography.map(of: place, in: w)?.id != $0.id ? $0 : nil }
+        return Globe.baseMap(w).flatMap { $0.place == nil && Cartography.map(of: place, in: w)?.id != $0.id ? $0 : nil }
     }
 
     func noMap(_ p: String) -> some View {
@@ -142,6 +173,7 @@ struct CartographerView: View {
                 Button("Start a Blank Sheet") { importMap(for: p, blank: true) }
                     .help("A plain parchment sheet to draw districts and streets on")
             }.disabled(model.store == nil)
+            if Globe.baseMap(w) == nil { gridPrompt.frame(maxHeight: 180) }
             if let above {
                 Text("Until then it shows on “\(above.name)”.").font(.callout).foregroundStyle(LW.text3)
                 Button("Show “\(above.name)”") { selected = above.place ?? "__world" }.buttonStyle(.link)
