@@ -52,6 +52,25 @@ final class AppModel: ObservableObject {
     @Published var selectedSceneID: String?
     @Published var selectedEntityID: String?
     @Published var inspectedEntityID: String?
+    /// The Manuscript inspector: whether the writer wants it, which tab it shows, and the finding picked in the margin or the tab.
+    @Published var inspectorShown = UserDefaults.standard.object(forKey: "inspectorShown") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(inspectorShown, forKey: "inspectorShown") }
+    }
+    @Published var inspectorTab = InspectorTab(rawValue: UserDefaults.standard.string(forKey: "inspectorTab") ?? "") ?? .scene {
+        didSet { UserDefaults.standard.set(inspectorTab.rawValue, forKey: "inspectorTab") }
+    }
+    @Published var focusedIssueID: String?
+    /// True while the inspector is on screen (the window is wide enough and Write is open); the margin asks before it opens a popover.
+    var inspectorOnScreen = false
+    /// Bumped by View › Go to Section Bar: the bar takes the keyboard focus.
+    @Published var sectionBarFocusRequest = 0
+    /// Tab in the section bar hands the keyboard to the section: its editor, its field or its list.
+    @Published var contentFocusRequest = 0
+    /// True while the section bar has the keyboard focus, and while it is on screen (read by the test log).
+    var sectionBarFocused = false
+    var sectionBarOnScreen = true
+    /// The world date popover is open: its slider owns the arrow keys.
+    var worldDateOpen = false
     /// A person to select when Families opens (from "Show in Families" in the Codex).
     @Published var familiesFocus: String?
     /// A continent, sea or state to open when Geography appears.

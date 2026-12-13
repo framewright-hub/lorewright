@@ -234,6 +234,10 @@ struct SceneEditor: NSViewRepresentable {
         let c = context.coordinator
         if c.sceneID != sceneID || c.reloadToken != model.reloadToken { c.reloadToken = model.reloadToken; c.load(sceneID) }
         else if c.mentionVersion != model.world.entities.count || c.commentVersion != c.commentKey || c.guardianVersion != c.guardianKey { c.highlightAll() }
+        if c.focusRequest != model.contentFocusRequest {
+            c.focusRequest = model.contentFocusRequest
+            if let tv = c.textView { DispatchQueue.main.async { tv.window?.makeFirstResponder(tv) } }
+        }
         let tw = UserDefaults.standard.bool(forKey: "typewriter")
         if c.typewriter != tw {
             c.typewriter = tw
@@ -258,6 +262,7 @@ struct SceneEditor: NSViewRepresentable {
         var hits: [MentionIndex.Hit] = []
         var mentionVersion = -1
         var reloadToken = 0
+        lazy var focusRequest = model.contentFocusRequest
         var commentVersion = 0
         var typewriter = false
         var guardianVersion = 0
@@ -268,6 +273,7 @@ struct SceneEditor: NSViewRepresentable {
         var guardianKey: Int {
             var h = Hasher()
             for i in model.issues(in: sceneID) { h.combine(i.id); h.combine(i.onPurpose); h.combine(i.quote) }
+            h.combine(model.focusedIssueID)
             return h.finalize()
         }
 
@@ -298,7 +304,7 @@ struct SceneEditor: NSViewRepresentable {
                 }
                 marks[(y / 4).rounded() * 4, default: []].append(i)
             }
-            margin.show(marks.sorted { $0.key < $1.key }.map { (y: $0.key, issues: $0.value.sorted { !$0.onPurpose && $1.onPurpose }) })
+            margin.show(marks.sorted { $0.key < $1.key }.map { (y: $0.key, issues: $0.value.sorted { !$0.onPurpose && $1.onPurpose }) }, focus: model.focusedIssueID)
         }
 
         @objc func frameChanged() {
@@ -307,6 +313,15 @@ struct SceneEditor: NSViewRepresentable {
 
         func openIssue(_ issue: Issue, from view: NSView) {
             issuePopover?.close()
+            // With the inspector in sight the finding opens there, next to the scene's date, place and cast.
+            if model.inspectorOnScreen {
+                let ids = (view as? GuardianMarginView.MarkButton)?.issues.map(\.id) ?? [issue.id]
+                // a second click on a mark that holds several findings moves to the next one
+                let next = ids.firstIndex(of: model.focusedIssueID ?? "").map { ids[($0 + 1) % ids.count] } ?? issue.id
+                model.inspectorTab = .guardian
+                model.focusedIssueID = next
+                return
+            }
             let ids = (view as? GuardianMarginView.MarkButton)?.issues.map(\.id) ?? [issue.id]
             let p = NSPopover()
             p.behavior = .transient

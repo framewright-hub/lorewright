@@ -258,6 +258,10 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
+    "Automatic Again": {
+      "comment": "Used in LandMaskEditor.swift",
+      "extractionState": "manual"
+    },
     "BD": {
       "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
@@ -307,7 +311,7 @@
       "extractionState": "manual"
     },
     "Book": {
-      "comment": "Used in WorkshopViews.swift",
+      "comment": "Used in MainView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Book as EPUB…": {
@@ -326,6 +330,10 @@
       "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
     },
+    "Brush": {
+      "comment": "Used in LandMaskEditor.swift",
+      "extractionState": "manual"
+    },
     "Calendar": {
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
@@ -339,7 +347,7 @@
       "extractionState": "manual"
     },
     "Cancel": {
-      "comment": "Used in AIHelper.swift, AtlasView.swift, CalendarSetupView.swift, DashboardView.swift, FamiliesView.swift, FamilyCard.swift, Features.swift, GeographyView.swift, HistoryView.swift, PublishViews.swift, WelcomeView.swift, WorkshopViews.swift",
+      "comment": "Used in AIHelper.swift, AtlasView.swift, CalendarSetupView.swift, DashboardView.swift, FamiliesView.swift, FamilyCard.swift, Features.swift, GeographyView.swift, HistoryView.swift, LandMaskEditor.swift, PublishViews.swift, WelcomeView.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Canon": {
@@ -362,6 +370,10 @@
       "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
     },
+    "Change the world date": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
     "Changes": {
       "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
@@ -372,10 +384,6 @@
     },
     "ChatGPT app and Codex, in ~/.codex/config.toml:": {
       "comment": "Used in PublishViews.swift",
-      "extractionState": "manual"
-    },
-    "Check": {
-      "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
     "Check Again": {
@@ -420,6 +428,10 @@
     },
     "Choose an entry": {
       "comment": "Used in CodexView.swift",
+      "extractionState": "manual"
+    },
+    "Choose the tiles of the Dashboard": {
+      "comment": "Used in DashboardView.swift",
       "extractionState": "manual"
     },
     "Choose…": {
@@ -474,6 +486,10 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "Close the Codex card": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
     "Close when reached": {
       "comment": "Used in TasksView.swift",
       "extractionState": "manual"
@@ -488,6 +504,10 @@
     },
     "Comments": {
       "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Comments on this scene. Select words and press ⌥⌘M to add one.": {
+      "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
     "Compare": {
@@ -522,7 +542,7 @@
       "comment": "Used in Onboarding.swift",
       "extractionState": "manual"
     },
-    "Continue Writing ⏎": {
+    "Continue Writing": {
       "comment": "Used in DashboardView.swift",
       "extractionState": "manual"
     },
@@ -540,6 +560,10 @@
     },
     "Dashboard": {
       "comment": "Used in DashboardView.swift, LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Dashboard tiles": {
+      "comment": "Used in DashboardView.swift",
       "extractionState": "manual"
     },
     "Date": {
@@ -607,7 +631,7 @@
       "extractionState": "manual"
     },
     "Dismiss": {
-      "comment": "Used in AIHelper.swift, GuardianMargin.swift, InboxView.swift, OtherViews.swift",
+      "comment": "Used in AIHelper.swift, GuardianMargin.swift, InboxView.swift, MainView.swift, OtherViews.swift",
       "extractionState": "manual"
     },
     "Dismiss Selected": {
@@ -646,6 +670,10 @@
       "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
+    "Drop the correction: the globe uses the automatic land again": {
+      "comment": "Used in LandMaskEditor.swift",
+      "extractionState": "manual"
+    },
     "Due": {
       "comment": "Used in TasksView.swift",
       "extractionState": "manual"
@@ -654,7 +682,11 @@
       "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
     },
-    "Each square is a chapter, full when it reaches its word goal. A book bar is brass when its goal is met.": {
+    "EVENT": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Each square is a chapter, full when it reaches its word goal.": {
       "comment": "Used in DashboardView.swift",
       "extractionState": "manual"
     },
@@ -692,6 +724,10 @@
     },
     "Everyone with a family": {
       "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "Everything": {
+      "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
     "Everything you write stays on this Mac. Lorewright connects to nothing unless you turn it on.": {
@@ -806,6 +842,10 @@
       "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
     },
+    "Go to Section Bar": {
+      "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
     "Goes to Reminders at the next sync": {
       "comment": "Used in TasksView.swift",
       "extractionState": "manual"
@@ -840,6 +880,10 @@
     },
     "High": {
       "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
+    "High priority": {
+      "comment": "Used in DashboardView.swift",
       "extractionState": "manual"
     },
     "History": {
@@ -914,6 +958,10 @@
       "comment": "Used in PublishViews.swift",
       "extractionState": "manual"
     },
+    "Inspector": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
     "Instead of AD and BC. The short form is made from the first letters and can be changed. There is no year 0.": {
       "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
@@ -935,7 +983,7 @@
       "extractionState": "manual"
     },
     "Keeps a deliberate contradiction (a lie, a forgery, a mistake of the character) out of the report.": {
-      "comment": "Used in GuardianMargin.swift, OtherViews.swift",
+      "comment": "Used in GuardianMargin.swift, MainView.swift, OtherViews.swift",
       "extractionState": "manual"
     },
     "Kept only in Lorewright": {
@@ -948,6 +996,10 @@
     },
     "Kind": {
       "comment": "Used in FamiliesView.swift, HistoryView.swift, WelcomeView.swift",
+      "extractionState": "manual"
+    },
+    "Land for Globe": {
+      "comment": "Used in CartographerView.swift, LandMaskEditor.swift",
       "extractionState": "manual"
     },
     "Later": {
@@ -976,6 +1028,10 @@
     },
     "List": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "List everything, or the scenes of one book": {
+      "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
     "Load the model list": {
@@ -1011,7 +1067,7 @@
       "extractionState": "manual"
     },
     "Make a Task": {
-      "comment": "Used in OtherViews.swift",
+      "comment": "Used in MainView.swift, OtherViews.swift",
       "extractionState": "manual"
     },
     "Male": {
@@ -1040,6 +1096,14 @@
     },
     "Map middle, latitude": {
       "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
+    "Mark as Done": {
+      "comment": "Used in DashboardView.swift",
+      "extractionState": "manual"
+    },
+    "Mark as done": {
+      "comment": "Used in DashboardView.swift",
       "extractionState": "manual"
     },
     "Meaning": {
@@ -1094,6 +1158,14 @@
       "comment": "Used in WelcomeView.swift",
       "extractionState": "manual"
     },
+    "More for this finding": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "More for this scene": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
     "Move": {
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
@@ -1130,8 +1202,16 @@
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
+    "Move this world to the Trash": {
+      "comment": "Used in WorldSwitcher.swift",
+      "extractionState": "manual"
+    },
     "Move to Trash": {
       "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Move to Trash…": {
+      "comment": "Used in WelcomeView.swift, WorldSwitcher.swift",
       "extractionState": "manual"
     },
     "Moving the scale moves every pin, because pins are the places' coordinates.": {
@@ -1199,7 +1279,11 @@
       "extractionState": "manual"
     },
     "New Scene": {
-      "comment": "Used in LorewrightApp.swift, MainView.swift",
+      "comment": "Used in DashboardView.swift, LorewrightApp.swift, MainView.swift",
+      "extractionState": "manual"
+    },
+    "New Scene (⌘N)": {
+      "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
     "New Scene After": {
@@ -1282,6 +1366,10 @@
       "comment": "Used in FamiliesView.swift",
       "extractionState": "manual"
     },
+    "Nobody yet. Add the cast in the Scene tab.": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
     "None": {
       "comment": "Used in CodexView.swift, Stage1.swift, TasksView.swift",
       "extractionState": "manual"
@@ -1334,8 +1422,16 @@
       "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
     },
+    "Nothing has a date yet. Give a scene a world date in the Manuscript, or add an event in History.": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
     "Nothing recorded for this date.": {
       "comment": "Used in FamiliesView.swift",
+      "extractionState": "manual"
+    },
+    "Nothing selected": {
+      "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
     "Nothing yet: add places, or provinces that are states of their own.": {
@@ -1350,12 +1446,20 @@
       "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
+    "ON STAGE": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
     "Object": {
       "comment": "Used in HistoryView.swift",
       "extractionState": "manual"
     },
     "On stage": {
       "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "On stage: ": {
+      "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
     "Once a day, asks GitHub (api.github.com) whether a newer Lorewright exists. Sends no world data, only the request. Off until you turn it on.": {
@@ -1374,8 +1478,16 @@
       "comment": "Used in PublishViews.swift",
       "extractionState": "manual"
     },
+    "Open": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
     "Open Guardian": {
       "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Open History": {
+      "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
     "Open Map": {
@@ -1402,8 +1514,28 @@
       "comment": "Used in CodexView.swift, HistoryView.swift",
       "extractionState": "manual"
     },
+    "Open in Manuscript": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Open in Tasks": {
+      "comment": "Used in DashboardView.swift",
+      "extractionState": "manual"
+    },
     "Open in Write": {
       "comment": "Used in WorkshopViews.swift",
+      "extractionState": "manual"
+    },
+    "Open the Manuscript": {
+      "comment": "Used in DashboardView.swift",
+      "extractionState": "manual"
+    },
+    "Open this scene in the Manuscript": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "Open this task": {
+      "comment": "Used in DashboardView.swift",
       "extractionState": "manual"
     },
     "Open worlds on": {
@@ -1414,8 +1546,16 @@
       "comment": "Used in AISettingsUI.swift",
       "extractionState": "manual"
     },
+    "Order": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
     "Outline": {
       "comment": "Used in LorewrightApp.swift",
+      "extractionState": "manual"
+    },
+    "Overdue": {
+      "comment": "Used in DashboardView.swift",
       "extractionState": "manual"
     },
     "POV": {
@@ -1436,6 +1576,10 @@
     },
     "Person": {
       "comment": "Used in AtlasView.swift",
+      "extractionState": "manual"
+    },
+    "Pick a row of the list or a point on the chart. The world date follows.": {
+      "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
     "Place": {
@@ -1639,7 +1783,7 @@
       "extractionState": "manual"
     },
     "Save": {
-      "comment": "Used in AISettingsUI.swift, Stage1.swift, WorkshopViews.swift",
+      "comment": "Used in AISettingsUI.swift, LandMaskEditor.swift, Stage1.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Save Now": {
@@ -1674,6 +1818,10 @@
       "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
+    "Scenes and events by world date": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
     "Sea or Ocean": {
       "comment": "Used in GeographyView.swift",
       "extractionState": "manual"
@@ -1696,6 +1844,10 @@
     },
     "Secret (author only)": {
       "comment": "Used in FamilyCard.swift",
+      "extractionState": "manual"
+    },
+    "Sections": {
+      "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
     "Select a task to see and edit it.": {
@@ -1759,7 +1911,7 @@
       "extractionState": "manual"
     },
     "Show": {
-      "comment": "Used in Features.swift",
+      "comment": "Used in Features.swift, OtherViews.swift",
       "extractionState": "manual"
     },
     "Show All Sections": {
@@ -1768,6 +1920,10 @@
     },
     "Show All Tiles": {
       "comment": "Used in DashboardView.swift",
+      "extractionState": "manual"
+    },
+    "Show Inspector": {
+      "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
     "Show World in Finder": {
@@ -1782,6 +1938,10 @@
       "comment": "Used in AtlasView.swift, OtherViews.swift",
       "extractionState": "manual"
     },
+    "Show in the Text": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
     "Show other calendars as Busy on the Dashboard": {
       "comment": "Used in TasksView.swift",
       "extractionState": "manual"
@@ -1794,8 +1954,16 @@
       "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
     },
+    "Show the scenes of another book": {
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
     "Show the whole planet": {
       "comment": "Used in GlobeView.swift",
+      "extractionState": "manual"
+    },
+    "Show the words in the text": {
+      "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
     "Show the world map": {
@@ -1835,7 +2003,7 @@
       "extractionState": "manual"
     },
     "Split Scene at Cursor": {
-      "comment": "Used in LorewrightApp.swift",
+      "comment": "Used in LorewrightApp.swift, MainView.swift",
       "extractionState": "manual"
     },
     "Start a Blank Sheet": {
@@ -1891,7 +2059,7 @@
       "extractionState": "manual"
     },
     "Take Scene Snapshot": {
-      "comment": "Used in LorewrightApp.swift",
+      "comment": "Used in LorewrightApp.swift, MainView.swift",
       "extractionState": "manual"
     },
     "Task": {
@@ -1914,6 +2082,14 @@
       "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
     },
+    "The chart shows the months around the world date, or every scene of the story.": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
+    "The chart shows the points of view, or everyone who is on stage in some scene.": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
     "The commented words were changed or removed.": {
       "comment": "Used in WorkshopViews.swift",
       "extractionState": "manual"
@@ -1932,6 +2108,10 @@
     },
     "The land and its powers": {
       "comment": "Used in GeographyView.swift",
+      "extractionState": "manual"
+    },
+    "The map's image could not be read.": {
+      "comment": "Used in LandMaskEditor.swift",
       "extractionState": "manual"
     },
     "The model is wrong here. Remembered, so the sentence is not raised again.": {
@@ -1990,6 +2170,10 @@
       "comment": "Used in TasksView.swift",
       "extractionState": "manual"
     },
+    "Tile options": {
+      "comment": "Used in DashboardView.swift",
+      "extractionState": "manual"
+    },
     "Time": {
       "comment": "Used in DashboardView.swift",
       "extractionState": "manual"
@@ -1999,7 +2183,7 @@
       "extractionState": "manual"
     },
     "Timeline": {
-      "comment": "Used in LorewrightApp.swift, OtherViews.swift",
+      "comment": "Used in LorewrightApp.swift",
       "extractionState": "manual"
     },
     "Title": {
@@ -2016,6 +2200,10 @@
     },
     "Tomorrow": {
       "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
+    "Tool": {
+      "comment": "Used in LandMaskEditor.swift",
       "extractionState": "manual"
     },
     "Torvak, the Northman": {
@@ -2039,7 +2227,7 @@
       "extractionState": "manual"
     },
     "Typewriter Mode": {
-      "comment": "Used in LorewrightApp.swift",
+      "comment": "Used in LorewrightApp.swift, MainView.swift",
       "extractionState": "manual"
     },
     "Under": {
@@ -2047,7 +2235,7 @@
       "extractionState": "manual"
     },
     "Undo": {
-      "comment": "Used in AIHelper.swift",
+      "comment": "Used in AIHelper.swift, LandMaskEditor.swift",
       "extractionState": "manual"
     },
     "Undo Import": {
@@ -2071,7 +2259,11 @@
       "extractionState": "manual"
     },
     "Update": {
-      "comment": "Used in Stage1.swift",
+      "comment": "Used in MainView.swift",
+      "extractionState": "manual"
+    },
+    "Use Automatic": {
+      "comment": "Used in LandMaskEditor.swift",
       "extractionState": "manual"
     },
     "Value": {
@@ -2094,6 +2286,10 @@
       "comment": "Used in DashboardView.swift",
       "extractionState": "manual"
     },
+    "WORLD DATE": {
+      "comment": "Used in OtherViews.swift",
+      "extractionState": "manual"
+    },
     "Week": {
       "comment": "Used in CalendarSetupView.swift",
       "extractionState": "manual"
@@ -2104,6 +2300,14 @@
     },
     "What leaves this Mac with iCloud: the titles, notes and dates of tasks you write, session times, milestones and, if the last switch is on, a word count. Never scene text, Codex entries or maps. With an On My Mac account nothing leaves.": {
       "comment": "Used in TasksView.swift",
+      "extractionState": "manual"
+    },
+    "What of this map lies on the globe: take out a frame, cartouche or compass, or give back land": {
+      "comment": "Used in CartographerView.swift",
+      "extractionState": "manual"
+    },
+    "What the inspector shows: the scene's details, the Guardian's findings, or the AI Helper.": {
+      "comment": "Used in MainView.swift",
       "extractionState": "manual"
     },
     "What the model will read": {
@@ -2146,8 +2350,12 @@
       "comment": "Used in Features.swift",
       "extractionState": "manual"
     },
+    "Work the land out from the image again; save to keep it": {
+      "comment": "Used in LandMaskEditor.swift",
+      "extractionState": "manual"
+    },
     "World": {
-      "comment": "Used in CartographerView.swift, LorewrightApp.swift, MainView.swift",
+      "comment": "Used in CartographerView.swift, LorewrightApp.swift",
       "extractionState": "manual"
     },
     "World data": {
@@ -2155,15 +2363,15 @@
       "extractionState": "manual"
     },
     "World date": {
-      "comment": "Used in MainView.swift, PublishViews.swift, WorkshopViews.swift",
+      "comment": "Used in MainView.swift, OtherViews.swift, PublishViews.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "World order": {
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
-    "World setup": {
-      "comment": "Used in MainView.swift",
+    "World order lists scenes and events by their date. Book order lists the scenes as the reader meets them.": {
+      "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
     "Worlds you open appear here.": {
@@ -2171,7 +2379,7 @@
       "extractionState": "manual"
     },
     "Write": {
-      "comment": "Used in LorewrightApp.swift, MainView.swift, WorkshopViews.swift",
+      "comment": "Used in LorewrightApp.swift, WorkshopViews.swift",
       "extractionState": "manual"
     },
     "Write one scene, see the whole book as index cards, or read it as an outline.": {
@@ -2210,6 +2418,10 @@
       "comment": "Used in OtherViews.swift",
       "extractionState": "manual"
     },
+    "Zoom": {
+      "comment": "Used in LandMaskEditor.swift",
+      "extractionState": "manual"
+    },
     "Zoom In": {
       "comment": "Used in GlobeView.swift",
       "extractionState": "manual"
@@ -2244,6 +2456,10 @@
     },
     "children together, not married": {
       "comment": "Used in FamilyCard.swift",
+      "extractionState": "manual"
+    },
+    "corrected by hand": {
+      "comment": "Used in LandMaskEditor.swift",
       "extractionState": "manual"
     },
     "date": {
@@ -2347,7 +2563,7 @@
       "extractionState": "manual"
     },
     "on purpose": {
-      "comment": "Used in GuardianMargin.swift",
+      "comment": "Used in GuardianMargin.swift, MainView.swift",
       "extractionState": "manual"
     },
     "or your own": {

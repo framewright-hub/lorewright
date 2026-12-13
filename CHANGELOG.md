@@ -2,6 +2,20 @@
 
 All notable changes to Lorewright. Versions follow semantic versioning.
 
+## 0.22.0 (2026-12-13)
+
+### Workshop
+
+- Press Option-Command-B to focus the section bar. Use Up and Down to move through visible sections, Home and End to jump to either end, and Tab to return to the content. Narrow windows hide the section bar first.
+- In Manuscript, switch between Scene, Guardian and AI Helper in the inspector. Click a shield in the margin to read the finding, then click the finding to return to the passage. Option-Command-I toggles the inspector. Comments open from the toolbar.
+- Dashboard gives Continue Writing more space. Press Return to resume a scene. All seven tiles remain available.
+- Timeline keeps the chart, list and details together. Select a point or row to see the corresponding world date. Filter by book or switch between World order and Book order. Arrow keys leave the list alone while the world date picker is open.
+
+### Maps and worlds
+
+- Globe uses the land area of each map. Adjust it with Land for Globe in Cartographer.
+- The world switcher now offers Move to Trash with a confirmation step.
+
 ## 0.21.0 (2026-12-10)
 
 ### Dashboard

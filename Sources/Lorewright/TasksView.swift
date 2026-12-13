@@ -75,6 +75,7 @@ struct TasksView: View {
         }
         .padding(16)
         .onAppear { model.autoCloseTasks() }
+        .onChange(of: model.contentFocusRequest) { _, _ in DispatchQueue.main.async { quickFocus = true } }
     }
 
     func recentDone(_ t: WorldTask) -> Bool {

@@ -3,9 +3,25 @@ import AppKit
 import LorewrightCore
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    #if DEBUG
+    static var awake: NSObjectProtocol?
+    #endif
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.regular)
-        NSApp.activate(ignoringOtherApps: true)
+        var background = false
+        #if DEBUG
+        // Test hook, debug builds only: --background keeps the app out of the Dock and never takes the keyboard
+        // from the app in front.
+        if CommandLine.arguments.contains("--background") {
+            background = true
+            NSApp.setActivationPolicy(.accessory)
+            // a hidden window naps: timers and redraws slow down and a test reads stale state
+            Self.awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .latencyCritical], reason: "background test run")
+        }
+        #endif
+        if !background {
+            NSApp.setActivationPolicy(.regular)
+            NSApp.activate(ignoringOtherApps: true)
+        }
         Appearance.apply()
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
@@ -96,6 +112,8 @@ struct LorewrightApp: App {
             }
             CommandGroup(after: .sidebar) {
                 Toggle("Show All Sections", isOn: Binding(get: { model.showAllSections }, set: { model.showAllSections = $0 }))
+                Button("Go to Section Bar") { model.sectionBarFocusRequest += 1 }.keyboardShortcut("b", modifiers: [.command, .option]).disabled(model.store == nil)
+                Toggle("Show Inspector", isOn: Binding(get: { model.inspectorShown }, set: { model.inspectorShown = $0 })).keyboardShortcut("i", modifiers: [.command, .option])
                 Divider()
                 Button("Write") { model.section = .manuscript; UserDefaults.standard.set(ManuscriptMode.write.rawValue, forKey: "manuscriptMode") }.keyboardShortcut("1", modifiers: [.command, .control])
                 Button("Cork Board") { model.section = .manuscript; UserDefaults.standard.set(ManuscriptMode.board.rawValue, forKey: "manuscriptMode") }.keyboardShortcut("2", modifiers: [.command, .control])
@@ -192,6 +210,7 @@ struct RootView: View {
             if a.contains("--sample") { model.openSample(fresh: a.contains("--fresh")); model.tourStep = nil }
             if let n = arg("--create-world") { model.createWorld(name: n, calendar: .standard, startYear: 1) }
             if let s = arg("--section"), let sec = Section.allCases.first(where: { $0.rawValue.lowercased().hasPrefix(s.lowercased()) }) { model.section = sec }
+            if let t = arg("--inspector"), let tab = InspectorTab.allCases.first(where: { $0.rawValue.lowercased().hasPrefix(t.lowercased()) }) { model.inspectorTab = tab; model.inspectorShown = true }
             if let t = arg("--task") { model.selectedTaskID = t; model.section = .tasks }
             if let f = arg("--sync-test") { let keep = a.contains("--sync-keep"); Task { @MainActor in try? await Task.sleep(nanoseconds: 1_500_000_000); await model.runSyncTest(report: f, keep: keep) } }
             if let f = arg("--sync-status") { model.writeSyncStatus(f) }
@@ -327,9 +346,24 @@ struct RootView: View {
                 for sc in model.sortedScenes { out += "\(sc.id) | \(sc.title) | ch \(sc["chapterTitle"] ?? "") | \(sc.wordCount) words\n" }
                 try? out.write(toFile: f, atomically: true, encoding: .utf8)
             }
+            #if DEBUG
+            if a.contains("--background") {
+                // the window sits past the right edge of every screen: nothing covers it, so a click sent to this
+                // process lands in it, and the keyboard stays with whatever the user is working in
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    guard let w = NSApp.windows.first(where: { $0.isVisible }) else { return }
+                    let edge = NSScreen.screens.map(\.frame.maxX).max() ?? 0
+                    w.setFrameOrigin(NSPoint(x: edge + 40, y: w.frame.minY))
+                    w.orderBack(nil); w.makeKey()
+                }
+            }
+            if let f = arg("--state-log") { StateLog.start(model, file: f) }
+            #endif
             if a.contains("--shot") {
                 DispatchQueue.main.async {
-                    if let w = NSApp.windows.first(where: { $0.isVisible }) { w.setFrame(NSRect(x: 80, y: 60, width: 1440, height: 900), display: true) }
+                    // --shot-width <points> takes the shot in a narrower or wider window (the default is 1440)
+                    let width = arg("--shot-width").flatMap(Double.init) ?? 1440
+                    if let w = NSApp.windows.first(where: { $0.isVisible }) { w.setFrame(NSRect(x: 80, y: 60, width: width, height: 900), display: true) }
                 }
             }
         }
@@ -353,3 +387,99 @@ struct IdentifiedURL: Identifiable { let url: URL; var id: URL { url } }
 
 struct IdentifiedChecks: Identifiable { let c: [AIContext.SentenceCheck]; var id: String { c.first?.sentence ?? "" } }
 struct IdentifiedRequest: Identifiable { let r: AIRequest; var id: String { r.user } }
+
+#if DEBUG
+/// Test hook, debug builds only (--state-log <file>): appends a line whenever what the window shows changes, so a test that drives
+/// the app from outside can read what happened without looking at pixels.
+enum StateLog {
+    static var timer: Timer?
+    static var last = ""
+    static var input = "-"
+
+    static func line(_ m: AppModel) -> String {
+        let w = NSApp.windows.first { $0.isVisible && $0.contentView != nil && $0.frame.width > 600 }
+        let responder = w?.firstResponder.map { String(describing: type(of: $0)) } ?? "none"
+        var p: [String] = []
+        p.append("section=\(m.section.rawValue)")
+        p.append("input=\(input)")
+        // where the Guardian's shields are in the window (points, origin top left), so a test can click one
+        if let w, let root = w.contentView {
+            var marks: [String] = []
+            func walk(_ v: NSView) {
+                if String(describing: type(of: v)).contains("MarkButton"), !v.isHiddenOrHasHiddenAncestor {
+                    let r = v.convert(v.bounds, to: nil)
+                    if v.visibleRect.height > 4 { marks.append("\(Int(r.midX)),\(Int(w.frame.height - r.midY))") }
+                }
+                v.subviews.forEach(walk)
+            }
+            walk(root)
+            p.append("shields=\(marks.joined(separator: ";"))")
+        }
+        p.append("scene=\(m.selectedSceneID ?? "-")")
+        p.append("mode=\(UserDefaults.standard.string(forKey: "manuscriptMode") ?? "Write")")
+        p.append("words=\(m.selectedScene?.wordCount ?? 0)")
+        p.append("cursor=\(m.cursorLocation)")
+        p.append("tab=\(m.inspectorTab.rawValue)")
+        p.append("inspectorWanted=\(m.inspectorShown)")
+        p.append("inspectorOnScreen=\(m.inspectorOnScreen)")
+        p.append("issue=\(m.focusedIssueID ?? "-")")
+        p.append("entity=\(m.inspectedEntityID ?? "-")")
+        p.append("commentFocus=\(m.commentFocus ?? "-")")
+        p.append("comments=\(m.comments.count)")
+        p.append("date=\(m.calendar.format(m.worldDay, era: true))")
+        p.append("pinned=\(m.pinned)")
+        p.append("bar=\(m.sectionBarOnScreen)")
+        p.append("barFocus=\(m.sectionBarFocused)")
+        p.append("worlds=\(m.showWorlds)")
+        p.append("tasks=\(m.tasks.tasks.count)")
+        p.append("responder=\(responder)")
+        p.append("key=\(w?.isKeyWindow ?? false)")
+        p.append("width=\(Int(w?.frame.width ?? 0))")
+        p.append("dark=\(Appearance.isDark)")
+        p.append("popover=\(m.worldDateOpen ? "worldDate" : m.showWorlds ? "worlds" : "-")")
+        return p.joined(separator: " | ")
+    }
+
+    /// Test hook: "click x y [count]" in <state log>.cmd (window points, origin top left) puts a mouse click into this
+    /// app's own event queue. A click sent from outside to a window that is not in front arrives without a window.
+    static func command(_ file: String) {
+        guard let text = try? String(contentsOfFile: file, encoding: .utf8), !text.isEmpty else { return }
+        try? "".write(toFile: file, atomically: true, encoding: .utf8)
+        guard let w = NSApp.windows.first(where: { $0.isVisible && $0.frame.width > 600 }) else { return }
+        for l in text.split(separator: "\n") {
+            let p = l.split(separator: " ")
+            guard p.count >= 3, p[0] == "click", let x = Double(p[1]), let y = Double(p[2]) else { continue }
+            let count = p.count > 3 ? Int(p[3]) ?? 1 : 1
+            let at = NSPoint(x: x, y: Double(w.frame.height) - y)
+            // press, hold for a moment, release: a tap gesture ignores a press and a release in the same instant
+            for n in 1...count {
+                for (k, type) in [NSEvent.EventType.leftMouseDown, .leftMouseUp].enumerated() {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + Double(n - 1) * 0.16 + Double(k) * 0.08) {
+                        if let e = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                      windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: n, pressure: type == .leftMouseDown ? 1 : 0) {
+                            NSApp.postEvent(e, atStart: false)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    static func start(_ m: AppModel, file: String) {
+        try? "".write(toFile: file, atomically: true, encoding: .utf8)
+        // what reached the app: the last key and the last click, so a test can tell "not delivered" from "ignored"
+        NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown]) { e in
+            input = e.type == .keyDown ? "key\(e.keyCode)" : "click@\(Int(e.locationInWindow.x)),\(Int(e.locationInWindow.y))\(e.window == nil ? " no window" : "")"
+            return e
+        }
+        timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak m] _ in
+            guard let m else { return }
+            command(file + ".cmd")
+            let l = line(m)
+            if l == last { return }
+            last = l
+            if let h = FileHandle(forWritingAtPath: file) { h.seekToEndOfFile(); h.write((l + "\n").data(using: .utf8)!); h.closeFile() }
+        }
+    }
+}
+#endif

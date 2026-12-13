@@ -39,30 +39,27 @@ extension AppModel {
     }
 }
 
+/// The open world at the top of the section bar. A click lists the other worlds of the Universum.
 struct WorldsSection: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Universum").font(.system(size: 11, weight: .semibold)).foregroundStyle(LW.text3).padding(.horizontal, 18)
-            Button { model.showWorlds.toggle() } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "globe.europe.africa").foregroundStyle(LW.accent).frame(width: 18)
-                    Text(model.world.name).foregroundStyle(LW.text).lineLimit(1)
-                    Spacer(minLength: 4)
-                    Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(LW.text3)
-                }
-                .padding(.horizontal, 8).padding(.vertical, 6)
-                .background(RoundedRectangle(cornerRadius: 7).fill(model.showWorlds ? LW.accentBg : LW.card.opacity(0.6)))
-                .contentShape(Rectangle())
+        Button { model.showWorlds.toggle() } label: {
+            HStack(spacing: 10) {
+                AppIcon().frame(width: 30, height: 30)
+                Text(model.world.name).font(LW.serif(17, .bold)).foregroundStyle(LW.onNav).lineLimit(1)
+                Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold)).foregroundStyle(LW.onNav)
+                Spacer(minLength: 0)
             }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 10)
-            .help("Switch to another world in your Universum")
-            .accessibilityLabel("World: \(model.world.name). Switch world")
-            .popover(isPresented: $model.showWorlds, arrowEdge: .trailing) { WorldsPopover(close: { model.showWorlds = false }) }
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(model.showWorlds ? LW.navSel : .clear))
+            .contentShape(Rectangle())
         }
-        .padding(.bottom, 6)
+        .buttonStyle(.plain)
+        .padding(.horizontal, 10).padding(.top, 4).padding(.bottom, 2)
+        .help("Switch to another world in your Universum")
+        .accessibilityLabel("World: \(model.world.name). Switch world")
+        .popover(isPresented: $model.showWorlds, arrowEdge: .bottom) { WorldsPopover(close: { model.showWorlds = false }) }
     }
 }
 

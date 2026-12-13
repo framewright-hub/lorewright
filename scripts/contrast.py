@@ -15,7 +15,7 @@ def ratio(a, b):
 fg = ["text", "text2", "text3", "accent", "danger", "draft"]
 bg = ["card", "side", "canvas", "accentBg", "draftBg"]
 pairs = [(f, b) for f in fg for b in bg if not (f == "draft" and b != "draftBg") and not (b == "draftBg" and f not in ("draft", "text"))]
-pairs += [("onHero", "hero"), ("onLamp", "lamp")]
+pairs += [("onHero", "hero"), ("onLamp", "lamp"), ("onNav", "nav"), ("onNav", "navSel"), ("onNav2", "nav"), ("onNav2", "navSel"), ("onHero2", "hero")]
 bad = 0
 for mode, i in (("light", 0), ("dark", 1)):
     for f, b in pairs:

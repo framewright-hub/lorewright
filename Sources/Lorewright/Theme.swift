@@ -46,6 +46,11 @@ enum LW {
     static let draft = Color(nsColor: draftNS)
     static let draftBg = Color(nsColor: draftBgNS)
     static let danger = Color(nsColor: .lw(0x9A3B2E, 0xF0A08F))
+    /// The section bar: deep teal in both modes, with its own text colours.
+    static let nav = Color(nsColor: .lw(0x0E3B43, 0x0B2B31))
+    static let navSel = Color(nsColor: .lw(0x2A555E, 0x1E4A52))
+    static let onNav = Color(nsColor: .lw(0xF3F0E8, 0xF3F0E8))
+    static let onNav2 = Color(nsColor: .lw(0xB3CACC, 0xB7C8C9))
 
     static func serif(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font {
         .system(size: size, weight: weight, design: .serif)

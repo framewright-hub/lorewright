@@ -1,4 +1,4 @@
-# Lorewright 0.21.0
+# Lorewright 0.22.0
 
 A macOS app for writers of long fiction: the manuscript and the world it happens in, in one place. Everything stays on this Mac. The only things that can leave it are the update check, the AI Helper when you choose your ChatGPT or Claude plan or an API key, and tasks and writing sessions in Reminders and Calendar when those use iCloud; all are off until you turn them on, and a confidential project never leaves this Mac.
 
@@ -28,28 +28,38 @@ Every long story reaches the same moment: how old is he now, what colour were hi
 
 Each tool named above is good at its own job; the table is about the gaps between them. The names belong to their owners, and Framewright is not affiliated with them. Vendor figures were read on the vendors' pricing pages on 10 December 2026: [World Anvil](https://www.worldanvil.com/pricing), [Campfire](https://campfirewriting.com/pricing).
 
+## Workshop in 0.22
+
+Press **Option-Command-B** to focus the section bar. Use the arrow keys to change sections and Tab to return to the content. The bar hides first as you narrow the window.
+
+In Manuscript, press **Option-Command-I** to show or hide the inspector. Click a shield in the margin to see the Guardian finding alongside the scene date and cast. Click the finding to return to the marked words. The Scene and AI Helper tabs share the same space.
+
+Click the world name to switch worlds or move a world to the Trash. Click the date in the toolbar to open the date slider.
+
 ## Screenshots
 
 The screens show Blood Legacy, the made up sample world that ships with the app.
 
 | | |
 |---|---|
-| ![The manuscript editor: the binder of chapters, the text with Codex names highlighted, a Guardian note in the margin saying the age does not match, and the character card for the world date](docs/screenshots/readme/01-manuscript.jpg) | ![The Cork Board: the scenes of a book as index cards with synopsis, world date and status](docs/screenshots/readme/02-cork-board.jpg) |
+| ![The manuscript editor: the binder of chapters, the text with Codex names highlighted, an age mismatch in the text and the Guardian inspector](docs/screenshots/readme/01-manuscript.jpg) | ![The Cork Board: the scenes of a book as index cards with synopsis, world date and status](docs/screenshots/readme/02-cork-board.jpg) |
 | **Manuscript.** Names from the Codex light up. The Guardian's note sits in the margin while you write. | **Cork Board.** The same scenes as index cards you can drag, also between chapters. |
-| ![A Codex entry for a city with three facts in time saying which house ruled it from which date until which date, and the scenes where it appears](docs/screenshots/readme/03-codex.jpg) | ![The Timeline: lifelines of people across the years of the story and a list of events in world order](docs/screenshots/readme/04-timeline.jpg) |
-| **Codex.** Facts hold from a date until a date. The card answers for the world date. | **Timeline.** Lifelines, scenes and events in world order or book order. |
-| ![The family tree of a house on the world date, with years of birth and death and a legend of line types](docs/screenshots/readme/05-families.jpg) | ![The Globe zoomed from the planet down to the map of one walled city](docs/screenshots/readme/06-globe.jpg) |
+| ![A Codex entry for a city with three facts in time saying which house ruled it from which date until which date, and the scenes where it appears](docs/screenshots/readme/03-codex.jpg) | ![The Timeline: a chart of characters, a dated list and details of the selected scene](docs/screenshots/readme/04-timeline.jpg) |
+| **Codex.** Facts hold from a date until a date. The card answers for the world date. | **Timeline.** Select a point or a row to see the scene details. |
+| ![Family trees in Blood Legacy, with dates and a legend for family ties](docs/screenshots/readme/05-families.jpg) | ![The globe showing Tharn, the oceans and named places in Blood Legacy](docs/screenshots/readme/06-globe.jpg) |
 | **Families.** The tree follows the world date: the dead dimmed, the unborn faint. | **Globe.** From the whole planet down to a town, drawn for the world date. |
 | ![The Guardian report: 18 findings to look at, 1 on purpose, 62 scenes checked, listed by rule](docs/screenshots/readme/07-guardian.jpg) | ![The Import Inbox: two conflicts with canon and five new names proposed from a notes file](docs/screenshots/readme/08-import-inbox.jpg) |
 | **Guardian.** A report for a chapter, a book or the whole manuscript. | **Import Inbox.** Proposals from your notes. Nothing reaches the Codex until you decide. |
+| ![Dashboard with Continue Writing and the seven tiles for Blood Legacy](docs/screenshots/readme/09-dashboard.jpg) | ![Tasks grouped by due date in Blood Legacy](docs/screenshots/readme/10-tasks.jpg) |
+| **Dashboard.** Press Return to continue writing. | **Tasks.** Follow a task back to its scene or comment. |
 
 ## Run it
 
 Download the zip or the disk image from the [latest release](https://github.com/framewright-hub/lorewright/releases/latest), or build from source:
 
 1. **Installed copy:** `~/Applications/Lorewright.app` (open it from Finder or Spotlight).
-2. **Disk image:** `dist/Lorewright-0.21.0.dmg`, drag the app to Applications.
-3. **Zip:** `dist/Lorewright-0.21.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
+2. **Disk image:** `dist/Lorewright-0.22.0.dmg`, drag the app to Applications.
+3. **Zip:** `dist/Lorewright-0.22.0.zip` (checksums in `dist/SHA256SUMS`, signed with Ed25519 in `SHA256SUMS.sig`).
 4. **From source:** `scripts/build-app.sh` builds `dist/Lorewright.app` (release, ad hoc signature, Hardened Runtime).
 
 The app is not notarized. If macOS refuses to open a downloaded copy, right click the app and choose Open.
@@ -72,7 +82,7 @@ Requires macOS 14 or later (built for the host architecture).
 
 - **World date:** one date for the whole app; it follows the scene you write unless you pin it.
 - **Codex:** entries with Canon, Draft and To Decide status, aliases, birth and death dates, and facts in time (from a date until a date). The card shows what is true on the world date.
-- **Timeline:** lifelines of the people on stage, scenes and events in world order or book order.
+- **Timeline:** select a point on the chart or a row in the list to inspect a scene or event. Filter by book and switch between world order and book order.
 - **Families:** the tree of a house on the world date (ages in the world's calendar, the dead dimmed, the unborn faint), parent links (adopted, born out of wedlock, uncertain, secret, the last shown only in author view), partners from Spouse facts, and personal relations with dates (ally, enemy, mentor, loyal, rival). GEDCOM 5.5.1 import and export for Gramps and other genealogy programs; world dates travel in `_WDATE`.
 - **Family and bonds:** parents, spouses and children set from the person's card or the tree, and bonds outside blood (lovers, sworn siblings, mentors, guardians) drawn on the world date.
 - **Factions:** a matrix of houses and groups (alliance, peace, tension, war, vassal) that follows the world date, the history of each pair, and the state of the world on that date: who rules what and who no longer exists.
@@ -86,7 +96,7 @@ Requires macOS 14 or later (built for the host architecture).
 - **Geography:** continents, seas and oceans, and states as objects of their own (a house can rule a state), with type, rulers over time, capital, terrain, climate, borders shown on both sides and relations from Factions.
 - **History:** the lineage of realms on a time axis and the chronicle of any state, house, place or continent, filtered by kind, type or object; changes of realm (founded, fell, merged, split, conquered, renamed, succeeded) write the relations the realm tree reads, and can be undone.
 - **Cartographer:** a map for every place, from continent to building, placed on the map above it so scale and coordinates pass down; pins with a map of their own open it, a path leads back, and touching regions of two states propose a border.
-- **Globe:** the world as a planet built from the world map, or from the drawn continents when there is no image; turn and zoom from the whole planet to a town, borders, roads and places on the world date, names by distance, and a card that opens the Codex, the map and the history.
+- **Globe:** use Land for Globe in Cartographer to adjust which parts of each map appear on the planet. Explore the world as a planet built from the world map, or from the drawn continents when there is no image; turn and zoom from the whole planet to a town, borders, roads and places on the world date, names by distance, and a card that opens the Codex, the map and the history.
 
 ### Check
 
@@ -102,7 +112,7 @@ Requires macOS 14 or later (built for the host architecture).
 ### Private by default
 
 - **AI Helper** (off until you turn it on): ask about a scene or check it against the Codex with a model on this Mac (Apple Intelligence, Ollama, LM Studio), your ChatGPT or Claude plan through your own signed-in Codex or Claude Code, or an API key (OpenAI, Anthropic, DeepSeek, OpenRouter, Gemini, Groq, Mistral or your own server). Keys stay in the Keychain, you are asked once before anything leaves the Mac, and a confidential project only ever goes to a model on this Mac.
-- **Settings** (button at the bottom of the sidebar, or Command-comma): theme, daily goal, updates, the AI Helper, and the Privacy Center with where the world is stored and which channels exist (all off until you turn them on). A sun and moon button next to the world date switches light and dark.
+- **Settings** (button at the bottom of the sidebar, or Command-comma): theme, daily goal, updates, the AI Helper, and the Privacy Center with where the world is stored and which channels exist (all off until you turn them on). A sun and moon button at the bottom of the section bar switches light and dark.
 - **Reminders and Calendar:** what goes there is the titles, notes and dates of the tasks you write, session times, milestones and, if you allow it, a word count; never scene text, Codex entries or maps. With an On My Mac account nothing leaves the Mac. The app is signed ad hoc, so macOS asks for access again after each update.
 
 ## What it does not do
@@ -123,7 +133,7 @@ A world is a folder `Name.lorewright` in `~/Documents/Lorewright`: `world.json` 
 - `swift build` builds the core library, the app and `lw-check`.
 - `.build/release/lw-check SampleWorld` checks the sample world (Blood Legacy): the Guardian against `SampleWorld/key.json`, every scene finding anchored in its text, and world integrity (ids, references, dates, maps, comments), then runs the self-tests of the app's features on the fixture `Fixtures/saltmarch-world` (The Saltmarch Cycle). Any world folder works in place of `SampleWorld`. `--no-self-test` leaves the self-tests out, `lw-check` alone runs only them, `--quiet` hides the list of findings. Exit code 0 when everything passed.
 - `docs/SAMPLE-WORLD.md` lists what a sample world needs and what `scripts/build-app.sh` ships of it (never `key.json`).
-- Test launch arguments: `--sample [--fresh]`, `--section codex|timeline|guardian|import`, `--settings general|privacy`, `--perf-typing N`, `--perf-date N`, `--scene <id>`, `--entity <id>`, `--scan`, `--shot` (window 1440×900), `--task <id>`, `--tasks-fake-store` (sync against a list in memory), `--sync-test <report> [--sync-keep]` (sync end to end against the real Reminders and Calendar; use a copy of a world), `--sync-status <report>`.
+- Test launch arguments: `--sample [--fresh]`, `--section codex|timeline|guardian|import`, `--settings general|privacy`, `--perf-typing N`, `--perf-date N`, `--scene <id>`, `--entity <id>`, `--scan`, `--shot` (window 1440×900; `--shot-width N` for another width), `--inspector scene|guardian|ai`, `--timeline-book N`, debug builds only: `--background` (no Dock icon, window parked past the screen edge, never takes the keyboard), `--state-log <file>` (one line per change of section, scene, focus and so on; a `click x y` line written to `<file>.cmd` is clicked in the window), `--task <id>`, `--tasks-fake-store` (sync against a list in memory), `--sync-test <report> [--sync-keep]` (sync end to end against the real Reminders and Calendar; use a copy of a world), `--sync-status <report>`.
 
 ## Checking a download
 

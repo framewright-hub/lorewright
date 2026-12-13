@@ -42,10 +42,11 @@ final class GuardianMarginView: NSView {
     var onOpen: ((Issue, NSView) -> Void)?
 
     /// Marks at the given line heights; findings on the same line share one mark.
-    func show(_ marks: [(y: CGFloat, issues: [Issue])]) {
+    /// The mark of the finding picked in the inspector is filled; the others are outlines.
+    func show(_ marks: [(y: CGFloat, issues: [Issue])], focus: String? = nil) {
         subviews.forEach { $0.removeFromSuperview() }
         for m in marks {
-            let b = MarkButton(issues: m.issues)
+            let b = MarkButton(issues: m.issues, focused: m.issues.contains { $0.id == focus })
             b.frame = NSRect(x: 18, y: m.y - 10, width: 22, height: 20)
             b.target = self; b.action = #selector(open(_:))
             addSubview(b)
@@ -66,14 +67,14 @@ final class GuardianMarginView: NSView {
 
     final class MarkButton: NSButton {
         let issues: [Issue]
-        init(issues: [Issue]) {
+        init(issues: [Issue], focused: Bool = false) {
             self.issues = issues
             super.init(frame: .zero)
             isBordered = false
             let open = issues.contains { !$0.onPurpose }
             let cfg = NSImage.SymbolConfiguration(pointSize: 15, weight: .semibold)
                 .applying(.init(paletteColors: [open ? .guardianNS : LW.draftNS]))
-            image = NSImage(systemSymbolName: open ? "exclamationmark.shield.fill" : "checkmark.shield", accessibilityDescription: "Guardian")?
+            image = NSImage(systemSymbolName: open ? (focused ? "exclamationmark.shield.fill" : "exclamationmark.shield") : "checkmark.shield", accessibilityDescription: "Guardian")?
                 .withSymbolConfiguration(cfg)
             imagePosition = .imageOnly
             toolTip = issues.map { "\($0.ruleTitle)\($0.onPurpose ? " (on purpose)" : ""): \($0.message)" }.joined(separator: "\n")

@@ -64,7 +64,9 @@ struct SearchView: View {
             }
         }
         .padding(16)
-        .onAppear { focused = true; run() }
+        // walking past Search with the arrow keys in the section bar must not drop the cursor into the field
+        .onAppear { if !model.sectionBarFocused { focused = true }; run() }
+        .onChange(of: model.contentFocusRequest) { _, _ in DispatchQueue.main.async { focused = true } }
         .onChange(of: model.searchText) { _, _ in run() }
         .onChange(of: byMeaning) { _, _ in run() }
     }

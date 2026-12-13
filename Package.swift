@@ -10,5 +10,6 @@ let package = Package(
         .executableTarget(name: "lw-perf", dependencies: ["LorewrightCore"], path: "Sources/lw-perf"),
         .executableTarget(name: "lorewright-mcp", dependencies: ["LorewrightCore"], path: "Sources/lorewright-mcp"),
         .executableTarget(name: "Lorewright", dependencies: ["LorewrightCore"], path: "Sources/Lorewright"),
+        .testTarget(name: "LorewrightCoreTests", dependencies: ["LorewrightCore"], path: "Tests/LorewrightCoreTests"),
     ]
 )

@@ -36,6 +36,7 @@ struct AppearanceToggle: View {
         } label: {
             Image(systemName: scheme == .dark ? "sun.max" : "moon").frame(width: 18)
         }
+        .accessibilityLabel(scheme == .dark ? "Switch to light mode" : "Switch to dark mode")
         .help(scheme == .dark ? "Switch to light mode" : "Switch to dark mode")
     }
 }
@@ -66,31 +67,6 @@ struct SettingsPage: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-}
-
-/// The Settings button at the bottom of the sidebar.
-struct SettingsRow: View {
-    @EnvironmentObject var model: AppModel
-    @ObservedObject var u = Updater.shared
-
-    var body: some View {
-        Button { model.section = .settings } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "gearshape").frame(width: 18)
-                Text("Settings")
-                Spacer()
-                if u.release != nil {
-                    Text("Update").font(.caption.weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Capsule().fill(LW.lamp)).foregroundStyle(LW.onLamp)
-                }
-            }
-            .foregroundStyle(LW.text)
-            .padding(.horizontal, 10).padding(.vertical, 7)
-            .contentShape(Rectangle())
-            .background(RoundedRectangle(cornerRadius: 7).fill(model.section == .settings ? LW.accent.opacity(0.2) : .clear))
-        }
-        .buttonStyle(.plain)
     }
 }
 
